@@ -27,10 +27,14 @@ seed <- 42
 
 ## 1.1
 
-First, we are going to load the dataset and analyze its main properties. 
+First, we are going to load the dataset and analyze its main properties. We will also load now the packages we will be using.
 
 ```{r }
 load("MNIST.RData")
+library(ggplot2)
+library(tibble)
+library(knitr)
+library(dplyr)
 ```
 
 The dataset consists of two elements. x_MNIST represents the images (one row per image), while y_MNIST contains the number each image corresponds to. Along the project we are going to print several times some of the images, so it is important to get a function which takes the matrix associated and displays the resulting image.
@@ -111,11 +115,11 @@ Now we are going to plot some example images, in particular 3 per digit, using f
 set.seed(seed)
 par(mfrow = c(5,6), mar = c(0.1,0.1,0.1,0.1))
 
+id_sample <- matrix(NA, 10, 3)
 for (d in 0:9) {
-  id <- sample(which(y_train == d), 3)
-  for (i in id) {
-    show_digit(X_train[i,])
-  }
+  id_sample[d + 1, ] <- sample(which(y_train == d), 3)
+  for (i in id_sample[d + 1, ]) 
+    show_digit(X_train[i, ])
 }
   
 par(mfrow =c(1,1), mar = c(5,4,4,2) + 0.1)
@@ -196,34 +200,34 @@ We obtain similar results, so our division is appropriate for the following task
 ## 2.1
 In this section we will add random noise to our training dataset. We will generate three noise levels using a multivariate normal distribution. Given the vector $\mathbf{x}_i\in\mathbb{R}^784$ corresponding to image $i$, the noisy version will be:
 $$\mathbf{x}_i^* = \mathbf{x}_i + \epsilon_i,$$
-where $\epsilon_i$ is obtained from the distribuition $\mathcal{N}_784(\mathbf{0},\sigma^2\mathbf{I}_784)$.
+where $\epsilon_i$ is obtained from the distribuition $\mathcal{N}_{784}(\mathbf{0},\sigma^2\mathbf{I}_{784})$.
 
 As the noise has mean 0, adding the noise to the images will not make them any brighter or darker, on average
 
-The covariance matrix of the noise distribution, $\Sigma = \sigma^2\mathbf{I}_784$, is a scalar matrix. This implies the noise components for each pixel are uncorrelated and identically distributed. Furthermore, as the noise generated follows a multivariate normal distribuition, the components corresponding to each pixel will be independent from each other.
+The covariance matrix of the noise distribution, $\Sigma = \sigma^2\mathbf{I}_{784}$, is a scalar matrix. This implies the noise components for each pixel are uncorrelated and identically distributed. Furthermore, as the noise generated follows a multivariate normal distribuition, the components corresponding to each pixel will be independent from each other.
 
 The marginal distribution of each noise component is therefore $\mathcal{N}(0,\sigma^2)$.
 
 
 To model three different noise levels, we will generate noisy versions using three different values of $\sigma$. To decide which values of $\sigma$ are apropiate, we will consider the Signal to Noise ratio, which is commonly defined as:
-$$SNR=\frac{\bar{\mathbf{X}^2}}{\sigma^2},$$
-where $\bar{\mathbf{X}^2}$ represents the mean value of the signal squared, in this case, of the pixels. 
+$$SNR=\frac{\overline{\mathbf{X}^2}}{\sigma^2},$$
+where $\overline{\mathbf{X}^2}$ represents the mean value of the signal squared, in this case, of the pixels. 
 
 As the images are mostly white background, the mean square value will be dragged towards 0, which will result in lower noise than we want. To avoid this, we will calculate the mean square of the pixels which are not completely white.
 
-A signal to noise ratio greater than one corresponds to low noise, or a clean signal. Conversely, a signal to noise ratio lower than 1 corresponds to a noisy image. We will aim to have an $SNR$ of 2 for the low noise signal, 1 for the medium noise signal and 0.5 for the high noise signal.
+A signal to noise ratio greater than one corresponds to low noise, or a clean signal. Conversely, a signal to noise ratio lower than 1 corresponds to a noisy image. We will aim to have an $SNR$ of 4 for the low noise signal, 1 for the medium noise signal and 0.25 for the high noise signal.
 
 ```{r}
 musq <- mean(X_train[X_train!=0]^2) # Calculate the square mean of the non zero pixels
-sigmaLow <- sqrt(musq/2)
+sigmaLow <- sqrt(musq/4)
 sigmaLow
 sigmaMedium <- sqrt(musq)
 sigmaMedium
-sigmaHigh <- sqrt(musq/0.5) 
+sigmaHigh <- sqrt(musq*4) 
 sigmaHigh
 ```
 
-We obtain the following values for $\sigma$. Low noise, $\sigma = 0.5411652$, medium noise, $\sigma = 0.7653232$, and high noise, $\sigma = 1.08233$.
+We obtain the following values for $\sigma$. Low noise, $\sigma = 0.3826616$, medium noise, $\sigma = 0.7653232$, and high noise, $\sigma = 1.530646$.
 
 ## 2.2 
 We will now generate the noisy datasets. To ensure repoducibility we set the seed once before generating the noise. This ensure the noise generated is the same on every execution while being different for every pixel in every image. 
@@ -261,54 +265,323 @@ To showcase the noisy images we have generated, we will show the same set of 30 
 
 Clean images.
 ```{r}
-set.seed(seed)
 par(mfrow = c(5, 6), mar = c(0.1, 0.1, 0.1, 0.1))
 
 for (d in 0:9) {
-  id <- sample(which(y_train == d), 3)
-  for (i in id) {
+  for (i in id_sample[d + 1, ]) 
     show_digit(X_train[i, ])
-  }
 }
+
 ```
 
-Low noise images, $\sigma = 0.5411652$.
+Low noise images, $\sigma = 0.3826616$.
 ```{r}
-set.seed(seed)
 par(mfrow = c(5, 6), mar = c(0.1, 0.1, 0.1, 0.1))
 
 for (d in 0:9) {
-  id <- sample(which(y_train == d), 3)
-  for (i in id) {
+  for (i in id_sample[d + 1, ]) 
     show_digit(X_low[i, ])
-  }
 }
 ```
 
 Medium noise images, $\sigma = 0.7653232$.
 ```{r}
-set.seed(seed)
 par(mfrow = c(5, 6), mar = c(0.1, 0.1, 0.1, 0.1))
 
 for (d in 0:9) {
-  id <- sample(which(y_train == d), 3)
-  for (i in id) {
+  for (i in id_sample[d + 1, ]) 
     show_digit(X_medium[i, ])
-  }
 }
 ```
 
-High noise images, $\sigma = 1.08233$.
+High noise images, $\sigma = 1.530646$.
 ```{r}
 set.seed(seed)
 par(mfrow = c(5, 6), mar = c(0.1, 0.1, 0.1, 0.1))
 
 for (d in 0:9) {
-  id <- sample(which(y_train == d), 3)
-  for (i in id) {
+  for (i in id_sample[d + 1, ]) 
     show_digit(X_high[i, ])
-  }
 }
 ```
 
-In the images we can clearly see that increasing $\sigma$ makes the digits more and more unrecognisable.
+In the images we can clearly see that increasing $\sigma$ makes the digits more and more unrecognisable. With low noise, the digits can be read quite easily, medium noise makes this a bit harder and with high noise most digits cannot be read. This variety in the noise levels will allow us to test the extent to which the reconstruction and classification techniques are effective.
+
+# Part 3. PCA for dimensionality reduction and denoising
+## 3.1 
+In this section we will apply PCA to our training images and study whether this technique can be used to clean the noisy images. 
+
+Generally when aplying PCA one centers and scales the data beforehand. In our case, we will center the data but we cannot scale it as usual because some of the pixels have zero variance so scaling is not possible. In cases such as this, there are two alternatives:
+
+1. Applying PCA with scaling to the non constant pixels and ignoring the rest.
+
+2. Applying PCA without scaling to all pixels.
+
+We have tried both options and we found that the reconstruction process produced very bad results with option 1, while option 2 worked better. 
+Therefore, in this section we will be using option 2. Note that the necessity of scaling the data before applying PCA arises from different variables having different units or scales. This would lead to the variable with bigger nominal values to be overepresented in the principal components. In our case, all the pixels are in the same units and their values are in the $[0,1]$ interval, so we will not suffer these problems and omitting scaling is a sensible option. 
+
+First we will apply PCA to the clean (training) dataset and examine the cumulative proportion of explained variance.
+
+```{r}
+# We apply PCA using the SVD method.
+# As many of the pixels have zero variance but all of them are in a [0,1] scale, we decide not to scale the data.  
+pca_train <- prcomp(X_train,center = TRUE,scale. = FALSE)
+```
+
+We will now show the cumulative proportion of variance explained by each of the principal components obtained.
+
+```{r}
+# Calculation of the explained variances and cumulative variance
+eigenvalues <- pca_train$sdev^2
+explained_variance <- eigenvalues/sum(eigenvalues) 
+cumulative_variance <- cumsum(explained_variance)
+
+# Explained variance table (not displayed because of its size, used for the plot)
+variance_table <- tibble(
+  component = factor(
+    paste0("PC", seq_along(explained_variance)),
+    levels = paste0("PC", seq_along(explained_variance))
+  ),
+  explained_variance = explained_variance,
+  cumulative_variance = cumulative_variance
+)
+
+# Explained variance plot
+thresholds <- c(0.80, 0.90, 0.95)
+thresholds <- c(0.80, 0.90, 0.95)
+
+ggplot(variance_table, aes(x = component)) +
+  geom_col(aes(y = explained_variance, fill = "Per component")) +
+  geom_point(aes(y = cumulative_variance, color = "Cumulative", group = 1), size = 2) +
+  geom_line(aes(y = cumulative_variance, color = "Cumulative", group = 1)) +
+  geom_hline(aes(yintercept = thresholds, linetype = "80% / 90% / 95%"),
+             data = data.frame(thresholds), color = "grey40") +
+  scale_fill_manual(name = NULL, values = c("Per component" = "steelblue")) +
+  scale_color_manual(name = NULL, values = c("Cumulative" = "firebrick")) +
+  scale_linetype_manual(name = NULL, values = c("80% / 90% / 95%" = "dashed")) +
+  scale_x_discrete(
+    breaks = levels(variance_table$component)[c(1, seq(50, nrow(variance_table), by = 50))]
+  ) +
+  scale_y_continuous(
+    name = "Variance explained by component",
+    sec.axis = sec_axis(~ ., name = "Cumulative variance explained")
+  ) +
+  labs(title = "PCA scree plot", x = "Principal component") +
+  theme_minimal() +
+  theme(legend.position = "bottom")
+
+# Number of components needed to explain 25% of the variance.
+q25 <- which(cumulative_variance >= 0.25)[1]
+q25
+# Number of components needed to explain 50% of the variance.
+q50 <- which(cumulative_variance >= 0.50)[1]
+q50
+# Number of components needed to explain 80% of the variance.
+q80 <- which(cumulative_variance >= 0.80)[1]
+q80
+# Number of components needed to explain 90% of the variance.
+q90 <- which(cumulative_variance >= 0.90)[1]
+q90
+# Number of components needed to explain 95% of the variance.
+q95 <- which(cumulative_variance >= 0.95)[1]
+q95
+
+# Explained variance of the first principal component 
+explained_variance[1]
+```
+
+As we can see in the plot, each individual component contributes very little to the explained variance, the first principal component contributes only about 9.6%.  To explain 80% of the variance we would need 44 components out of the 784 we have in total. The count rises to 87 for 90% explained variance and 154 for 95% explained variance.
+
+## 3.2 
+In this section we will reconstruct the original images using the noisy images. 
+We will do this usign different numbers of principal components, namely, the 25%, 50%, 80%, 90% and 
+95% quatiles we have calculated in the previous section. For the reconstruction we will use the sample 
+of images we showed in previous sections.
+
+Clean images:
+```{r}
+# Low noise images
+par(mfrow = c(5, 6), mar = c(0.1, 0.1, 0.1, 0.1))
+
+for (d in 0:9) {
+  for (i in id_sample[d + 1, ]) 
+    show_digit(X_train[i, ])
+}
+id_sample_vec <- as.vector(t(id_sample))   # The indices of the sample of images, as a vector
+```
+
+Low noise images:
+```{r}
+
+# Scores of the observations
+Z <- sweep(X_low, 2, pca_train$center, `-`) %*% pca_train$rotation
+
+# Numbers of principal componets to use in the reconstructions.
+qs = c(q25,q50,q80,q90,q95) 
+
+# 3d array to store the reconstructions, 
+# X_low_rec[ , ,i] is the reconstruction with qs[i] principal components.
+X_low_rec <- array(0, dim = c(nrow(X_low), ncol(X_low), length(qs)))
+
+# Loop over the number of principal components to keep
+for (i in 1:length(qs)) {
+  q <- qs[i]
+  # First q loadings
+  V_k   <- pca_train$rotation[, 1:q, drop = FALSE]
+
+  # Reconstructed centered images
+  X_hat <- Z[, seq_len(q), drop = FALSE] %*% t(V_k)
+
+  # Reconstructed uncentered images 
+  X_low_rec[ , , i] <- sweep(X_hat, 2, pca_train$center, `+`)
+
+  # Clip to [0,1]
+  X_low_rec[ , ,i] <- pmin(pmax(X_low_rec[ , , i], 0), 1)
+
+  # Reconstruction of our sample of images
+  X_sel  <- X_low_rec[id_sample_vec, , i, drop = FALSE]
+
+  # Plotting the reconstructed images
+  par(mfrow = c(5, 6), mar = c(0.1, 0.1, 0.1, 0.1), oma = c(0, 0, 2, 0))
+  for (j in 1:nrow(X_sel)) show_digit(X_sel[j, , 1])
+  mtext(paste("Low noise, reconstructed with", q, "PCs"), outer = TRUE)
+}
+```
+
+Medium noise images:
+```{r}
+
+# Scores of the observations
+Z <- sweep(X_medium, 2, pca_train$center, `-`) %*% pca_train$rotation
+
+# 3d array to store the reconstructions,
+# X_medium_rec[ , ,i] is the reconstruction with qs[i] principal components.
+X_medium_rec <- array(0, dim = c(nrow(X_medium), ncol(X_medium), length(qs)))
+
+# Loop over the number of principal components to keep
+for (i in 1:length(qs)) {
+  q <- qs[i]
+  # First q loadings
+  V_k   <- pca_train$rotation[, 1:q, drop = FALSE]
+
+  # Reconstructed centered images
+  X_hat <- Z[, seq_len(q), drop = FALSE] %*% t(V_k)
+
+  # Reconstructed uncentered images
+  X_medium_rec[ , , i] <- sweep(X_hat, 2, pca_train$center, `+`)
+
+  # Clip to [0,1]
+  X_medium_rec[ , ,i] <- pmin(pmax(X_medium_rec[ , , i], 0), 1)
+
+  # Reconstruction of our sample of images
+  X_sel  <- X_medium_rec[id_sample_vec, , i, drop = FALSE]
+
+  # Plotting the reconstructed images
+  par(mfrow = c(5, 6), mar = c(0.1, 0.1, 0.1, 0.1), oma = c(0, 0, 2, 0))
+  for (j in 1:nrow(X_sel)) show_digit(X_sel[j, , 1])
+  mtext(paste("Medium noise, reconstructed with", q, "PCs"), outer = TRUE)
+}
+```
+
+High noise images:
+```{r}
+
+# Scores of the observations
+Z <- sweep(X_high, 2, pca_train$center, `-`) %*% pca_train$rotation
+
+# 3d array to store the reconstructions,
+# X_high_rec[ , ,i] is the reconstruction with qs[i] principal components.
+X_high_rec <- array(0, dim = c(nrow(X_high), ncol(X_high), length(qs)))
+
+# Loop over the number of principal components to keep
+for (i in 1:length(qs)) {
+  q <- qs[i]
+  # First q loadings
+  V_k   <- pca_train$rotation[, 1:q, drop = FALSE]
+
+  # Reconstructed centered images
+  X_hat <- Z[, seq_len(q), drop = FALSE] %*% t(V_k)
+
+  # Reconstructed uncentered images
+  X_high_rec[ , , i] <- sweep(X_hat, 2, pca_train$center, `+`)
+
+  # Clip to [0,1]
+  X_high_rec[ , ,i] <- pmin(pmax(X_high_rec[ , , i], 0), 1)
+
+  # Reconstruction of our sample of images
+  X_sel  <- X_high_rec[id_sample_vec, , i, drop = FALSE]
+
+  # Plotting the reconstructed images
+  par(mfrow = c(5, 6), mar = c(0.1, 0.1, 0.1, 0.1), oma = c(0, 0, 2, 0))
+  for (j in 1:nrow(X_sel)) show_digit(X_sel[j, , 1])
+  mtext(paste("High noise, reconstructed with", q, "PCs"), outer = TRUE)
+}
+```
+
+We can extract a few conclusions for a visual inspection of the reconstructed images:
+
+1. The lower the noise, the better the reconstruction. Most of the low noise digits are recognizable. 
+For the medium noise ones this becomes harder and it's nearly impossible for the high noise ones.
+
+2. More principal components make the images less blurry but also bring back the noise. 
+It seems like 87 PCs, corresponding to 90% of the explained variance, might be the sweet spot where the images are 
+clear enough and the noise is low enough for the digits to be at their most recognizable. We will quantify this in 
+the next section by studying the mean squared error of the reconstructions.
+
+## 3.3
+In this section we will calculate the mean squared error both for the noisy and the reconstructed images, with respect to the clean ones.
+We will do this for the 3 noise levels and the 5 choices of q used in the previous section, corresponding to 25%, 50%, 80%, 90% and 95% of the explained variance.
+For ease of visualization, we display the average of the MSE across all the training sample, for each of the cases under study.
+
+```{r}
+MSE_low <-mean((X_low-X_train)^2)
+MSE_medium <-mean((X_medium-X_train)^2)
+MSE_high <-mean((X_high-X_train)^2)
+MSE_rec <- array(0,dim=c(3,length(qs))) # Array to store the MSE of the reconstructions
+for (i in 1:length(qs)){
+  MSE_rec[1,i] <- mean((X_low_rec[,,i]-X_train)^2)
+  MSE_rec[2,i] <- mean((X_medium_rec[,,i]-X_train)^2)
+  MSE_rec[3,i] <- mean((X_high_rec[,,i]-X_train)^2)
+}
+
+# Table with the results
+MSE_table <- data.frame(
+  Noise = c("Low", "Medium", "High"),
+  Noisy = c(MSE_low, MSE_medium, MSE_high),
+  MSE_rec
+)
+colnames(MSE_table)[3:(2 + length(qs))] <- paste0(c("25%", "50%", "80%", "90%", "95%"), " (", qs, " PCs)")
+
+kable(MSE_table, digits = 4, align = "lrrrrrr",
+      caption = "Average MSE with respect to the clean training images")
+
+```
+We find that:
+
+1. For low noise images, the lowest MSE was obtained using 87 PCs, corresponding to 90% explained variance.
+
+2. For medium noise images, the best results are achieved with 44 PCs, corresponding to 80% explained variance.
+
+3. For high noise images, the MSE is lowest when 11 PCs are used, corresponding to 50% explained variance.
+
+Furthermore, as expected, in all cases the MSE grows as the noise increases and the reconstructions always have a lower MSE than the noisy images.
+
+## 3.4 
+The previous study give insight into the relationship between the number of principal components used in a reconstruction and the 
+resulting error. We found that as the noise level increases the optimal number of principal components decreases. The explanation of this
+phenomenon is that, as the noise increases, the variance the PC are explaining increasingly includes more of the noise which we want to exclude 
+from the reconstruction. Therefore, when the noise levels are high we should aim to keep an smaller percentage of explained variance, or equivalently,
+fewer principal components.
+
+Given these findings, we decide to keep only the images reconstructed with 44 PCS (80% explained variance) for the following sections, which works
+best for the medium noise images in which the reconstruction methods would be most useful (too low noise and the image doesn't need recosntruction,
+too high and reconstruction becomes impossible). We must keep in mind that in real applications of these method it would be impossible to 
+calculate the MSE as we would not have access to the clean images. This means that the explained variance to keep in the recostructions
+must be chosen somewhat "blindly". Therefore, it would not be realistic for us to keep the reconstructions with the lowest MSE in each noise level.
+
+```{r}
+# We keep only the 80% EV reconstructions and delete the others to free memory space.
+X_low_rec <- X_low_rec[,,3]
+X_medium_rec <- X_medium_rec[,,3]
+X_high_rec <- X_high_rec[,,3]
+```
