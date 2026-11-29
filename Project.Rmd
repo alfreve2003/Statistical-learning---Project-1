@@ -198,7 +198,7 @@ We obtain similar results, so our division is appropriate for the following task
 
 # Part 2. Noise generation using the multivariate normal distribution.
 ## 2.1
-In this section we will add random noise to our training dataset. We will generate three noise levels using a multivariate normal distribution. Given the vector $\mathbf{x}_i\in\mathbb{R}^784$ corresponding to image $i$, the noisy version will be:
+In this section we will add random noise to our training dataset. We will generate three noise levels using a multivariate normal distribution. Given the vector $\mathbf{x}_i\in\mathbb{R}^{784}$ corresponding to image $i$, the noisy version will be:
 $$\mathbf{x}_i^* = \mathbf{x}_i + \epsilon_i,$$
 where $\epsilon_i$ is obtained from the distribuition $\mathcal{N}_{784}(\mathbf{0},\sigma^2\mathbf{I}_{784})$.
 
