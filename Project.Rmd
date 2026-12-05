@@ -658,10 +658,33 @@ X_test_high_rec <- pmin(pmax(X_test_high_rec, 0), 1)
 # Part 4. Classification of handwritten digits
 The next step of this project consists on using two classification methods in order to classiify which number some images are representing. The two methods employed are LDA and Random Forest.
 
+To evaluate the classifiers, we use the test accuracy and the macro F1-score. Since the classes are approximately balanced, the accuracy is a meaningful measure of the overall performance. The F1-score of each digit combines its precision (the proportion of images predicted as that digit that are correct) and its recall (the proportion of images of that digit that are correctly identified), so it penalises both types of errors. Its average over the ten digits (macro F1) gives the same weight to every class.
+
+We write a function that computes these metrics from the predictions, which is used for both methods.
+
+```{r}
+evaluate <- function(pred, y_true) {
+  conf_mat  <- table(Actual = y_true, Predicted = pred)
+  precision <- diag(conf_mat) / colSums(conf_mat)   # precision per class
+  recall    <- diag(conf_mat) / rowSums(conf_mat)   # recall per class
+  f1        <- 2 * precision * recall / (precision + recall)   # F1-score per class
+
+  list(conf_mat = conf_mat,
+       accuracy = mean(pred == y_true),
+       f1       = f1,
+       macro_f1 = mean(f1))
+}
+
+# Vectors to store the results of each type of image
+# (1 = clean, 2 = low noise, 3 = high noise, 4 = reconstructed low, 5 = reconstructed high)
+accurracy_lda <- rep(1, 5);  f1_lda <- rep(1, 5)
+accurracy_rf  <- rep(1, 5);  f1_rf  <- rep(1, 5)
+```
+
 
 ## 4.1 LDA
 
-Linear Discriminant Analysis (LDA) is a model-based classification method. Unlike KNN, it assumes a concrete probabilistic model for the data: conditionally on belonging to class $k$, the vector of pixels follows a multivariate normal distribution with its own mean vector, but with a covariance matrix that is common to all classes:
+Linear Discriminant Analysis (LDA) is a model-based classification method. Unlike other models, it assumes a concrete probabilistic model for the data: conditionally on belonging to class $k$, the vector of pixels follows a multivariate normal distribution with its own mean vector, but with a covariance matrix that is common to all classes:
 $$
 \mathbf{x} \mid (Y = k) \sim \mathcal{N}_p(\boldsymbol{\mu}_k, \boldsymbol{\Sigma}), \qquad k = 0, \ldots, 9.
 $$
@@ -679,7 +702,6 @@ The main modelling choices are the following:
 
 - **Priors.** Priors. We use the class proportions in the training data as prior probabilities, which is the default option. Since the split is random, these proportions are the same as in the test set, so they reflect how often each digit appears. Moreover, as the classes are approximately balanced (section 1.3), all priors are close to 0.1 and have very little effect on the decision boundaries.
 
-As metrics, we use the accuracy and the precision of each class, as with KNN.
 
 ### 4.1.1 Checking the assumptions
 
@@ -713,28 +735,20 @@ Although these assumptions do not hold, we can still use LDA. The discriminant f
 
 ### 4.1.2 Experimental procedure
 
-Since the same procedure is repeated for every type of image, we write a function that removes the almost constant pixels (using the training data only), fits LDA, predicts the test set and computes the metrics.
+### 4.1.2 Experimental procedure
+
+Since the same procedure is repeated for every type of image, we write a function that removes the almost constant pixels (using the training data only), fits LDA and returns the predictions for the test set.
 
 ```{r}
-lda_experiment <- function(X_tr, y_tr, X_te, y_te) {
+lda_fit_predict <- function(X_tr, y_tr, X_te) {
 
   # Remove the almost constant pixels (selected with the training data only)
   keep <- apply(X_tr, 2, sd) > 0.01
 
   # Fit and predictions
-  fit  <- lda(x = X_tr[, keep], grouping = y_tr)
-  pred <- predict(fit, newdata = X_te[, keep])$class
-
-  # Metrics
-  conf_mat <- table(Actual = y_te, Predicted = pred)
-
-  list(conf_mat  = conf_mat,
-       accuracy  = mean(pred == y_te),
-       precision = diag(conf_mat) / colSums(conf_mat))   # precision per class
+  fit <- lda(x = X_tr[, keep], grouping = y_tr)
+  predict(fit, newdata = X_te[, keep])$class
 }
-
-accurracy_lda<-rep(1,5)
-precision_lda<-rep(1,5)
 ```
 
 
@@ -742,48 +756,44 @@ precision_lda<-rep(1,5)
 ### 4.1.3 Clean images
 
 ```{r}
-lda_clean <- lda_experiment(X_tr = rbind(X_train, X_val), y_tr = c(y_train, y_val),
-                            X_te = X_test, y_te = y_test)
+pred <- lda_fit_predict(rbind(X_train, X_val), c(y_train, y_val), X_test)
+lda_clean <- evaluate(pred, y_test)
 
-
-lda_clean$conf_mat            # test confusion matrix
-accurracy_lda[1] <- lda_clean$accuracy            # test accuracy
-precision_lda[1] <- mean(lda_clean$precision)     # precision (average over the 10 classes)
+lda_clean$conf_mat                     # test confusion matrix
+accurracy_lda[1] <- lda_clean$accuracy # test accuracy
+f1_lda[1]        <- lda_clean$macro_f1 # macro F1-score
 ```
 ### 4.1.4 Low noise images
 
 ```{r}
-lda_low <- lda_experiment(X_tr = rbind(X_low, X_val_low), y_tr = c(y_train, y_val),
-                            X_te = X_test_low, y_te = y_test)
+pred <- lda_fit_predict(rbind(X_low, X_val_low), c(y_train, y_val), X_test_low)
+lda_low <- evaluate(pred, y_test)
 
-
-lda_low$conf_mat            # test confusion matrix
-accurracy_lda[2] <- lda_low$accuracy            # test accuracy
-precision_lda[2] <- mean(lda_low$precision)     # precision (average over the 10 classes)
+lda_low$conf_mat
+accurracy_lda[2] <- lda_low$accuracy
+f1_lda[2]        <- lda_low$macro_f1
 ```
 
 ### 4.1.5 High noise images
 
 ```{r}
-lda_high <- lda_experiment(X_tr = rbind(X_high, X_val_high), y_tr = c(y_train, y_val),
-                            X_te = X_test_high, y_te = y_test)
+pred <- lda_fit_predict(rbind(X_high, X_val_high), c(y_train, y_val), X_test_high)
+lda_high <- evaluate(pred, y_test)
 
-
-lda_high$conf_mat            # test confusion matrix
-accurracy_lda[3] <- lda_high$accuracy            # test accuracy
-precision_lda[3] <- mean(lda_high$precision)     # precision (average over the 10 classes)
+lda_high$conf_mat
+accurracy_lda[3] <- lda_high$accuracy
+f1_lda[3]        <- lda_high$macro_f1
 ```
 
 ### 4.1.6 Low noise image reconstructed
 
 ```{r}
-lda_low_r <- lda_experiment(X_tr = rbind(X_low_rec, X_val_low_rec), y_tr = c(y_train, y_val),
-                            X_te = X_test_low_rec, y_te = y_test)
+pred <- lda_fit_predict(rbind(X_low_rec, X_val_low_rec), c(y_train, y_val), X_test_low_rec)
+lda_low_r <- evaluate(pred, y_test)
 
-
-lda_low_r$conf_mat            # test confusion matrix
-accurracy_lda[4] <- lda_low_r$accuracy            # test accuracy
-precision_lda[4] <- mean(lda_low_r$precision)     # precision (average over the 10 classes)
+lda_low_r$conf_mat
+accurracy_lda[4] <- lda_low_r$accuracy
+f1_lda[4]        <- lda_low_r$macro_f1
 ```
 
 ### 4.1.7 High noise image reconstructed
@@ -801,7 +811,7 @@ precision_lda[5] <- mean(lda_high_r$precision)     # precision (average over the
 ### 4.1.8 Results
 
 ```{r}
-lda_results <- rbind(Accuracy = accurracy_lda, Precision = precision_lda)
+lda_results <- rbind(Accuracy = accurracy_lda, "Macro F1" = f1_lda)
 colnames(lda_results) <- c("Clean", "Low noise", "High noise",
                            "Reconstructed (low)", "Reconstructed (high)")
 
@@ -872,41 +882,34 @@ We use these same values for all the random forests that follow. First, in this 
 
 ### 4.2.2 Experimental procedure
 
-As with LDA, we write a function that fits the random forest with the selected hyperparameters, predicts the test set and computes the metrics.
+### 4.2.2 Experimental procedure
+
+As with LDA, we write a function that fits the random forest with the selected hyperparameters and returns the predictions for the test set.
 
 ```{r}
 # Hyperparameters selected above
 best_mtry  <- 30
 best_ntree <- 100
 
-rf_experiment <- function(X_tr, y_tr, X_te, y_te) {
-
-  # Fit and predictions
+rf_fit_predict <- function(X_tr, y_tr, X_te) {
   set.seed(seed)
-  fit  <- randomForest(x = X_tr, y = as.factor(y_tr), ntree = best_ntree, mtry = best_mtry)
-  pred <- predict(fit, newdata = X_te)
-
-  # Metrics
-  conf_mat <- table(Actual = y_te, Predicted = pred)
-
-  list(conf_mat  = conf_mat,
-       accuracy  = mean(pred == y_te),
-       precision = diag(conf_mat) / colSums(conf_mat))   # precision per class
+  fit <- randomForest(x = X_tr, y = as.factor(y_tr), ntree = best_ntree, mtry = best_mtry)
+  predict(fit, newdata = X_te)
 }
-
-accurracy_rf <- rep(1, 5)
-precision_rf <- rep(1, 5)
 ```
 
 ### 4.2.3 Clean images
 
 ```{r, cache = TRUE}
-rf_clean <- rf_experiment(X_tr = rbind(X_train, X_val), y_tr = c(y_train, y_val),
-                          X_te = X_test, y_te = y_test)
+pred_rf_clean <- rf_fit_predict(rbind(X_train, X_val), c(y_train, y_val), X_test)
+```
 
-rf_clean$conf_mat                                 # test confusion matrix
-accurracy_rf[1] <- rf_clean$accuracy              # test accuracy
-precision_rf[1] <- mean(rf_clean$precision)       # precision (average over the 10 classes)
+```{r}
+rf_clean <- evaluate(pred_rf_clean, y_test)
+
+rf_clean$conf_mat                     # test confusion matrix
+accurracy_rf[1] <- rf_clean$accuracy  # test accuracy
+f1_rf[1]        <- rf_clean$macro_f1  # macro F1-score
 ```
 
 ### 4.2.4 Low noise images
@@ -914,12 +917,15 @@ precision_rf[1] <- mean(rf_clean$precision)       # precision (average over the 
 The training, validation and test images are corrupted with low noise (section 2.2). As with the clean images, the model is trained on the training and validation images and evaluated on the test images.
 
 ```{r, cache = TRUE}
-rf_low <- rf_experiment(X_tr = rbind(X_low, X_val_low), y_tr = c(y_train, y_val),
-                        X_te = X_test_low, y_te = y_test)
+pred_rf_low <- rf_fit_predict(rbind(X_low, X_val_low), c(y_train, y_val), X_test_low)
+```
 
-rf_low$conf_mat                                   # test confusion matrix
-accurracy_rf[2] <- rf_low$accuracy                # test accuracy
-precision_rf[2] <- mean(rf_low$precision)         # precision (average over the 10 classes)
+```{r}
+rf_low <- evaluate(pred_rf_low, y_test)
+
+rf_low$conf_mat
+accurracy_rf[2] <- rf_low$accuracy
+f1_rf[2]        <- rf_low$macro_f1
 ```
 
 ### 4.2.5 High noise images
@@ -927,12 +933,15 @@ precision_rf[2] <- mean(rf_low$precision)         # precision (average over the 
 We repeat the same procedure with the images corrupted with high noise.
 
 ```{r, cache = TRUE}
-rf_high <- rf_experiment(X_tr = rbind(X_high, X_val_high), y_tr = c(y_train, y_val),
-                         X_te = X_test_high, y_te = y_test)
+pred_rf_high <- rf_fit_predict(rbind(X_high, X_val_high), c(y_train, y_val), X_test_high)
+```
 
-rf_high$conf_mat                                  # test confusion matrix
-accurracy_rf[3] <- rf_high$accuracy               # test accuracy
-precision_rf[3] <- mean(rf_high$precision)        # precision (average over the 10 classes)
+```{r}
+rf_high <- evaluate(pred_rf_high, y_test)
+
+rf_high$conf_mat
+accurracy_rf[3] <- rf_high$accuracy
+f1_rf[3]        <- rf_high$macro_f1
 ```
 
 ### 4.2.6 Reconstructed images (low noise)
@@ -940,12 +949,15 @@ precision_rf[3] <- mean(rf_high$precision)        # precision (average over the 
 In this experiment, we classify the noisy images after denoising them with PCA, using the reconstructions with $q = 44$ components obtained in section 3.4. After the reconstruction each image has 784 pixels again, and the random forest is applied to these images. As before, the model is trained on the training and validation images and evaluated on the test images.
 
 ```{r, cache = TRUE}
-rf_low_r <- rf_experiment(X_tr = rbind(X_low_rec, X_val_low_rec), y_tr = c(y_train, y_val),
-                          X_te = X_test_low_rec, y_te = y_test)
+pred_rf_low_r <- rf_fit_predict(rbind(X_low_rec, X_val_low_rec), c(y_train, y_val), X_test_low_rec)
+```
 
-rf_low_r$conf_mat                                 # test confusion matrix
-accurracy_rf[4] <- rf_low_r$accuracy              # test accuracy
-precision_rf[4] <- mean(rf_low_r$precision)       # precision (average over the 10 classes)
+```{r}
+rf_low_r <- evaluate(pred_rf_low_r, y_test)
+
+rf_low_r$conf_mat
+accurracy_rf[4] <- rf_low_r$accuracy
+f1_rf[4]        <- rf_low_r$macro_f1
 ```
 
 ### 4.2.7 Reconstructed images (high noise)
@@ -953,18 +965,21 @@ precision_rf[4] <- mean(rf_low_r$precision)       # precision (average over the 
 We repeat the same procedure with the reconstructions of the images corrupted with high noise.
 
 ```{r, cache = TRUE}
-rf_high_r <- rf_experiment(X_tr = rbind(X_high_rec, X_val_high_rec), y_tr = c(y_train, y_val),
-                           X_te = X_test_high_rec, y_te = y_test)
+pred_rf_high_r <- rf_fit_predict(rbind(X_high_rec, X_val_high_rec), c(y_train, y_val), X_test_high_rec)
+```
 
-rf_high_r$conf_mat                                # test confusion matrix
-accurracy_rf[5] <- rf_high_r$accuracy             # test accuracy
-precision_rf[5] <- mean(rf_high_r$precision)      # precision (average over the 10 classes)
+```{r}
+rf_high_r <- evaluate(pred_rf_high_r, y_test)
+
+rf_high_r$conf_mat
+accurracy_rf[5] <- rf_high_r$accuracy
+f1_rf[5]        <- rf_high_r$macro_f1
 ```
 
 ### 4.1.8 Summary of the random forest results
 
 ```{r}
-rf_results <- rbind(Accuracy = accurracy_rf, Precision = precision_rf)
+rf_results <- rbind(Accuracy = accurracy_rf, "Macro F1" = f1_rf)
 colnames(rf_results) <- c("Clean", "Low noise", "High noise",
                            "Reconstructed (low)", "Reconstructed (high)")
 
@@ -976,14 +991,14 @@ round(rf_results, 4)
 ```{r}
 # Accuracy and average precision of both methods for each type of image
 results <- rbind('LDA - Accuracy'= accurracy_lda,
-                 'LDA - Precision'= precision_lda,
+                 'LDA - Precision'= f1_lda,
                  'Random forest - Accuracy' = accurracy_rf,
-                 'Random forest - Precision' = precision_rf)
+                 'Random forest - Precision' = f1_rf)
 colnames(results) <- c("Clean", "Low noise", "High noise",
                        "Reconstructed (low)", "Reconstructed (high)")
 
 kable(results, digits = 4,
-      caption = "Test accuracy and average precision of LDA and random forest for each type of image")
+      caption = "Test accuracy and F1-score of LDA and random forest for each type of image")
 
 # Bar plot comparing the test accuracy of both methods
 acc <- rbind(LDA = accurracy_lda, "Random forest" = accurracy_rf)
@@ -996,12 +1011,12 @@ barplot(acc, beside = TRUE, col = c("red", "blue"),
         args.legend = list(x = "topright", bty = "n"))
 
 # Bar plot comparing the test precision of both methods
-prec <- rbind(LDA = precision_lda, "Random forest" = precision_rf)
+prec <- rbind(LDA = f1_lda, "Random forest" = f1_rf)
 colnames(prec) <- colnames(results)
 
 barplot(prec, beside = TRUE, col = c("red", "blue"),
         ylim = c(0, 1), cex.names = 0.75,
-        main = "Test precision of LDA and random forest for each type of image",
+        main = "Test F1-score of LDA and random forest for each type of image",
         ylab = "Precision", legend.text = TRUE,
         args.legend = list(x = "topright", bty = "n"))
 ```
