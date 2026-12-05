@@ -799,13 +799,12 @@ f1_lda[4]        <- lda_low_r$macro_f1
 ### 4.1.7 High noise image reconstructed
 
 ```{r}
-lda_high_r<- lda_experiment(X_tr = rbind(X_high_rec, X_val_high_rec), y_tr = c(y_train, y_val),
-                            X_te = X_test_high_rec, y_te = y_test)
+pred <- lda_fit_predict(rbind(X_high_rec, X_val_high_rec), c(y_train, y_val), X_test_high_rec)
+lda_high_r <- evaluate(pred, y_test)
 
-
-lda_high_r$conf_mat            # test confusion matrix
-accurracy_lda[5] <- lda_high_r$accuracy            # test accuracy
-precision_lda[5] <- mean(lda_high_r$precision)     # precision (average over the 10 classes)
+lda_high_r$conf_mat
+accurracy_lda[5] <- lda_high_r$accuracy
+f1_lda[5]        <- lda_high_r$macro_f1
 ```
 
 ### 4.1.8 Results
