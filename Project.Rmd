@@ -684,7 +684,7 @@ accurracy_rf  <- rep(1, 5);  f1_rf  <- rep(1, 5)
 
 ## 4.1 LDA
 
-Linear Discriminant Analysis (LDA) is a model-based classification method. Unlike other models, it assumes a concrete probabilistic model for the data: conditionally on belonging to class $k$, the vector of pixels follows a multivariate normal distribution with its own mean vector, but with a covariance matrix that is common to all classes:
+Linear Discriminant Analysis (LDA) is a model-based classification method. Unlike random forest, it assumes a concrete probabilistic model for the data: conditionally on belonging to class $k$, the vector of pixels follows a multivariate normal distribution with its own mean vector, but with a covariance matrix that is common to all classes:
 $$
 \mathbf{x} \mid (Y = k) \sim \mathcal{N}_p(\boldsymbol{\mu}_k, \boldsymbol{\Sigma}), \qquad k = 0, \ldots, 9.
 $$
@@ -696,11 +696,11 @@ where $\pi_k$ is the prior probability of class $k$. Since $\delta_k$ is linear 
 
 The main modelling choices are the following:
 
-- **No hyperparameters.** LDA does not have hyperparameters to tune, so the validation set is not needed for model selection. To keep the same setup as with random forest, the final model is trained on the training and validation sets together, and it is evaluated only once on the test set.
+- No hyperparameters: LDA does not have hyperparameters to tune, so the validation set is not needed for model selection. To keep the same setup as with random forest, the final model is trained on the training and validation sets together, and it is evaluated only once on the test set.
 
-- **Pixels with almost no variability.** LDA needs the inverse of the pooled covariance matrix. Pixels that are (almost) constant make this matrix singular, and the function `lda()` stops with an error. Therefore, before fitting the model we remove the pixels whose standard deviation in the training data is below 0.01. These are border pixels that carry practically no information. The selection is computed using the training data only, and the same pixels are removed from the test set, so no information from the test set is used.
+- Pixels with almost no variability: LDA needs the inverse of the pooled covariance matrix. Pixels that are (almost) constant make this matrix singular, and the function `lda()` stops with an error. Therefore, before fitting the model we remove the pixels whose standard deviation in the training data is below 0.01. These are border pixels that carry practically no information. The selection is computed using the training data only, and the same pixels are removed from the test set, so no information from the test set is used.
 
-- **Priors.** Priors. We use the class proportions in the training data as prior probabilities, which is the default option. Since the split is random, these proportions are the same as in the test set, so they reflect how often each digit appears. Moreover, as the classes are approximately balanced (section 1.3), all priors are close to 0.1 and have very little effect on the decision boundaries.
+- Priors: We use the class proportions in the training data as prior probabilities, which is the default option. Since the split is random, these proportions are the same as in the test set, so they reflect how often each digit appears. Moreover, as the classes are approximately balanced (section 1.3), all priors are close to 0.1 and have very little effect on the decision boundaries.
 
 
 ### 4.1.1 Checking the assumptions
@@ -731,9 +731,7 @@ barplot(total_var, col = "lightblue",
 ```
 Both assumptions are clearly violated. The pixel values are bounded in $[0, 1]$ and concentrated at 0, so they cannot follow a normal distribution, and the total variance differs between classes: digit 1 is much less variable than the others, so a common covariance matrix is not realistic.
 
-Although these assumptions do not hold, we can still use LDA. The discriminant function $\delta_k(\mathbf{x})$ is derived from Bayes' theorem assuming normal classes with a common covariance matrix, and under these assumptions LDA is the Bayes classifier, that is, the rule with the lowest possible error. However, the same rule can be obtained from Fisher's approach, which does not assume any distribution: it looks for the directions in which the projected class means are as far apart as possible relative to the within-class variability, and assigns each image to the class with the closest projected mean. Both approaches use the same directions, and when the classes have equal prior probabilities they give exactly the same classification. Since our classes are approximately balanced, this is practically our case. Therefore, LDA is still a sensible linear classifier for our data, although it is no longer guaranteed to be optimal, and its performance is assessed on the test set. As its decision boundaries are linear, we expect it to perform worse than KNN, mainly for similar digits such as 4 and 9 or 3, 5 and 8.
-
-### 4.1.2 Experimental procedure
+Although these assumptions do not hold, we can still use LDA. The discriminant function $\delta_k(\mathbf{x})$ is derived from Bayes' theorem assuming normal classes with a common covariance matrix, and under these assumptions LDA is the Bayes classifier, that is, the rule with the lowest possible error. However, the same rule can be obtained from Fisher's approach, which does not assume any distribution: it looks for the directions in which the projected class means are as far apart as possible relative to the within-class variability, and assigns each image to the class with the closest projected mean. Both approaches use the same directions, and when the classes have equal prior probabilities they give exactly the same classification. Since our classes are approximately balanced, this is practically our case. Therefore, LDA is still a sensible linear classifier for our data, although it is no longer guaranteed to be optimal, and its performance is assessed on the test set.
 
 ### 4.1.2 Experimental procedure
 
@@ -820,17 +818,17 @@ round(lda_results, 4)
 
 ## 4.2 Random Forest
 
-The other method we are going to use is random forest. A random forest is an ensemble of decision trees using bagging (bootstrap aggregation). This technique consists on generating $n$ bootstrap samples (with replacement) and fit one decision tree to each one. However, as some predictors are highly informative, many trees might tend to select the same variables and splits. In order to avoid that, at each split, only a selected number of predictors among the available variables is randomly selected, so the best split is chosen among these selected predictors. With this approach, we reduce the variance of a single decision tree without increasing the bias too much (thanks to bootstrapping), and we reduce the correlation between trees by random predictor selection.
+The other method we are going to use is random forest. A random forest is an ensemble of decision trees using bagging (bootstrap aggregation). This technique consists on generating $B$ bootstrap samples (with replacement) and fit one decision tree to each one. However, as some predictors are highly informative, many trees might tend to select the same variables and splits. In order to avoid that, at each split, only a selected number of predictors among the available variables is randomly selected, so the best split is chosen among these selected predictors. In this way, averaging many deep trees reduces the variance of a single tree without increasing its bias, and the random selection of predictors reduces the correlation between the trees.
 
-Unlike LDA, random forest does not assume any probabilistic model for the data, and its decision boundaries will be highly probably no linear. Furthermore, the constant pixels are not a problem, since they will not be never used to split the data.
+Unlike LDA, random forest does not assume any probabilistic model for the data, and its decision boundaries are not linear. Furthermore, the constant pixels are not a problem, since they are never used to split the data.
 
-For this model we do have some hyperparameters that we must optimize with the validation set:
+For this model we do have two main hyperparameters that we must optimize with the validation set:
 
-  - Number of trees (`ntree`): adding more trees will not produce overfitting, it only makes the prediction more stable and the computation slower.
+  - Number of trees (`ntree`): adding more trees will not produce overfitting, it only makes the prediction more stable and the computation slower. Due to time and resources issues, we fix it and check with the OOB error that it is large enough.
   
   - Number of pixels considered at each split (`mtry`): it corresponds to the amount of selected features in each split .
 
-As we did with LDA, we are going to fit a model for each situation, and save the accuracy and precision for further analysis and comparisons.
+As we did with LDA, we are going to fit a model for each situation, and save the accuracy and F1-score for further analysis and comparisons.
 
 
 ### 4.2.1 Selection of `mtry`
@@ -852,9 +850,6 @@ for (j in 1:length(mtry_grid)) {
 }
 
 rf_val_errors
-
-best_mtry <- mtry_grid[which.min(rf_val_errors)]
-best_mtry
 ```
 
 To check that 100 trees are enough, we plot the OOB error of the selected model against the number of trees.
@@ -878,8 +873,6 @@ legend("topright", legend = paste("mtry =", mtry_grid),
 Regarding `mtry`, the value 15 gives a clearly higher validation error, but the values 30, 60 and 120 give almost the same error: the largest difference between them is about 0.001. Since these three values are equivalent, we choose the cheapest one, **`mtry = 30`**, which is also very close to the default value $\sqrt{784} = 28$. The computation time of each tree grows with `mtry`, so this choice makes each forest about four times faster than with `mtry = 120`, without any real loss in accuracy.
 
 We use these same values for all the random forests that follow. First, in this way the model is the same in every experiment, so the differences in performance are only due to the images (clean, noisy or reconstructed), which is what we want to study. Second, the results above show that the random forest is not very sensitive to `mtry`, so selecting it again for each type of image would hardly change the results. Finally, each forest takes several minutes to train on our computer, and repeating the search for every type of image would multiply the number of forests to fit (from 4 + 5 to 4 × 5 + 5). However, the optimal value could be slightly different for the noisy images, and this should be taken into account when interpreting the results.
-
-### 4.2.2 Experimental procedure
 
 ### 4.2.2 Experimental procedure
 
@@ -975,7 +968,7 @@ accurracy_rf[5] <- rf_high_r$accuracy
 f1_rf[5]        <- rf_high_r$macro_f1
 ```
 
-### 4.1.8 Summary of the random forest results
+### 4.2.8 Summary of the random forest results
 
 ```{r}
 rf_results <- rbind(Accuracy = accurracy_rf, "Macro F1" = f1_rf)
@@ -990,9 +983,9 @@ round(rf_results, 4)
 ```{r}
 # Accuracy and average precision of both methods for each type of image
 results <- rbind('LDA - Accuracy'= accurracy_lda,
-                 'LDA - Precision'= f1_lda,
+                 'LDA - F1'= f1_lda,
                  'Random forest - Accuracy' = accurracy_rf,
-                 'Random forest - Precision' = f1_rf)
+                 'Random forest - F1' = f1_rf)
 colnames(results) <- c("Clean", "Low noise", "High noise",
                        "Reconstructed (low)", "Reconstructed (high)")
 
@@ -1009,18 +1002,18 @@ barplot(acc, beside = TRUE, col = c("red", "blue"),
         ylab = "Accuracy", legend.text = TRUE,
         args.legend = list(x = "topright", bty = "n"))
 
-# Bar plot comparing the test precision of both methods
+# Bar plot comparing the test F1-score of both methods
 prec <- rbind(LDA = f1_lda, "Random forest" = f1_rf)
 colnames(prec) <- colnames(results)
 
 barplot(prec, beside = TRUE, col = c("red", "blue"),
         ylim = c(0, 1), cex.names = 0.75,
         main = "Test F1-score of LDA and random forest for each type of image",
-        ylab = "Precision", legend.text = TRUE,
+        ylab = "F1", legend.text = TRUE,
         args.legend = list(x = "topright", bty = "n"))
 ```
 
-In both methods, the average precision is almost identical to the accuracy, as expected with balanced classes, so we focus on the accuracy.
+In both methods, the average F1-score is almost identical to the accuracy, as expected with balanced classes, so we focus on the accuracy.
 
 - Clean images: The random forest clearly outperforms LDA (96.7% versus 87.1%). This was expected: LDA can only build linear decision boundaries and its assumptions do not hold for these data, while the random forest can learn much more flexible boundaries. In both cases, most errors occur between the digits that we identified as similar in section 1.2, mainly 4 and 9, 7 and 9, and 3, 5 and 8.
 
