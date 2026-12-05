@@ -1,4 +1,6 @@
-.Rproj.user
-.Rhistory
 .RData
-.Ruserdata
+.RDataTmp
+.Rhistory
+.Rproj.user/
+*_cache/
+*_files/

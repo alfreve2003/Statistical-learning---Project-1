@@ -35,6 +35,8 @@ library(ggplot2)
 library(tibble)
 library(knitr)
 library(dplyr)
+library(MASS) # LDA
+library(randomForest) # Random Forest
 ```
 
 The dataset consists of two elements. x_MNIST represents the images (one row per image), while y_MNIST contains the number each image corresponds to. Along the project we are going to print several times some of the images, so it is important to get a function which takes the matrix associated and displays the resulting image.
@@ -91,8 +93,8 @@ set.seed(seed)
 n <- nrow(x_MNIST)
 idx <- sample(1:n) # reordering in order to split randomly
 
-n_train <- round(0.70 * n)          
-n_val <- round(0.15 * n)        
+n_train <- round(0.70 * n)   
+n_val <- round(0.15 * n)   
 
 idx_train <- idx[1:n_train]
 idx_val <- idx[(n_train + 1):(n_train + n_val)]
@@ -100,7 +102,7 @@ idx_test <- idx[(n_train + n_val + 1):n]
 
 X_train <- x_MNIST[idx_train, ] 
 y_train <- y_MNIST[idx_train]
-X_val <- x_MNIST[idx_val, ]
+X_val <- x_MNIST[idx_val, ] 
 y_val <- y_MNIST[idx_val]
 X_test <- x_MNIST[idx_test, ]
 y_test <- y_MNIST[idx_test]
@@ -191,7 +193,7 @@ However, we have checked balancing in the total dataset. In order to guarantee t
 
 ```{r}
 round(100 * rbind(train      = prop.table(table(y_train)),
-                  validation = prop.table(table(y_val)),
+                  validation      = prop.table(table(y_val)),
                   test       = prop.table(table(y_test))), 2)
 ```
 We obtain similar results, so our division is appropriate for the following tasks.
@@ -234,31 +236,48 @@ We will now generate the noisy datasets. To ensure repoducibility we set the see
 
 As the generated noise could make the pixel value fall out of the $[0,1]$ interval, we will clip the values after the noise has been added. Therefore if a certain pixel will end up with a value lower than 0, we set it to 0, and it its value will be greater than 1, we set it to 1.
 
+Furthermore, we also generate the noisy version of the validation and test set, because they are needed in Part 4 to train and evaluate the classifiers under the same noise conditions.
 ```{r}
 set.seed(seed) # Seed for reproducibility
 
 m = ncol(X_train) # Number of pixels
 
-# Initialize copies of the dataset
-X_low <- X_train
-X_medium <- X_train
-X_high <- X_train
+# Initialize copies of the datasets
+X_low <- X_train;       X_medium <- X_train;       X_high <- X_train
+X_val_low <- X_val;     X_val_medium <- X_val;     X_val_high <- X_val
+X_test_low <- X_test;   X_test_medium <- X_test;   X_test_high <- X_test
 
-# Loop over the images
-for (i in 1:n_train){
-  # Noise generation
-  epsLow <- rnorm(m, mean = 0, sd = sigmaLow)
-  epsMedium <- rnorm(m, mean = 0, sd = sigmaMedium)
-  epsHigh <- rnorm(m, mean = 0, sd = sigmaHigh)
-  # Adding noise to the images
-  X_low[i,] = X_low[i,] + epsLow
-  X_medium[i,] = X_medium[i,] + epsMedium
-  X_high[i,] = X_high[i,] + epsHigh 
+# Training images
+for (i in 1:nrow(X_train)) {
+  X_low[i, ]    <- X_low[i, ]    + rnorm(m, mean = 0, sd = sigmaLow)
+  X_medium[i, ] <- X_medium[i, ] + rnorm(m, mean = 0, sd = sigmaMedium)
+  X_high[i, ]   <- X_high[i, ]   + rnorm(m, mean = 0, sd = sigmaHigh)
 }
-# Clipping values to [0,1]
-X_low <- pmin(pmax(X_low,0),1)
-X_medium <- pmin(pmax(X_medium,0),1)
-X_high <- pmin(pmax(X_high,0),1)
+
+# Validation images
+for (i in 1:nrow(X_val)) {
+  X_val_low[i, ]    <- X_val_low[i, ]    + rnorm(m, mean = 0, sd = sigmaLow)
+  X_val_medium[i, ] <- X_val_medium[i, ] + rnorm(m, mean = 0, sd = sigmaMedium)
+  X_val_high[i, ]   <- X_val_high[i, ]   + rnorm(m, mean = 0, sd = sigmaHigh)
+}
+
+# Test images
+for (i in 1:nrow(X_test)) {
+  X_test_low[i, ]    <- X_test_low[i, ]    + rnorm(m, mean = 0, sd = sigmaLow)
+  X_test_medium[i, ] <- X_test_medium[i, ] + rnorm(m, mean = 0, sd = sigmaMedium)
+  X_test_high[i, ]   <- X_test_high[i, ]   + rnorm(m, mean = 0, sd = sigmaHigh)
+}
+
+# Clipping values to [0, 1]
+X_low         <- pmin(pmax(X_low, 0), 1)
+X_medium      <- pmin(pmax(X_medium, 0), 1)
+X_high        <- pmin(pmax(X_high, 0), 1)
+X_val_low     <- pmin(pmax(X_val_low, 0), 1)
+X_val_medium  <- pmin(pmax(X_val_medium, 0), 1)
+X_val_high    <- pmin(pmax(X_val_high, 0), 1)
+X_test_low    <- pmin(pmax(X_test_low, 0), 1)
+X_test_medium <- pmin(pmax(X_test_medium, 0), 1)
+X_test_high   <- pmin(pmax(X_test_high, 0), 1)
 ```
 # 2.3
 To showcase the noisy images we have generated, we will show the same set of 30 images we displayed for the clean dataset with each noise level added.
@@ -585,3 +604,421 @@ X_low_rec <- X_low_rec[,,3]
 X_medium_rec <- X_medium_rec[,,3]
 X_high_rec <- X_high_rec[,,3]
 ```
+
+We also reconstruct the noisy validation and test images, which will be needed in Part 4. They are reconstructed in exactly the same way as the training images, using the mean and the loadings of the PCA fitted on the clean training images, with $q = 44$ components. The PCA is not recomputed for the validation or test images.
+
+```{r}
+# First 44 loadings (80% of the explained variance)
+q <- q80
+V_k <- pca_train$rotation[, 1:q, drop = FALSE]
+
+# Validation set 
+
+## Low noise
+Z <- sweep(X_val_low, 2, pca_train$center, `-`) %*% V_k        
+X_hat <- Z %*% t(V_k)                                           
+X_val_low_rec <- sweep(X_hat, 2, pca_train$center, `+`)         
+X_val_low_rec <- pmin(pmax(X_val_low_rec, 0), 1)                
+
+## Medium noise
+Z <- sweep(X_val_medium, 2, pca_train$center, `-`) %*% V_k
+X_hat <- Z %*% t(V_k)
+X_val_medium_rec <- sweep(X_hat, 2, pca_train$center, `+`)
+X_val_medium_rec <- pmin(pmax(X_val_medium_rec, 0), 1)
+
+## High noise
+Z <- sweep(X_val_high, 2, pca_train$center, `-`) %*% V_k
+X_hat <- Z %*% t(V_k)
+X_val_high_rec <- sweep(X_hat, 2, pca_train$center, `+`)
+X_val_high_rec <- pmin(pmax(X_val_high_rec, 0), 1)
+
+#  Test set
+
+## Low noise
+Z <- sweep(X_test_low, 2, pca_train$center, `-`) %*% V_k
+X_hat <- Z %*% t(V_k)
+X_test_low_rec <- sweep(X_hat, 2, pca_train$center, `+`)
+X_test_low_rec <- pmin(pmax(X_test_low_rec, 0), 1)
+
+## Medium noise
+Z <- sweep(X_test_medium, 2, pca_train$center, `-`) %*% V_k
+X_hat <- Z %*% t(V_k)
+X_test_medium_rec <- sweep(X_hat, 2, pca_train$center, `+`)
+X_test_medium_rec <- pmin(pmax(X_test_medium_rec, 0), 1)
+
+## High noise
+Z <- sweep(X_test_high, 2, pca_train$center, `-`) %*% V_k
+X_hat <- Z %*% t(V_k)
+X_test_high_rec <- sweep(X_hat, 2, pca_train$center, `+`)
+X_test_high_rec <- pmin(pmax(X_test_high_rec, 0), 1)
+```
+
+
+
+# Part 4. Classification of handwritten digits
+The next step of this project consists on using two classification methods in order to classiify which number some images are representing. The two methods employed are LDA and Random Forest.
+
+
+## 4.1 LDA
+
+Linear Discriminant Analysis (LDA) is a model-based classification method. Unlike KNN, it assumes a concrete probabilistic model for the data: conditionally on belonging to class $k$, the vector of pixels follows a multivariate normal distribution with its own mean vector, but with a covariance matrix that is common to all classes:
+$$
+\mathbf{x} \mid (Y = k) \sim \mathcal{N}_p(\boldsymbol{\mu}_k, \boldsymbol{\Sigma}), \qquad k = 0, \ldots, 9.
+$$
+Using Bayes' theorem, an observation is assigned to the class with the largest posterior probability $P(Y = k \mid \mathbf{x})$. Taking logarithms and removing the terms that are common to all classes, this is equivalent to assigning the observation to the class that maximises the discriminant function
+$$
+\delta_k(\mathbf{x}) = \mathbf{x}^T \boldsymbol{\Sigma}^{-1} \boldsymbol{\mu}_k - \frac{1}{2} \boldsymbol{\mu}_k^T \boldsymbol{\Sigma}^{-1} \boldsymbol{\mu}_k + \log \pi_k,
+$$
+where $\pi_k$ is the prior probability of class $k$. Since $\delta_k$ is linear in $\mathbf{x}$, the decision boundaries between classes are hyperplanes. In practice, the means $\boldsymbol{\mu}_k$ are estimated by the class sample means, the common covariance matrix $\boldsymbol{\Sigma}$ by the pooled sample covariance matrix, and the priors $\pi_k$ by the class proportions in the training set.
+
+The main modelling choices are the following:
+
+- **No hyperparameters.** LDA does not have hyperparameters to tune, so the validation set is not needed for model selection. To keep the same setup as with random forest, the final model is trained on the training and validation sets together, and it is evaluated only once on the test set.
+
+- **Pixels with almost no variability.** LDA needs the inverse of the pooled covariance matrix. Pixels that are (almost) constant make this matrix singular, and the function `lda()` stops with an error. Therefore, before fitting the model we remove the pixels whose standard deviation in the training data is below 0.01. These are border pixels that carry practically no information. The selection is computed using the training data only, and the same pixels are removed from the test set, so no information from the test set is used.
+
+- **Priors.** Priors. We use the class proportions in the training data as prior probabilities, which is the default option. Since the split is random, these proportions are the same as in the test set, so they reflect how often each digit appears. Moreover, as the classes are approximately balanced (section 1.3), all priors are close to 0.1 and have very little effect on the decision boundaries.
+
+As metrics, we use the accuracy and the precision of each class, as with KNN.
+
+### 4.1.1 Checking the assumptions
+
+LDA relies on two assumptions: multivariate normality within each class and a common covariance matrix for all classes. We check them informally. Formal tests are not useful here: with 784 variables and tens of thousands of observations, they would reject the assumptions even for very small deviations.
+
+First, we look at the distribution of a central pixel within one class. If the pixel vector were multivariate normal, each pixel would follow a univariate normal distribution.
+
+```{r}
+hist(X_train[y_train == 3, 407], breaks = 30, col = "lightblue",
+     main = "Distribution of a central pixel (pixel 407) within digit 3",
+     xlab = "Pixel value", ylab = "Frequency")
+```
+
+Second, we compare the total variance of each class, that is, the trace of its sample covariance matrix $\operatorname{tr}(\mathbf{S}_k) = \sum_j s_{jj}^{(k)}$. If all classes shared the same covariance matrix, these values should be similar.
+
+```{r}
+total_var <- rep(0, 10)
+for (d in 0:9) {
+  total_var[d + 1] <- sum(apply(X_train[y_train == d, ], 2, var))  # trace of S_k
+}
+names(total_var) <- 0:9
+round(total_var, 2)
+
+barplot(total_var, col = "lightblue",
+        main = "Total within-class variance by digit (training set)",
+        xlab = "Digit", ylab = "Trace of the class covariance matrix")
+```
+Both assumptions are clearly violated. The pixel values are bounded in $[0, 1]$ and concentrated at 0, so they cannot follow a normal distribution, and the total variance differs between classes: digit 1 is much less variable than the others, so a common covariance matrix is not realistic.
+
+Although these assumptions do not hold, we can still use LDA. The discriminant function $\delta_k(\mathbf{x})$ is derived from Bayes' theorem assuming normal classes with a common covariance matrix, and under these assumptions LDA is the Bayes classifier, that is, the rule with the lowest possible error. However, the same rule can be obtained from Fisher's approach, which does not assume any distribution: it looks for the directions in which the projected class means are as far apart as possible relative to the within-class variability, and assigns each image to the class with the closest projected mean. Both approaches use the same directions, and when the classes have equal prior probabilities they give exactly the same classification. Since our classes are approximately balanced, this is practically our case. Therefore, LDA is still a sensible linear classifier for our data, although it is no longer guaranteed to be optimal, and its performance is assessed on the test set. As its decision boundaries are linear, we expect it to perform worse than KNN, mainly for similar digits such as 4 and 9 or 3, 5 and 8.
+
+### 4.1.2 Experimental procedure
+
+Since the same procedure is repeated for every type of image, we write a function that removes the almost constant pixels (using the training data only), fits LDA, predicts the test set and computes the metrics.
+
+```{r}
+lda_experiment <- function(X_tr, y_tr, X_te, y_te) {
+
+  # Remove the almost constant pixels (selected with the training data only)
+  keep <- apply(X_tr, 2, sd) > 0.01
+
+  # Fit and predictions
+  fit  <- lda(x = X_tr[, keep], grouping = y_tr)
+  pred <- predict(fit, newdata = X_te[, keep])$class
+
+  # Metrics
+  conf_mat <- table(Actual = y_te, Predicted = pred)
+
+  list(conf_mat  = conf_mat,
+       accuracy  = mean(pred == y_te),
+       precision = diag(conf_mat) / colSums(conf_mat))   # precision per class
+}
+
+accurracy_lda<-rep(1,5)
+precision_lda<-rep(1,5)
+```
+
+
+
+### 4.1.3 Clean images
+
+```{r}
+lda_clean <- lda_experiment(X_tr = rbind(X_train, X_val), y_tr = c(y_train, y_val),
+                            X_te = X_test, y_te = y_test)
+
+
+lda_clean$conf_mat            # test confusion matrix
+accurracy_lda[1] <- lda_clean$accuracy            # test accuracy
+precision_lda[1] <- mean(lda_clean$precision)     # precision (average over the 10 classes)
+```
+### 4.1.4 Low noise images
+
+```{r}
+lda_low <- lda_experiment(X_tr = rbind(X_low, X_val_low), y_tr = c(y_train, y_val),
+                            X_te = X_test_low, y_te = y_test)
+
+
+lda_low$conf_mat            # test confusion matrix
+accurracy_lda[2] <- lda_low$accuracy            # test accuracy
+precision_lda[2] <- mean(lda_low$precision)     # precision (average over the 10 classes)
+```
+
+### 4.1.5 High noise images
+
+```{r}
+lda_high <- lda_experiment(X_tr = rbind(X_high, X_val_high), y_tr = c(y_train, y_val),
+                            X_te = X_test_high, y_te = y_test)
+
+
+lda_high$conf_mat            # test confusion matrix
+accurracy_lda[3] <- lda_high$accuracy            # test accuracy
+precision_lda[3] <- mean(lda_high$precision)     # precision (average over the 10 classes)
+```
+
+### 4.1.6 Low noise image reconstructed
+
+```{r}
+lda_low_r <- lda_experiment(X_tr = rbind(X_low_rec, X_val_low_rec), y_tr = c(y_train, y_val),
+                            X_te = X_test_low_rec, y_te = y_test)
+
+
+lda_low_r$conf_mat            # test confusion matrix
+accurracy_lda[4] <- lda_low_r$accuracy            # test accuracy
+precision_lda[4] <- mean(lda_low_r$precision)     # precision (average over the 10 classes)
+```
+
+### 4.1.7 High noise image reconstructed
+
+```{r}
+lda_high_r<- lda_experiment(X_tr = rbind(X_high_rec, X_val_high_rec), y_tr = c(y_train, y_val),
+                            X_te = X_test_high_rec, y_te = y_test)
+
+
+lda_high_r$conf_mat            # test confusion matrix
+accurracy_lda[5] <- lda_high_r$accuracy            # test accuracy
+precision_lda[5] <- mean(lda_high_r$precision)     # precision (average over the 10 classes)
+```
+
+### 4.1.8 Results
+
+```{r}
+lda_results <- rbind(Accuracy = accurracy_lda, Precision = precision_lda)
+colnames(lda_results) <- c("Clean", "Low noise", "High noise",
+                           "Reconstructed (low)", "Reconstructed (high)")
+
+round(lda_results, 4)                                                         
+```
+
+
+## 4.2 Random Forest
+
+The other method we are going to use is random forest. A random forest is an ensemble of decision trees using bagging (bootstrap aggregation). This technique consists on generating $n$ bootstrap samples (with replacement) and fit one decision tree to each one. However, as some predictors are highly informative, many trees might tend to select the same variables and splits. In order to avoid that, at each split, only a selected number of predictors among the available variables is randomly selected, so the best split is chosen among these selected predictors. With this approach, we reduce the variance of a single decision tree without increasing the bias too much (thanks to bootstrapping), and we reduce the correlation between trees by random predictor selection.
+
+Unlike LDA, random forest does not assume any probabilistic model for the data, and its decision boundaries will be highly probably no linear. Furthermore, the constant pixels are not a problem, since they will not be never used to split the data.
+
+For this model we do have some hyperparameters that we must optimize with the validation set:
+
+  - Number of trees (`ntree`): adding more trees will not produce overfitting, it only makes the prediction more stable and the computation slower.
+  
+  - Number of pixels considered at each split (`mtry`): it corresponds to the amount of selected features in each split .
+
+As we did with LDA, we are going to fit a model for each situation, and save the accuracy and precision for further analysis and comparisons.
+
+
+### 4.2.1 Selection of `mtry`
+
+```{r, cache = TRUE}
+set.seed(seed)
+
+mtry_grid <- c(15, 30, 60, 120)
+
+rf_val_errors <- rep(1, length(mtry_grid))
+names(rf_val_errors) <- mtry_grid
+oob_curves <- list()   # OOB error as a function of the number of trees
+
+for (j in 1:length(mtry_grid)) {
+  fit  <- randomForest(x = X_train, y = as.factor(y_train), ntree = 100, mtry = mtry_grid[j])
+  pred <- predict(fit, newdata = X_val)
+  rf_val_errors[j] <- mean(pred != y_val)
+  oob_curves[[j]]  <- fit$err.rate[, "OOB"]
+}
+
+rf_val_errors
+
+best_mtry <- mtry_grid[which.min(rf_val_errors)]
+best_mtry
+```
+
+To check that 100 trees are enough, we plot the OOB error of the selected model against the number of trees.
+
+```{r}
+cols <- c("red", "blue", "green", "orange")
+
+plot(oob_curves[[1]], type = "l", col = cols[1], lwd = 2,
+     ylim = range(unlist(oob_curves)),
+     main = "OOB error of the random forest for each value of mtry",
+     xlab = "Number of trees", ylab = "OOB error")
+for (j in 2:length(oob_curves)) {
+  lines(oob_curves[[j]], col = cols[j], lwd = 2)
+}
+legend("topright", legend = paste("mtry =", mtry_grid),
+       col = cols, lwd = 2, bty = "n")
+```
+
+**Choice of the hyperparameters.** For all values of `mtry`, the OOB error decreases quickly during the first trees and stabilises at around 60–80 trees, so we keep **`ntree = 100`**. Adding more trees would not improve the model, since the error is already flat, but the computation time grows proportionally to the number of trees. Note also that the OOB error is slightly pessimistic, because each image is only predicted by the trees that did not use it for training (about one third of them), so the full forest of 100 trees performs even better than the end of the curve suggests.
+
+Regarding `mtry`, the value 15 gives a clearly higher validation error, but the values 30, 60 and 120 give almost the same error: the largest difference between them is about 0.001, which is smaller than the standard error of the validation error ($\sqrt{0.034 \cdot 0.966 / 9000} \approx 0.002$). Since these three values are equivalent, we choose the cheapest one, **`mtry = 30`**, which is also very close to the default value $\sqrt{784} = 28$. The computation time of each tree grows with `mtry`, so this choice makes each forest about four times faster than with `mtry = 120`, without any real loss in accuracy.
+
+We use these same values for all the random forests that follow. First, in this way the model is the same in every experiment, so the differences in performance are only due to the images (clean, noisy or reconstructed), which is what we want to study. Second, the results above show that the random forest is not very sensitive to `mtry`, so selecting it again for each type of image would hardly change the results. Finally, each forest takes several minutes to train on our computer, and repeating the search for every type of image would multiply the number of forests to fit (from 4 + 5 to 4 × 5 + 5). However, the optimal value could be slightly different for the noisy images, and this should be taken into account when interpreting the results.
+
+### 4.2.2 Experimental procedure
+
+As with LDA, we write a function that fits the random forest with the selected hyperparameters, predicts the test set and computes the metrics.
+
+```{r}
+# Hyperparameters selected above
+best_mtry  <- 30
+best_ntree <- 100
+
+rf_experiment <- function(X_tr, y_tr, X_te, y_te) {
+
+  # Fit and predictions
+  set.seed(seed)
+  fit  <- randomForest(x = X_tr, y = as.factor(y_tr), ntree = best_ntree, mtry = best_mtry)
+  pred <- predict(fit, newdata = X_te)
+
+  # Metrics
+  conf_mat <- table(Actual = y_te, Predicted = pred)
+
+  list(conf_mat  = conf_mat,
+       accuracy  = mean(pred == y_te),
+       precision = diag(conf_mat) / colSums(conf_mat))   # precision per class
+}
+
+accurracy_rf <- rep(1, 5)
+precision_rf <- rep(1, 5)
+```
+
+### 4.2.3 Clean images
+
+```{r, cache = TRUE}
+rf_clean <- rf_experiment(X_tr = rbind(X_train, X_val), y_tr = c(y_train, y_val),
+                          X_te = X_test, y_te = y_test)
+
+rf_clean$conf_mat                                 # test confusion matrix
+accurracy_rf[1] <- rf_clean$accuracy              # test accuracy
+precision_rf[1] <- mean(rf_clean$precision)       # precision (average over the 10 classes)
+```
+
+### 4.2.4 Low noise images
+
+The training, validation and test images are corrupted with low noise (section 2.2). As with the clean images, the model is trained on the training and validation images and evaluated on the test images.
+
+```{r, cache = TRUE}
+rf_low <- rf_experiment(X_tr = rbind(X_low, X_val_low), y_tr = c(y_train, y_val),
+                        X_te = X_test_low, y_te = y_test)
+
+rf_low$conf_mat                                   # test confusion matrix
+accurracy_rf[2] <- rf_low$accuracy                # test accuracy
+precision_rf[2] <- mean(rf_low$precision)         # precision (average over the 10 classes)
+```
+
+### 4.2.5 High noise images
+
+We repeat the same procedure with the images corrupted with high noise.
+
+```{r, cache = TRUE}
+rf_high <- rf_experiment(X_tr = rbind(X_high, X_val_high), y_tr = c(y_train, y_val),
+                         X_te = X_test_high, y_te = y_test)
+
+rf_high$conf_mat                                  # test confusion matrix
+accurracy_rf[3] <- rf_high$accuracy               # test accuracy
+precision_rf[3] <- mean(rf_high$precision)        # precision (average over the 10 classes)
+```
+
+### 4.2.6 Reconstructed images (low noise)
+
+In this experiment, we classify the noisy images after denoising them with PCA, using the reconstructions with $q = 44$ components obtained in section 3.4. After the reconstruction each image has 784 pixels again, and the random forest is applied to these images. As before, the model is trained on the training and validation images and evaluated on the test images.
+
+```{r, cache = TRUE}
+rf_low_r <- rf_experiment(X_tr = rbind(X_low_rec, X_val_low_rec), y_tr = c(y_train, y_val),
+                          X_te = X_test_low_rec, y_te = y_test)
+
+rf_low_r$conf_mat                                 # test confusion matrix
+accurracy_rf[4] <- rf_low_r$accuracy              # test accuracy
+precision_rf[4] <- mean(rf_low_r$precision)       # precision (average over the 10 classes)
+```
+
+### 4.2.7 Reconstructed images (high noise)
+
+We repeat the same procedure with the reconstructions of the images corrupted with high noise.
+
+```{r, cache = TRUE}
+rf_high_r <- rf_experiment(X_tr = rbind(X_high_rec, X_val_high_rec), y_tr = c(y_train, y_val),
+                           X_te = X_test_high_rec, y_te = y_test)
+
+rf_high_r$conf_mat                                # test confusion matrix
+accurracy_rf[5] <- rf_high_r$accuracy             # test accuracy
+precision_rf[5] <- mean(rf_high_r$precision)      # precision (average over the 10 classes)
+```
+
+### 4.1.8 Summary of the random forest results
+
+```{r}
+rf_results <- rbind(Accuracy = accurracy_rf, Precision = precision_rf)
+colnames(rf_results) <- c("Clean", "Low noise", "High noise",
+                           "Reconstructed (low)", "Reconstructed (high)")
+
+round(rf_results, 4)              
+```
+  
+## 4.3 Comparison of the two methods
+
+```{r}
+# Accuracy and average precision of both methods for each type of image
+results <- rbind('LDA - Accuracy'= accurracy_lda,
+                 'LDA - Precision'= precision_lda,
+                 'Random forest - Accuracy' = accurracy_rf,
+                 'Random forest - Precision' = precision_rf)
+colnames(results) <- c("Clean", "Low noise", "High noise",
+                       "Reconstructed (low)", "Reconstructed (high)")
+
+kable(results, digits = 4,
+      caption = "Test accuracy and average precision of LDA and random forest for each type of image")
+
+# Bar plot comparing the test accuracy of both methods
+acc <- rbind(LDA = accurracy_lda, "Random forest" = accurracy_rf)
+colnames(acc) <- colnames(results)
+
+barplot(acc, beside = TRUE, col = c("red", "blue"),
+        ylim = c(0, 1), cex.names = 0.75,
+        main = "Test accuracy of LDA and random forest for each type of image",
+        ylab = "Accuracy", legend.text = TRUE,
+        args.legend = list(x = "topright", bty = "n"))
+
+# Bar plot comparing the test precision of both methods
+prec <- rbind(LDA = precision_lda, "Random forest" = precision_rf)
+colnames(prec) <- colnames(results)
+
+barplot(prec, beside = TRUE, col = c("red", "blue"),
+        ylim = c(0, 1), cex.names = 0.75,
+        main = "Test precision of LDA and random forest for each type of image",
+        ylab = "Precision", legend.text = TRUE,
+        args.legend = list(x = "topright", bty = "n"))
+```
+
+In both methods, the average precision is almost identical to the accuracy, as expected with balanced classes, so we focus on the accuracy.
+
+- Clean images: The random forest clearly outperforms LDA (96.7% versus 87.1%). This was expected: LDA can only build linear decision boundaries and its assumptions do not hold for these data, while the random forest can learn much more flexible boundaries. In both cases, most errors occur between the digits that we identified as similar in section 1.2, mainly 4 and 9, 7 and 9, and 3, 5 and 8.
+
+- Noisy images: The two methods react very differently to noise. With low noise, LDA only loses 2.5 percentage points (84.5%), while the random forest loses more than 9 (87.3%), although it is still slightly better. With high noise the difference is much bigger: the random forest falls to 22.7%, not far from the 10% of a random guess, while LDA keeps 52.0%. The reason is that each split of a tree depends on the value of a single pixel, which becomes unreliable when the noise is large. In contrast, the LDA discriminant functions are linear combinations of all the pixels, so the independent noise of the different pixels tends to cancel out.
+
+- PCA-reconstructed images: PCA denoising has a very different effect on each method. For the random forest it is very beneficial: the accuracy goes from 87.3% to 94.8% with low noise, and from 22.7% to 52.0% with high noise. Each reconstructed pixel combines the information of the whole image through the principal components, so the pixels become reliable again for the splits of the trees. For LDA, on the other hand, the improvement is very small: from 84.5% to 85.6% with low noise, and from 52.0% to 53.4% with high noise. The PCA reconstruction is a linear transformation of the image, and LDA already combines the pixels linearly, so it was already filtering most of the noise by itself and the reconstruction adds little new information.
+
+
+These results could probably be improved. For example, the hyperparameters of the random forest could be selected independently for each type of image and other methods, such as KNN, support vector machines or neural networks, could achieve a higher accuracy. However, given the large volume of data (51,000 training images with 784 pixels each), each of these options would require a much larger amount of time and computational resources than we had available. A single random forest already takes several minutes to train on our computer, and a full search for every type of image would multiply this time several times.
+
+
+
+
+
+
