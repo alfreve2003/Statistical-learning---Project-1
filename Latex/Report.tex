@@ -1,0 +1,185 @@
+\documentclass[12pt,a4paper,english,openright]{article}
+
+% Paquetes
+\usepackage[a4paper,margin=3cm]{geometry}
+\usepackage[english]{babel}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath}
+\usepackage{amsthm}
+\usepackage{amssymb}
+\usepackage{amsfonts}
+\usepackage{color}
+\usepackage{comment}
+%\usepackage[dvips]{epsfig}
+\usepackage{float}
+\usepackage{graphics}
+\usepackage{graphicx}
+\usepackage{pdfpages} % Paquete para manejar PDFs
+\usepackage{wrapfig}
+\usepackage{longtable}
+\usepackage{multicol}
+\usepackage{rotating}
+\usepackage{tabularx}
+\usepackage{verbatim}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage[ruled,vlined]{algorithm2e}
+%Pagina sin pie de pagina si esta en blanco
+\usepackage{emptypage}
+\usepackage{multirow}
+\usepackage{tocloft}
+\usepackage{physics}
+\usepackage{fvextra} % Mantiene colores y saltos
+
+\usepackage{fancyvrb}
+\usepackage{upquote} % Mantiene caracteres ASCII limpios
+
+% Configuración para que Verbatim mantenga saltos de línea al copiar
+\fvset{
+  fontsize=\small,
+  commandchars=\\\{\},
+  obeytabs=true
+}
+\usepackage{spverbatim}
+
+
+\usepackage{xcolor}
+
+% Definición de colores pastel similares al PDF de la imagen
+\definecolor{sqlbg}{gray}{0.94}        % Fondo gris claro
+\definecolor{sqlblue}{RGB}{100, 110, 230} % Azul para palabras clave
+\definecolor{sqlorange}{RGB}{210, 100, 30} % Naranja/rojo para cadenas
+\definecolor{sqlpurple}{RGB}{150, 50, 180} % Violeta/rosa para términos
+
+\usepackage{textcomp} % Necesario para activar comillas rectas
+\usepackage{listings}
+
+
+% Añade upquote=true dentro de tu estilo de listings
+\lstdefinestyle{mySQLStyle}{
+    language=SQL,
+    upquote=true,
+    columns=flexible,                    % <-- CAMBIA fullflexible POR flexible
+    keepspaces=true,                     % Mantiene los espacios reales entre palabras
+    basicstyle=\small\ttfamily,
+    backgroundcolor=\color{sqlbg},
+    keywordstyle=\color{sqlblue}\bfseries,
+    stringstyle=\color{sqlorange},
+    identifierstyle=\color{black},
+    breaklines=true,
+    showstringspaces=false,
+    frame=none,
+    xleftmargin=4pt,
+    xrightmargin=4pt
+}
+% ACTIVAR ESTO SI QUIERO QUITAR LAS SUBSECCIONES DEL ÍNDICE 
+% \setcounter{tocdepth}{1} 
+% 0 = Capítulos, 1 = Secciones, 2 = Subsecciones
+
+
+% Reducir espacio entre capítulos, secciones y subsecciones en el índice
+%\setlength{\cftbeforechapskip}{4pt}   % Espacio entre capítulos
+%\setlength{\cftbeforesecskip}{2pt}    % Espacio entre secciones
+%\setlength{\cftbeforesubsecskip}{1pt} % Espacio entre subsecciones
+
+
+%Colores de los vínculos 
+%\RequirePackage[colorlinks]{hyperref}
+%Por ejemplo, para que sea todo en azul, sería: 
+\RequirePackage[colorlinks,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+
+% Modificaciones
+
+
+\usepackage[numbers,sort]{natbib}
+
+\usepackage{enumitem}
+\setlist{noitemsep, topsep=0pt, parsep=0pt, partopsep=0pt}
+
+
+
+% Graficos de los grafos
+\usepackage{tikz}
+\usetikzlibrary{arrows, arrows.meta}
+\usetikzlibrary{babel}
+
+
+
+%Separacion entre parrafos pedida en la guia docente del TFG
+% \setlength{\parskip}{0.2\baselineskip}
+% Lo quité porque me dejaba demasiada separación entre itemize
+\renewcommand{\baselinestretch}{1.0}
+
+%16
+% Margenes
+%\setlength{\textwidth}{16cm} %..... =Ancho del texto
+%\setlength{\textheight}{21cm}%....=Longitud del texto
+%\setlength{\oddsidemargin}{0cm} % =Margen izquierdo
+%\setlength{\evensidemargin}{0cm} 
+
+%Para que no queden líneas sueltas 
+\widowpenalty10000
+\clubpenalty10000
+
+\setlength{\parindent}{0pt}
+
+% Entornos
+
+%\newtheoremstyle{teo}{0.6cm}{5mm}{\itshape}{}{\bfseries}{\vspace*{2mm}}{\newline}{\thmname{#1} \thmnote{#2} \thmnumber{#3}}
+%\theoremstyle{teo}
+
+\theoremstyle{plain}
+
+
+
+
+
+% Inicio
+\begin{document}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% PORTADA
+
+\begin{titlepage}
+    \vspace*{\fill}
+    \begin{center}
+        \includegraphics[width=0.8\linewidth]{img/logo_uc3m.jpg}
+        \vspace*{2cm}
+        
+        {\Large MSc in Big Data Analytics}
+        \vspace*{1cm}
+        
+        {\Large Backend for Big Data Analysis}
+        \vspace*{2cm}
+        
+        {\Large \textbf{MQL ASSIGNMENT}}
+        \vspace*{2cm}
+        
+        {\Large Juan Guillermo Amón Álvarez  \hspace{0.2cm} 100592076}\\ 
+        \vspace*{0.4cm}
+        {\Large Alfredo Vázquez Estrada \hspace{0.2cm} 100587804}
+    \end{center}
+    \vspace*{\fill}
+\end{titlepage}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%ÍNDICE
+% \vspace*{-2cm} % Ajusta el número según necesites
+\tableofcontents
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+
+
+
+\newpage\thispagestyle{empty}
+\clearpage\thispagestyle{empty}
+
+\skip\footins 15mm \footnotesep 10mm
+
+\textbf{HOLa}
+
+
+\end{document}
+
+
