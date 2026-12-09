@@ -831,41 +831,55 @@ For this model we do have two main hyperparameters that we must optimize with th
 As we did with LDA, we are going to fit a model for each situation, and save the accuracy and F1-score for further analysis and comparisons.
 
 
-### 4.2.1 Selection of `mtry`
+### 4.2.1 Selection of HP
 
 ```{r, cache = TRUE}
 set.seed(seed)
 
-mtry_grid <- c(15, 30, 60, 120)
+# Validation error for each combination of mtry and ntree.
 
-rf_val_errors <- rep(1, length(mtry_grid))
-names(rf_val_errors) <- mtry_grid
-oob_curves <- list()   # OOB error as a function of the number of trees
+# For each mtry, a single forest with the largest ntree is fitted, and the error for a smaller number of trees is computed using only its first trees.
 
-for (j in 1:length(mtry_grid)) {
-  fit  <- randomForest(x = X_train, y = as.factor(y_train), ntree = 100, mtry = mtry_grid[j])
-  pred <- predict(fit, newdata = X_val)
-  rf_val_errors[j] <- mean(pred != y_val)
-  oob_curves[[j]]  <- fit$err.rate[, "OOB"]
+tune_rf <- function(X_tr, y_tr, X_va, y_va,
+                    mtry_grid = c(30, 60, 120), ntree_grid = c(50, 100, 150)) {
+  errors <- matrix(NA, nrow = length(mtry_grid), ncol = length(ntree_grid),
+                   dimnames = list(mtry = mtry_grid, ntree = ntree_grid))
+  for (i in 1:length(mtry_grid)) {
+    set.seed(seed)
+    fit <- randomForest(x = X_tr, y = as.factor(y_tr),
+                        ntree = max(ntree_grid), mtry = mtry_grid[i])
+
+    # Prediction of each individual tree (one column per tree)
+    
+    trees <- predict(fit, newdata = X_va, predict.all = TRUE)$individual
+    for (j in 1:length(ntree_grid)) {
+      k <- ntree_grid[j]
+      votes <- apply(trees[, 1:k], 1, function(r) names(which.max(table(r))))   # majority vote
+      errors[i, j] <- mean(votes != y_va)
+    }
+  }
+  errors
 }
 
-rf_val_errors
-```
 
-To check that 100 trees are enough, we plot the OOB error of the selected model against the number of trees.
-
-```{r}
-cols <- c("red", "blue", "green", "orange")
-
-plot(oob_curves[[1]], type = "l", col = cols[1], lwd = 2,
-     ylim = range(unlist(oob_curves)),
-     main = "OOB error of the random forest for each value of mtry",
-     xlab = "Number of trees", ylab = "OOB error")
-for (j in 2:length(oob_curves)) {
-  lines(oob_curves[[j]], col = cols[j], lwd = 2)
+# Combination with the lowest validation error
+# (in case of a tie, the cheapest one: smallest mtry * ntree)
+choose_rf <- function(errors) {
+  combos <- expand.grid(mtry  = as.numeric(rownames(errors)),
+                        ntree = as.numeric(colnames(errors)))
+  combos$error <- as.vector(errors)
+  combos$cost  <- combos$mtry * combos$ntree
+  combos <- combos[order(combos$error, combos$cost), ]   # sort by error and then by cost
+  combos[1, ]
 }
-legend("topright", legend = paste("mtry =", mtry_grid),
-       col = cols, lwd = 2, bty = "n")
+
+
+# Fits a random forest with the given hyperparameters and returns the predictions for the test set
+rf_fit_predict <- function(X_tr, y_tr, X_te, mtry, ntree) {
+  set.seed(seed)
+  fit <- randomForest(x = X_tr, y = as.factor(y_tr), ntree = ntree, mtry = mtry)
+  predict(fit, newdata = X_te)
+}
 ```
 
 **Choice of the hyperparameters.** For all values of `mtry`, the OOB error decreases quickly during the first trees and stabilises at around 60–80 trees, so we keep **`ntree = 100`**. Adding more trees would not improve the model, since the error is already flat, but the computation time grows proportionally to the number of trees. Note also that the OOB error is slightly pessimistic, because each image is only predicted by the trees that did not use it for training (about one third of them), so the full forest of 100 trees performs even better than the end of the curve suggests.
@@ -874,26 +888,23 @@ Regarding `mtry`, the value 15 gives a clearly higher validation error, but the 
 
 We use these same values for all the random forests that follow. First, in this way the model is the same in every experiment, so the differences in performance are only due to the images (clean, noisy or reconstructed), which is what we want to study. Second, the results above show that the random forest is not very sensitive to `mtry`, so selecting it again for each type of image would hardly change the results. Finally, each forest takes several minutes to train on our computer, and repeating the search for every type of image would multiply the number of forests to fit (from 4 + 5 to 4 × 5 + 5). However, the optimal value could be slightly different for the noisy images, and this should be taken into account when interpreting the results.
 
-### 4.2.2 Experimental procedure
 
-As with LDA, we write a function that fits the random forest with the selected hyperparameters and returns the predictions for the test set.
-
-```{r}
-# Hyperparameters selected above
-best_mtry  <- 30
-best_ntree <- 100
-
-rf_fit_predict <- function(X_tr, y_tr, X_te) {
-  set.seed(seed)
-  fit <- randomForest(x = X_tr, y = as.factor(y_tr), ntree = best_ntree, mtry = best_mtry)
-  predict(fit, newdata = X_te)
-}
-```
 
 ### 4.2.3 Clean images
 
+
 ```{r, cache = TRUE}
-pred_rf_clean <- rf_fit_predict(rbind(X_train, X_val), c(y_train, y_val), X_test)
+val_err_clean <- tune_rf(X_train, y_train, X_val, y_val)
+val_err_clean
+best_clean <- choose_rf(val_err_clean)
+best_clean
+```
+
+Final model, trained on the training and validation images and evaluated on the test images:
+
+```{r, cache = TRUE}
+pred_rf_clean <- rf_fit_predict(rbind(X_train, X_val), c(y_train, y_val), X_test,
+mtry = best_clean$mtry, ntree = best_clean$ntree)
 ```
 
 ```{r}
@@ -909,15 +920,25 @@ f1_rf[1]        <- rf_clean$macro_f1  # macro F1-score
 The training, validation and test images are corrupted with low noise (section 2.2). As with the clean images, the model is trained on the training and validation images and evaluated on the test images.
 
 ```{r, cache = TRUE}
-pred_rf_low <- rf_fit_predict(rbind(X_low, X_val_low), c(y_train, y_val), X_test_low)
+val_err_low <- tune_rf(X_low, y_train, X_val_low, y_val)
+val_err_low
+best_low <- choose_rf(val_err_low)
+best_low
+```
+
+Final model, trained on the training and validation images and evaluated on the test images:
+
+```{r, cache = TRUE}
+pred_rf_low <- rf_fit_predict(rbind(X_low, X_val_low), c(y_train, y_val), X_test_low,
+                              mtry = best_low$mtry, ntree = best_low$ntree)
 ```
 
 ```{r}
 rf_low <- evaluate(pred_rf_low, y_test)
 
-rf_low$conf_mat
-accurracy_rf[2] <- rf_low$accuracy
-f1_rf[2]        <- rf_low$macro_f1
+rf_low$conf_mat                     # test confusion matrix
+accurracy_rf[2] <- rf_low$accuracy  # test accuracy
+f1_rf[2]        <- rf_low$macro_f1  # macro F1-score
 ```
 
 ### 4.2.5 High noise images
@@ -925,15 +946,23 @@ f1_rf[2]        <- rf_low$macro_f1
 We repeat the same procedure with the images corrupted with high noise.
 
 ```{r, cache = TRUE}
-pred_rf_high <- rf_fit_predict(rbind(X_high, X_val_high), c(y_train, y_val), X_test_high)
+val_err_high <- tune_rf(X_high, y_train, X_val_high, y_val)
+val_err_high
+best_high <- choose_rf(val_err_high)
+best_high
+```
+
+```{r, cache = TRUE}
+pred_rf_high <- rf_fit_predict(rbind(X_high, X_val_high), c(y_train, y_val), X_test_high,
+                               mtry = best_high$mtry, ntree = best_high$ntree)
 ```
 
 ```{r}
 rf_high <- evaluate(pred_rf_high, y_test)
 
-rf_high$conf_mat
-accurracy_rf[3] <- rf_high$accuracy
-f1_rf[3]        <- rf_high$macro_f1
+rf_high$conf_mat                     # test confusion matrix
+accurracy_rf[3] <- rf_high$accuracy  # test accuracy
+f1_rf[3]        <- rf_high$macro_f1  # macro F1-score
 ```
 
 ### 4.2.6 Reconstructed images (low noise)
@@ -941,15 +970,23 @@ f1_rf[3]        <- rf_high$macro_f1
 In this experiment, we classify the noisy images after denoising them with PCA, using the reconstructions with $q = 44$ components obtained in section 3.4. After the reconstruction each image has 784 pixels again, and the random forest is applied to these images. As before, the model is trained on the training and validation images and evaluated on the test images.
 
 ```{r, cache = TRUE}
-pred_rf_low_r <- rf_fit_predict(rbind(X_low_rec, X_val_low_rec), c(y_train, y_val), X_test_low_rec)
+val_err_low_r <- tune_rf(X_low_rec, y_train, X_val_low_rec, y_val)
+val_err_low_r
+best_low_r <- choose_rf(val_err_low_r)
+best_low_r
+```
+
+```{r, cache = TRUE}
+pred_rf_low_r <- rf_fit_predict(rbind(X_low_rec, X_val_low_rec), c(y_train, y_val), X_test_low_rec,
+                                mtry = best_low_r$mtry, ntree = best_low_r$ntree)
 ```
 
 ```{r}
 rf_low_r <- evaluate(pred_rf_low_r, y_test)
 
-rf_low_r$conf_mat
-accurracy_rf[4] <- rf_low_r$accuracy
-f1_rf[4]        <- rf_low_r$macro_f1
+rf_low_r$conf_mat                     # test confusion matrix
+accurracy_rf[4] <- rf_low_r$accuracy  # test accuracy
+f1_rf[4]        <- rf_low_r$macro_f1  # macro F1-score
 ```
 
 ### 4.2.7 Reconstructed images (high noise)
@@ -957,18 +994,35 @@ f1_rf[4]        <- rf_low_r$macro_f1
 We repeat the same procedure with the reconstructions of the images corrupted with high noise.
 
 ```{r, cache = TRUE}
-pred_rf_high_r <- rf_fit_predict(rbind(X_high_rec, X_val_high_rec), c(y_train, y_val), X_test_high_rec)
+val_err_high_r <- tune_rf(X_high_rec, y_train, X_val_high_rec, y_val)
+val_err_high_r
+best_high_r <- choose_rf(val_err_high_r)
+best_high_r
+```
+
+```{r, cache = TRUE}
+pred_rf_high_r <- rf_fit_predict(rbind(X_high_rec, X_val_high_rec), c(y_train, y_val), X_test_high_rec,
+                                 mtry = best_high_r$mtry, ntree = best_high_r$ntree)
 ```
 
 ```{r}
 rf_high_r <- evaluate(pred_rf_high_r, y_test)
 
-rf_high_r$conf_mat
-accurracy_rf[5] <- rf_high_r$accuracy
-f1_rf[5]        <- rf_high_r$macro_f1
+rf_high_r$conf_mat                     # test confusion matrix
+accurracy_rf[5] <- rf_high_r$accuracy  # test accuracy
+f1_rf[5]        <- rf_high_r$macro_f1  # macro F1-score
 ```
 
 ### 4.2.8 Summary of the random forest results
+
+```{r}
+# Hyperparameters selected for each type of image
+selected <- rbind(best_clean, best_low, best_high, best_low_r, best_high_r)
+rownames(selected) <- c("Clean", "Low noise", "High noise",
+                        "Reconstructed (low)", "Reconstructed (high)")
+
+selected[, c("mtry", "ntree", "error")]
+```
 
 ```{r}
 rf_results <- rbind(Accuracy = accurracy_rf, "Macro F1" = f1_rf)
