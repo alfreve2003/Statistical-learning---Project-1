@@ -1078,7 +1078,13 @@ In conclusion, keeping the test set completely separate until the final evaluati
 
 
 ## 5.2 PCA denoising's effect on classificationç
+PCA denoising improves the classification in all cases, but the size of the improvement depends on the classifier.
 
+PCA helps most when the classifier is sensitive to noise in individual pixels, as with the random forest. After the reconstruction, each pixel is a combination of the whole image through the principal components, so the pixels become reliable again. It helps very little with LDA, because LDA already combines all the pixels linearly and the PCA reconstruction is also a linear transformation, so it adds little new information. PCA also fails to fully recover the images when the noise is very high: even after denoising, both methods only reach about 52–53% accuracy, far from the results with clean images.
+
+These results also show that a good reconstruction does not imply a good classification. Both classifiers use the same reconstructed images, which always have a lower MSE than the noisy ones, but the accuracy improves by 1 point with LDA and by 30 points with the random forest. Furthermore, the MSE is dominated by the background pixels, while the classification depends on small details of the strokes, and the details that distinguish similar digits (such as whether the top of a 4 or a 9 is closed) can be lost in the reconstruction. 
+
+Finally, $q = 44$ was chosen to minimise the MSE for medium noise, so it is not necessarily optimal for classification.
 
 ## 5.3 Limitations of Gaussian Noise and PCA
 
@@ -1107,4 +1113,19 @@ The PCA approach also has some limitations:
 Nevertheless, the results show that PCA denoising helps with the clasiffication process, especially when a Random Forest is used.
 
 A possible extension would be to generate correlated noise, where the covariance between two pixels decreases with the distance between them. This noise would be a more realistic representation of some of the real noise sources discussed above, and would require a more complex approach than just PCA in order to obtain a reconstruction.
+
+
 ## 5.4 Summary
+
+The main conclusions of our analysis are the following:
+ - With clean images, the random forest is the best method. It reaches 96.7% accuracy, compared with 87.1% for LDA, since it can learn non-linear decision boundaries, while the assumptions of LDA do not hold for these data. For both methods, most errors occur between the digits whose mean images are closest (4 and 9, 7 and 9, and 3, 5 and 8).
+ 
+ - Noise affects the two methods very differently. LDA is quite robust: it loses 2.5 points with low noise and keeps 52.0% with high noise. The random forest is much more sensitive: it drops to 87.3% with low noise and to 22.7% with high noise, close to a random guess.
+
+ - PCA reduces the noise of the images. The reconstructions always have a lower MSE than the noisy images, and the optimal number of components decreases as the noise increases, because the last components mainly capture noise.
+ 
+ - PCA denoising helps classification, especially for the random forest. With the reconstructed images, the random forest recovers most of its accuracy with low noise (94.8%) and more than doubles it with high noise (52.0%), while LDA only improves by about 1 point.
+ 
+ - Reconstruction quality and classification accuracy are different things. The same reconstructed images give very different gains for each classifier, and a lower MSE does not guarantee that the details needed to distinguish similar digits are preserved.
+
+Overall, the best approach depends on the noise level. With clean images or low noise, a random forest is the best option, combined with PCA denoising when the images are noisy. With high noise, none of the approaches is satisfactory (about 52–53% accuracy), which shows the limits of PCA denoising when the noise is very large.
