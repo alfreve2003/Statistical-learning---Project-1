@@ -1120,7 +1120,7 @@ A possible extension would be to generate correlated noise, where the covariance
 The main conclusions of our analysis are the following:
  - With clean images, the random forest is the best method. It reaches 96.7% accuracy, compared with 87.1% for LDA, since it can learn non-linear decision boundaries, while the assumptions of LDA do not hold for these data. For both methods, most errors occur between the digits whose mean images are closest (4 and 9, 7 and 9, and 3, 5 and 8).
  
- - Noise affects the two methods very differently. LDA is quite robust: it loses 2.5 points with low noise and keeps 52.0% with high noise. The random forest is much more sensitive: it drops to 87.3% with low noise and to 22.7% with high noise, close to a random guess.
+ - Noise affects the two methods very differently. LDA is quite robust: it loses 2.5 points with low noise and keeps 52.0% with high noise. The random forest is much more sensitive: it drops to 87.3% with low noise and to 22.7% with high noise, close to a random guess (10%).
 
  - PCA reduces the noise of the images. The reconstructions always have a lower MSE than the noisy images, and the optimal number of components decreases as the noise increases, because the last components mainly capture noise.
  
