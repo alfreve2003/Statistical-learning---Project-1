@@ -1,5 +1,5 @@
 .RData
-.RDataTmp
+.RDataTmp*
 .Rhistory
 .Rproj.user/
 *_cache/

@@ -6,6 +6,7 @@
 \usepackage[margin=3cm]{geometry}
 \usepackage[english]{babel}
 \usepackage[utf8]{inputenc}
+\usepackage{float}
 
 % Mathematics
 \usepackage{amsmath}
@@ -114,32 +115,44 @@ Page budgets add up to $\sim$10 pages (title page, contents and references exclu
 %   \item One sentence on what each of the following sections contains.
 % \end{itemize}
 % \end{placeholder}
-The goal of this assignment is to analyse techniques for classification of noisy data. More precisely, we will be using the MNIST dataset \cite{lecun1998}, consisting of grayscale images of handwritten digits. The data is split into train/validation/test sets using a 70/15/15 split. For reproducibility, the random seed is set to 42 before every random step is conducted.\\
+The goal of this assignment is to analyse techniques for classification of noisy data. We will be using the MNIST dataset \cite{lecun1998}, consisting of grayscale images of handwritten digits, from 0 to 9. The data is split into train/validation/test sets using a 70/15/15 split. For reproducibility, the random seed is set to 42 before every random step is conducted.\\
 
-The ``clean'' images will then be made noisy by adding Gaussian noise. We will attempt to reconstruct the images using \textbf{Principal Component Analysis} (\textbf{PCA}). Then, we will apply two classification methods \textbf{Linear Discrimant Analysis} (\textbf{LDA}) and \textbf{Random Forests} both to the clean, the noisy and the reconstructed images. The objective is to understand which method perfoms better, what effect does the noise have on them, whether PCA reconstruction helps with classification and how well or badly does PCA pair with each method. 
+The ``clean'' images will then be made noisy by adding Gaussian noise. We will try to reconstruct the images using \textbf{Principal Component Analysis} (\textbf{PCA}). Then, we will apply two classification methods \textbf{Linear Discrimant Analysis} (\textbf{LDA}) and \textbf{Random Forests} both to the clean, the noisy and the reconstructed images. The objective is to understand which method perfoms better, what effect does the noise have on them, whether PCA reconstruction helps with classification and how well or badly does PCA pair with each method.\\ 
 
 The report is organised as follows. Section 2 explains the EDA we conducted. Section 3 details how the noisy images were obtained. On Section 4 we describe the PCA reconstruction process and the result. Section 5 deals with the classification process. Finally in Section 6 we interpret and analyze the results.
 % =============================================================================
 \section{Data exploration and preparation}\label{sec:data}
 % =============================================================================
-\begin{placeholder}
-\phhead{Part 1 (1.0 pt)}{$\sim$1.25 pages in total}
-\end{placeholder}
 
 % -----------------------------------------------------------------------------
 \subsection{Dataset description and data split}\label{sec:split}
 % -----------------------------------------------------------------------------
-\begin{placeholder}
-\phhead{item 1.1 (0.5 pts)}{$\sim$0.5 page}
-Source: \texttt{Project.Rmd}, \S1.1. Suggested content:
-\begin{itemize}
-  \item Main characteristics, from the chunk with \texttt{dim(x\_MNIST)}, \texttt{table(y\_MNIST)}, \texttt{range(x\_MNIST)} and \texttt{is.na}: 60\,000 images stored as rows of 784 pixels ($28\times28$), labels 0--9, integer grey levels in $[0,255]$, no missing values.
-  \item Sparsity: about 80\,\% of the pixel values are 0 (white background) and 67 pixels have zero standard deviation (\texttt{pixel\_sd}). Say briefly why this matters later: the PCA is not scaled (Section~\ref{sec:pca-fit}) and near-constant pixels are removed before LDA (Section~\ref{sec:lda}).
-  \item Rescaling: pixels are divided by 255 to lie in $[0,1]$. This is a fixed transformation, not estimated from the data, so applying it before the split does not leak information (Section~\ref{sec:leakage}).
-  \item Split: random 70/15/15 split with seed 42, giving 42\,000 training, 9\,000 validation and 9\,000 test images. Justify the proportions: the training set is large enough for PCA and the classifiers; 9\,000 test images give a precise estimate of the accuracy (standard error $\sqrt{p(1-p)/n}\approx0.2$ percentage points for $p=0.96$); the validation set is only needed to tune the random forest.
-  \item Mention that the final classifiers are refitted on training + validation (51\,000 images), see Section~\ref{sec:setup}.
-\end{itemize}
-\end{placeholder}
+The dataset consists of two elements. \texttt{x\_MNIST} represents the images (one row per image), while \texttt{y\_MNIST} contains 
+the number each image corresponds to. Along the project we are going to print several times some of the images, 
+so it is important to get a function which takes the matrix associated and displays the resulting image. We have 60000 
+images, each one of 784 pixels ($28 \times 28$) corresponding to a written number. The range of pixels goes from 0 to 255, 
+and there are no missing values. Meanwhile, the frequency table of \texttt{y\_MNIST} (Table~\ref{tab:frequencies}) shows the distribution of the handwritten digits, 
+which looks quite uniform.
+\begin{table}[H]
+\centering
+\caption{Frequency of each digit in \texttt{y\_MNIST}.}
+\label{tab:frequencies}
+\begin{tabular}{c|cccccccccc}
+Digit & 0 & 1 & 2 & 3 & 4 & 5 & 6 & 7 & 8 & 9 \\
+\hline
+Frequency & 5923 & 6742 & 5958 & 6131 & 5842 & 5421 & 5918 & 6265 & 5851 & 5949 \\
+\end{tabular}
+\end{table}
+Talking about pixels distribution, we have obtained that approximately 80 % of pixels have value 0, which means the distribution 
+is considerably concentrated at 0 (the white background). Studying variability of pixels across images, represented by the standard 
+deviation, we found there are 67 pixels with null value 0. This means they have the same value across all images or, equivalently, 
+they do not give any information. This will have several implications while doing dimensionality reduction with PCA. Furthermore, 
+notice that the values lie in the interval having values in $[0,255]$. We scale it to get them into $[0,1]$, which will allow us 
+to have a better interpretation of the results without losing information.\\
+
+Now we can go with the data split. We divide 70\% train, 15\% validation and 15\% test. We have considerably great amount of images
+(60000), so 42000 in train allows PCA and classification models to get a good global idea about the data, while validation and test
+sets are large enough to estimate hyperparameters and model performance respectively.
 
 % -----------------------------------------------------------------------------
 \subsection{Image representation and similarities between digits}\label{sec:representation}
