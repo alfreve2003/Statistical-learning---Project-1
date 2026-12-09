@@ -157,62 +157,74 @@ sets are large enough to estimate hyperparameters and model performance respecti
 % -----------------------------------------------------------------------------
 \subsection{Image representation and similarities between digits}\label{sec:representation}
 % -----------------------------------------------------------------------------
-\begin{placeholder}
-\phhead{item 1.2 (0.25 pts)}{$\sim$0.5 page including figures}
-Source: \texttt{Project.Rmd}, \S1.2, and the function \texttt{show\_digit} in \S1.1. Suggested content:
-\begin{itemize}
-  \item Vector and image representations: the 784-vector is the $28\times28$ image read row by row (\texttt{byrow = TRUE}), so pixel $(r,c)$ is element $28(r-1)+c$. Both contain the same information, but the vector loses the explicit neighbourhood structure (horizontal neighbours are consecutive, vertical ones are 28 positions apart), and PCA, LDA and random forests treat the pixels as unordered variables. Refer to Figure~\ref{fig:examples}.
-  \item Within-class variability (\texttt{sd\_within}, Figure~\ref{fig:within-sd}): the average pixel standard deviation is about 0.15 for most digits; digit 1 is the least variable ($\approx0.10$).
-  \item Similarities between classes (matrix \texttt{D}, Figure~\ref{fig:mean-dist}): Euclidean distances between the class mean images. Closest pairs 4--9 (2.48), 7--9 (2.99) and 3, 5, 8 (3.10--3.63); most distant 0--1 (7.55). Explain why Euclidean and not Mahalanobis (singular covariance), and state the expectation that these pairs will be the hardest to classify (checked in Section~\ref{sec:class-results}).
-\end{itemize}
-\end{placeholder}
+Now we are going to display several examples of the images present in our dataset. For doing so, we created a function
+that took the pixels of the image and plot it. However, this function needs a matrix representation of the image instead
+of the vector one obtained by default in our dataset. Matrix representation models the image as a 28 x 28 matrix. On the other hand, 
+vector representation just takes all the pixels and puts them in a vector living in $\mathbb{R}^{28^2} = \mathbb{R}^{784}$ 
+by placing the rows of the matrix one after another. Both are equivalent, since they contain exactly the same information. 
+The only difference is that the vector representation does not explicitly take into account the spatial structure of 
+the image (which pixels are neighbours of each other): two horizontally adjacent pixels are consecutive elements of the 
+vector, but two vertically adjacent pixels are 28 positions apart. As a consequence, methods such as PCA and classification 
+models treat the 784 pixels as ordinary variables, without using the fact that nearby pixels tend to have similar values.\\
 
-\begin{figure}[htbp]
+Now we plot 30 images, 3 from each digit, so we can get a first idea of what our methods are working with.
+\begin{figure}[H]
   \centering
-  \figureplaceholder[3.5cm]{Representative images: three training examples of each digit (\texttt{id\_sample}, drawn with \texttt{show\_digit}; \texttt{.Rmd} \S1.2, first chunk). To save space, plot them as 3 rows $\times$ 10 columns with \texttt{par(mfcol = c(3, 10))}, so that each column is one digit.}
-  \caption{\phcaption{Three randomly chosen training images of each digit (0--9), reshaped from 784-vectors into $28\times28$ images.}}
+  \includegraphics[width=0.5\linewidth]{img/example_numbers.png}
+  \caption{Three randomly chosen training images of each digit (0--9), reshaped from 784-vectors into $28\times28$ images.}
   \label{fig:examples}
 \end{figure}
+Talking about within-class variety, for each number, we compute the standard deviation for each pixel of every image in the class, 
+and later the average of all those deviations. The results are displayed using a barplot in \hyperref[fig:within-sd]{Figure 2 (a)}. On the other
+hand, to study the similarity between classes, we compute the euclidean distance between the mean images of the different digits, that is, 
+between their sample mean vectors $\underline{\bar{x}}_0, \ldots, \underline{\bar{x}}_9 \in \mathbb{R}^{784}$. We use the Euclidean distance 
+because all pixels are measured on the same scale, and the Mahalanobis distance cannot be computed since the sample covariance matrix is 
+singular (some pixels have zero variance). A heat map shows for those results is shown in \hyperref[fig:within-sd]{Figure 2 (b)}.
 
 \begin{figure}[htbp]
   \centering
   \begin{subfigure}[t]{0.48\linewidth}
     \centering
-    \figureplaceholder[5cm]{Bar plot of the average pixel standard deviation of each digit (\texttt{sd\_within}; \texttt{.Rmd} \S1.2).}
-    \caption{\phcaption{Within-class variability.}}
+    \includegraphics[width=\linewidth]{img/within_class.png}
+    \caption{Within-class variability.}
     \label{fig:within-sd}
   \end{subfigure}\hfill
   \begin{subfigure}[t]{0.48\linewidth}
     \centering
-    \figureplaceholder[5cm]{Heat map of the Euclidean distances between the class mean images (\texttt{corrplot} of \texttt{D}; \texttt{.Rmd} \S1.2).}
-    \caption{\phcaption{Distances between class mean images.}}
+    \includegraphics[width=\linewidth]{img/between_class.png}
+    \caption{Distances between class mean images.}
     \label{fig:mean-dist}
   \end{subfigure}
-  \caption{\phcaption{Within-class variability and similarity between digit classes (training set).}}
+  \caption{Within-class variability and similarity between digit classes (training set).}
   \label{fig:variability}
 \end{figure}
+It is appreciated that the order of standard deviation is $10^{-1}$ for all the classes. Additionally, the majority of them are around $0.15$ 
+except of number 1, which is the least variable class with a standard deviation around $0.10$. Regarding to distances between classes, they 
+should be interpreted in relative terms, since their absolute value depends on the pixel scale and on the number of pixels. The most similar 
+pair of digits is 4 and 9 (distance 2.48), which differ mainly in whether the top of the digit is closed. Other close pairs are 7 and 9 (2.99) 
+and the digits 3, 5 and 8 (distances between 3.10 and 3.63). On the other hand, the most different pair is 0 and 1 (7.55). Digits whose 
+mean images are close are expected to be harder to distinguish, so we expect these would be the most difficult cases for our classification models.
 
 % -----------------------------------------------------------------------------
 \subsection{Class balance}\label{sec:balance}
 % -----------------------------------------------------------------------------
-\begin{placeholder}
-\phhead{item 1.3 (0.25 pts)}{$\sim$0.25 page including the table}
-Source: \texttt{Project.Rmd}, \S1.3. Suggested content:
-\begin{itemize}
-  \item State the smallest and largest class proportions (from \texttt{prop.table(table(y\_MNIST))}) and conclude that the classes are approximately balanced (all close to 10\,\%).
-  \item Show that the training, validation and test sets keep the same proportions (Table~\ref{tab:balance}), so the splits are representative and a stratified split was not needed.
-  \item Consequences: accuracy is a meaningful metric (Section~\ref{sec:class-results}) and the LDA priors are all close to 0.1 (Section~\ref{sec:lda}).
-  \item The bar plot of the \texttt{.Rmd} can be left out: the table carries the same information.
-\end{itemize}
-\end{placeholder}
-
-\begin{table}[htbp]
-  \centering
-  \caption{\phcaption{Percentage of images of each digit in the full dataset and in each split.}}
-  \label{tab:balance}
-  \tableplaceholder{Rows: full dataset, training, validation, test. Columns: digits 0--9. Values: percentage of images with two decimals. Source: \texttt{.Rmd} \S1.3, the \texttt{rbind} of \texttt{prop.table} (add a row for \texttt{y\_MNIST}).}
+In the last part of this section we are going to study the distribution of observations among the different classes. As we saw in 1.1), frequency 
+table showed the classes were pretty balanced. However, we have checked balancing in the total dataset. In order to guarantee that the train, 
+validation and test sets are representative of the whole dataset., each split must have a similar behaviour, which means they need to be also balanced. 
+We show know the relative frequencies. If the problem is balanced, they all should be around $10\%$.
+\begin{table}[H]
+\centering
+\caption{Percentage (\%) of images of each digit in the training, validation and test sets.}
+\label{tab:split-balance}
+\begin{tabular}{l|cccccccccc}
+Set & 0 & 1 & 2 & 3 & 4 & 5 & 6 & 7 & 8 & 9 \\
+\hline
+Training   & 9.88  & 11.22 & 9.91  & 10.29 & 9.62  & 9.18 & 9.90 & 10.54 & 9.62  & 9.86  \\
+Validation & 9.61  & 11.04 & 9.84  & 9.97  & 10.09 & 9.06 & 9.69 & 10.38 & 10.17 & 10.16 \\
+Test       & 10.11 & 11.51 & 10.12 & 10.13 & 9.94  & 8.33 & 9.88 & 10.07 & 9.97  & 9.93  \\
+\end{tabular}
 \end{table}
-
+We can confirm the three sets are balanced, justifying our split and discarding the necessity of a stratified split.
 % =============================================================================
 \section{Noise generation using the multivariate normal distribution}\label{sec:noise}
 % =============================================================================
