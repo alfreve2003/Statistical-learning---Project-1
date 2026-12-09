@@ -1,185 +1,583 @@
-\documentclass[12pt,a4paper,english,openright]{article}
+\documentclass[12pt,a4paper]{article}
 
-% Paquetes
-\usepackage[a4paper,margin=3cm]{geometry}
+% =============================================================================
+% Packages
+% =============================================================================
+\usepackage[margin=3cm]{geometry}
 \usepackage[english]{babel}
 \usepackage[utf8]{inputenc}
+
+% Mathematics
 \usepackage{amsmath}
-\usepackage{amsthm}
 \usepackage{amssymb}
-\usepackage{amsfonts}
-\usepackage{color}
-\usepackage{comment}
-%\usepackage[dvips]{epsfig}
-\usepackage{float}
-\usepackage{graphics}
+\usepackage{bm}
+
+% Figures, tables and colours
 \usepackage{graphicx}
-\usepackage{pdfpages} % Paquete para manejar PDFs
-\usepackage{wrapfig}
-\usepackage{longtable}
-\usepackage{multicol}
-\usepackage{rotating}
-\usepackage{tabularx}
-\usepackage{verbatim}
-\usepackage{caption}
-\usepackage{subcaption}
-\usepackage[ruled,vlined]{algorithm2e}
-%Pagina sin pie de pagina si esta en blanco
-\usepackage{emptypage}
-\usepackage{multirow}
-\usepackage{tocloft}
-\usepackage{physics}
-\usepackage{fvextra} % Mantiene colores y saltos
-
-\usepackage{fancyvrb}
-\usepackage{upquote} % Mantiene caracteres ASCII limpios
-
-% Configuración para que Verbatim mantenga saltos de línea al copiar
-\fvset{
-  fontsize=\small,
-  commandchars=\\\{\},
-  obeytabs=true
-}
-\usepackage{spverbatim}
-
-
 \usepackage{xcolor}
+\usepackage{subcaption}
+\usepackage{booktabs}
 
-% Definición de colores pastel similares al PDF de la imagen
-\definecolor{sqlbg}{gray}{0.94}        % Fondo gris claro
-\definecolor{sqlblue}{RGB}{100, 110, 230} % Azul para palabras clave
-\definecolor{sqlorange}{RGB}{210, 100, 30} % Naranja/rojo para cadenas
-\definecolor{sqlpurple}{RGB}{150, 50, 180} % Violeta/rosa para términos
-
-\usepackage{textcomp} % Necesario para activar comillas rectas
-\usepackage{listings}
-
-
-% Añade upquote=true dentro de tu estilo de listings
-\lstdefinestyle{mySQLStyle}{
-    language=SQL,
-    upquote=true,
-    columns=flexible,                    % <-- CAMBIA fullflexible POR flexible
-    keepspaces=true,                     % Mantiene los espacios reales entre palabras
-    basicstyle=\small\ttfamily,
-    backgroundcolor=\color{sqlbg},
-    keywordstyle=\color{sqlblue}\bfseries,
-    stringstyle=\color{sqlorange},
-    identifierstyle=\color{black},
-    breaklines=true,
-    showstringspaces=false,
-    frame=none,
-    xleftmargin=4pt,
-    xrightmargin=4pt
-}
-% ACTIVAR ESTO SI QUIERO QUITAR LAS SUBSECCIONES DEL ÍNDICE 
-% \setcounter{tocdepth}{1} 
-% 0 = Capítulos, 1 = Secciones, 2 = Subsecciones
-
-
-% Reducir espacio entre capítulos, secciones y subsecciones en el índice
-%\setlength{\cftbeforechapskip}{4pt}   % Espacio entre capítulos
-%\setlength{\cftbeforesecskip}{2pt}    % Espacio entre secciones
-%\setlength{\cftbeforesubsecskip}{1pt} % Espacio entre subsecciones
-
-
-%Colores de los vínculos 
-%\RequirePackage[colorlinks]{hyperref}
-%Por ejemplo, para que sea todo en azul, sería: 
-\RequirePackage[colorlinks,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
-
-% Modificaciones
-
-
-\usepackage[numbers,sort]{natbib}
-
+% Compact lists
 \usepackage{enumitem}
 \setlist{noitemsep, topsep=0pt, parsep=0pt, partopsep=0pt}
 
+% Hyperlinks (loaded last)
+\usepackage[colorlinks,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
 
-
-% Graficos de los grafos
-\usepackage{tikz}
-\usetikzlibrary{arrows, arrows.meta}
-\usetikzlibrary{babel}
-
-
-
-%Separacion entre parrafos pedida en la guia docente del TFG
-% \setlength{\parskip}{0.2\baselineskip}
-% Lo quité porque me dejaba demasiada separación entre itemize
-\renewcommand{\baselinestretch}{1.0}
-
-%16
-% Margenes
-%\setlength{\textwidth}{16cm} %..... =Ancho del texto
-%\setlength{\textheight}{21cm}%....=Longitud del texto
-%\setlength{\oddsidemargin}{0cm} % =Margen izquierdo
-%\setlength{\evensidemargin}{0cm} 
-
-%Para que no queden líneas sueltas 
-\widowpenalty10000
-\clubpenalty10000
-
+% =============================================================================
+% Layout
+% =============================================================================
 \setlength{\parindent}{0pt}
+\widowpenalty=10000 % no single last line of a paragraph at the top of a page
+\clubpenalty=10000  % no single first line of a paragraph at the bottom of a page
 
-% Entornos
+% =============================================================================
+% Placeholders (pink). Delete them as the final text is written.
+% =============================================================================
+\definecolor{phpink}{RGB}{231,41,138}
 
-%\newtheoremstyle{teo}{0.6cm}{5mm}{\itshape}{}{\bfseries}{\vspace*{2mm}}{\newline}{\thmname{#1} \thmnote{#2} \thmnumber{#3}}
-%\theoremstyle{teo}
+% Block of suggestions for a section
+\newenvironment{placeholder}{\par\smallskip\raggedright\color{phpink}\small}{\par\smallskip}
 
-\theoremstyle{plain}
+% First line of a placeholder: assignment item(s) answered and page budget
+\newcommand{\phhead}[2]{\textbf{Answers: #1. \quad Budget: #2.}\par}
+
+% Framed pink box that stands in for a figure or a table
+% #1: label, #2: height of the box, #3: description of the content
+\newcommand{\placeholderbox}[3]{%
+  \fcolorbox{phpink}{phpink!5}{%
+    \begin{minipage}[c][#2][c]{\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax}
+      \raggedright\color{phpink}\small
+      \textbf{#1.} #3
+    \end{minipage}}}
+\newcommand{\figureplaceholder}[2][4cm]{\placeholderbox{Figure placeholder}{#1}{#2}}
+\newcommand{\tableplaceholder}[2][2.5cm]{\placeholderbox{Table placeholder}{#1}{#2}}
+
+% Suggested caption text
+\newcommand{\phcaption}[1]{\textcolor{phpink}{#1}}
 
 
-
-
-
-% Inicio
 \begin{document}
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-% PORTADA
 
+% =============================================================================
+% Title page
+% =============================================================================
+\pagenumbering{roman} % title page and contents in roman numerals
 \begin{titlepage}
     \vspace*{\fill}
     \begin{center}
         \includegraphics[width=0.8\linewidth]{img/logo_uc3m.jpg}
         \vspace*{2cm}
-        
+
         {\Large MSc in Big Data Analytics}
         \vspace*{1cm}
-        
-        {\Large Backend for Big Data Analysis}
+
+        {\Large Statistical Learning}
         \vspace*{2cm}
-        
-        {\Large \textbf{MQL ASSIGNMENT}}
+
+        {\Large \textbf{Assignment 1}}\\[0.3cm]
+        {\Large \textbf{Image denoising and classification}}
         \vspace*{2cm}
-        
-        {\Large Juan Guillermo Amón Álvarez  \hspace{0.2cm} 100592076}\\ 
+
+        {\Large Juan Guillermo Amón Álvarez \hspace{0.2cm} 100592076}\\
         \vspace*{0.4cm}
         {\Large Alfredo Vázquez Estrada \hspace{0.2cm} 100587804}
     \end{center}
     \vspace*{\fill}
 \end{titlepage}
 
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-%ÍNDICE
-% \vspace*{-2cm} % Ajusta el número según necesites
+% =============================================================================
+% Table of contents
+% =============================================================================
+\setcounter{page}{2} % the title page counts as page i
 \tableofcontents
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\clearpage
+\pagenumbering{arabic} % the main text starts at page 1
 
+\begin{placeholder}
+\textbf{How to use this skeleton.} Pink text marks placeholders: each one says what should go in that place, which part of \texttt{Project.Rmd} it comes from and which assignment item it answers. Pink captions are suggested captions. Delete every placeholder once its section is written.
 
+Page budgets add up to $\sim$10 pages (title page, contents and references excluded) and follow the points of each part. The section numbers of this report do not match the assignment numbering: Section~\ref{sec:data} answers Part~1, Section~\ref{sec:noise} Part~2, Section~\ref{sec:pca} Part~3, Section~\ref{sec:classification} Part~4, and Sections~\ref{sec:discussion} and~\ref{sec:conclusions} Part~5 (numbered 6.1--6.4 in the assignment PDF and 5.1--5.4 in the \texttt{.Rmd}).
+\end{placeholder}
 
+% =============================================================================
+\section{Introduction}\label{sec:introduction}
+% =============================================================================
+% \begin{placeholder}
+% \phhead{no specific item; sets up the report and the reproducibility requirements (Part 6)}{$\sim$0.5 page}
+% Source: \texttt{Project.Rmd}, \S0 (Introduction) and the ``Objective'' of the assignment. Suggested content:
+% \begin{itemize}
+%   \item Aim: study how additive Gaussian noise affects the MNIST images \cite{lecun1998} and digit classification, and whether a PCA reconstruction recovers cleaner images.
+%   \item One-paragraph overview of the pipeline, in the order it is run: 70/15/15 split $\to$ rescaling to $[0,1]$ $\to$ noise at three levels $\to$ PCA fitted on the clean training images $\to$ reconstruction of the noisy images $\to$ LDA and random forest trained on clean, noisy and reconstructed images $\to$ evaluation on the test set.
+%   \item Reproducibility: the whole analysis is in the accompanying notebook \texttt{Project.Rmd}, written in R \cite{rcore} (packages \texttt{MASS}, \texttt{randomForest}, \texttt{ggplot2}, \texttt{corrplot}). The seed is 42 and is set before every random step (split, noise generation, random forests). Point to Table~\ref{tab:setup}, which lists all parameter values.
+%   \item One sentence on what each of the following sections contains.
+% \end{itemize}
+% \end{placeholder}
+The goal of this assignment is to analyse techniques for classification of noisy data. More precisely, we will be using the MNIST dataset \cite{lecun1998}, consisting of grayscale images of handwritten digits. The data is split into train/validation/test sets using a 70/15/15 split. For reproducibility, the random seed is set to 42 before every random step is conducted.\\
 
-\newpage\thispagestyle{empty}
-\clearpage\thispagestyle{empty}
+The ``clean'' images will then be made noisy by adding Gaussian noise. We will attempt to reconstruct the images using \textbf{Principal Component Analysis} (\textbf{PCA}). Then, we will apply two classification methods \textbf{Linear Discrimant Analysis} (\textbf{LDA}) and \textbf{Random Forests} both to the clean, the noisy and the reconstructed images. The objective is to understand which method perfoms better, what effect does the noise have on them, whether PCA reconstruction helps with classification and how well or badly does PCA pair with each method. 
 
-\skip\footins 15mm \footnotesep 10mm
+The report is organised as follows. Section 2 explains the EDA we conducted. Section 3 details how the noisy images were obtained. On Section 4 we describe the PCA reconstruction process and the result. Section 5 deals with the classification process. Finally in Section 6 we interpret and analyze the results.
+% =============================================================================
+\section{Data exploration and preparation}\label{sec:data}
+% =============================================================================
+\begin{placeholder}
+\phhead{Part 1 (1.0 pt)}{$\sim$1.25 pages in total}
+\end{placeholder}
 
-\textbf{HOLa}
+% -----------------------------------------------------------------------------
+\subsection{Dataset description and data split}\label{sec:split}
+% -----------------------------------------------------------------------------
+\begin{placeholder}
+\phhead{item 1.1 (0.5 pts)}{$\sim$0.5 page}
+Source: \texttt{Project.Rmd}, \S1.1. Suggested content:
+\begin{itemize}
+  \item Main characteristics, from the chunk with \texttt{dim(x\_MNIST)}, \texttt{table(y\_MNIST)}, \texttt{range(x\_MNIST)} and \texttt{is.na}: 60\,000 images stored as rows of 784 pixels ($28\times28$), labels 0--9, integer grey levels in $[0,255]$, no missing values.
+  \item Sparsity: about 80\,\% of the pixel values are 0 (white background) and 67 pixels have zero standard deviation (\texttt{pixel\_sd}). Say briefly why this matters later: the PCA is not scaled (Section~\ref{sec:pca-fit}) and near-constant pixels are removed before LDA (Section~\ref{sec:lda}).
+  \item Rescaling: pixels are divided by 255 to lie in $[0,1]$. This is a fixed transformation, not estimated from the data, so applying it before the split does not leak information (Section~\ref{sec:leakage}).
+  \item Split: random 70/15/15 split with seed 42, giving 42\,000 training, 9\,000 validation and 9\,000 test images. Justify the proportions: the training set is large enough for PCA and the classifiers; 9\,000 test images give a precise estimate of the accuracy (standard error $\sqrt{p(1-p)/n}\approx0.2$ percentage points for $p=0.96$); the validation set is only needed to tune the random forest.
+  \item Mention that the final classifiers are refitted on training + validation (51\,000 images), see Section~\ref{sec:setup}.
+\end{itemize}
+\end{placeholder}
 
+% -----------------------------------------------------------------------------
+\subsection{Image representation and similarities between digits}\label{sec:representation}
+% -----------------------------------------------------------------------------
+\begin{placeholder}
+\phhead{item 1.2 (0.25 pts)}{$\sim$0.5 page including figures}
+Source: \texttt{Project.Rmd}, \S1.2, and the function \texttt{show\_digit} in \S1.1. Suggested content:
+\begin{itemize}
+  \item Vector and image representations: the 784-vector is the $28\times28$ image read row by row (\texttt{byrow = TRUE}), so pixel $(r,c)$ is element $28(r-1)+c$. Both contain the same information, but the vector loses the explicit neighbourhood structure (horizontal neighbours are consecutive, vertical ones are 28 positions apart), and PCA, LDA and random forests treat the pixels as unordered variables. Refer to Figure~\ref{fig:examples}.
+  \item Within-class variability (\texttt{sd\_within}, Figure~\ref{fig:within-sd}): the average pixel standard deviation is about 0.15 for most digits; digit 1 is the least variable ($\approx0.10$).
+  \item Similarities between classes (matrix \texttt{D}, Figure~\ref{fig:mean-dist}): Euclidean distances between the class mean images. Closest pairs 4--9 (2.48), 7--9 (2.99) and 3, 5, 8 (3.10--3.63); most distant 0--1 (7.55). Explain why Euclidean and not Mahalanobis (singular covariance), and state the expectation that these pairs will be the hardest to classify (checked in Section~\ref{sec:class-results}).
+\end{itemize}
+\end{placeholder}
+
+\begin{figure}[htbp]
+  \centering
+  \figureplaceholder[3.5cm]{Representative images: three training examples of each digit (\texttt{id\_sample}, drawn with \texttt{show\_digit}; \texttt{.Rmd} \S1.2, first chunk). To save space, plot them as 3 rows $\times$ 10 columns with \texttt{par(mfcol = c(3, 10))}, so that each column is one digit.}
+  \caption{\phcaption{Three randomly chosen training images of each digit (0--9), reshaped from 784-vectors into $28\times28$ images.}}
+  \label{fig:examples}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \begin{subfigure}[t]{0.48\linewidth}
+    \centering
+    \figureplaceholder[5cm]{Bar plot of the average pixel standard deviation of each digit (\texttt{sd\_within}; \texttt{.Rmd} \S1.2).}
+    \caption{\phcaption{Within-class variability.}}
+    \label{fig:within-sd}
+  \end{subfigure}\hfill
+  \begin{subfigure}[t]{0.48\linewidth}
+    \centering
+    \figureplaceholder[5cm]{Heat map of the Euclidean distances between the class mean images (\texttt{corrplot} of \texttt{D}; \texttt{.Rmd} \S1.2).}
+    \caption{\phcaption{Distances between class mean images.}}
+    \label{fig:mean-dist}
+  \end{subfigure}
+  \caption{\phcaption{Within-class variability and similarity between digit classes (training set).}}
+  \label{fig:variability}
+\end{figure}
+
+% -----------------------------------------------------------------------------
+\subsection{Class balance}\label{sec:balance}
+% -----------------------------------------------------------------------------
+\begin{placeholder}
+\phhead{item 1.3 (0.25 pts)}{$\sim$0.25 page including the table}
+Source: \texttt{Project.Rmd}, \S1.3. Suggested content:
+\begin{itemize}
+  \item State the smallest and largest class proportions (from \texttt{prop.table(table(y\_MNIST))}) and conclude that the classes are approximately balanced (all close to 10\,\%).
+  \item Show that the training, validation and test sets keep the same proportions (Table~\ref{tab:balance}), so the splits are representative and a stratified split was not needed.
+  \item Consequences: accuracy is a meaningful metric (Section~\ref{sec:class-results}) and the LDA priors are all close to 0.1 (Section~\ref{sec:lda}).
+  \item The bar plot of the \texttt{.Rmd} can be left out: the table carries the same information.
+\end{itemize}
+\end{placeholder}
+
+\begin{table}[htbp]
+  \centering
+  \caption{\phcaption{Percentage of images of each digit in the full dataset and in each split.}}
+  \label{tab:balance}
+  \tableplaceholder{Rows: full dataset, training, validation, test. Columns: digits 0--9. Values: percentage of images with two decimals. Source: \texttt{.Rmd} \S1.3, the \texttt{rbind} of \texttt{prop.table} (add a row for \texttt{y\_MNIST}).}
+\end{table}
+
+% =============================================================================
+\section{Noise generation using the multivariate normal distribution}\label{sec:noise}
+% =============================================================================
+\begin{placeholder}
+\phhead{Part 2 (1.5 pts)}{$\sim$1.5 pages in total}
+\end{placeholder}
+
+% -----------------------------------------------------------------------------
+\subsection{Noise model}\label{sec:noise-model}
+% -----------------------------------------------------------------------------
+\begin{placeholder}
+\phhead{item 2.1 (0.5 pts)}{$\sim$0.5 page}
+Source: \texttt{Project.Rmd}, \S2.1 (first paragraphs). Suggested content:
+\begin{itemize}
+  \item The model $\mathbf{x}_i^* = \mathbf{x}_i + \bm{\varepsilon}_i$, $\bm{\varepsilon}_i \sim \mathcal{N}_{784}(\mathbf{0}, \sigma^2\mathbf{I}_{784})$, on the $[0,1]$ pixel scale.
+  \item Mean $\mathbf{0}$: the noise does not make the images brighter or darker on average.
+  \item Role of $\bm{\Sigma}$: its diagonal holds the noise variance of each pixel and its off-diagonal entries the covariances between pixels. With $\bm{\Sigma} = \sigma^2\mathbf{I}_{784}$ every pixel has the same variance $\sigma^2$, and the noise of different pixels is uncorrelated, hence independent because the vector is Gaussian. Each pixel receives its own $\mathcal{N}(0,\sigma^2)$ noise, unrelated to the image content, the label and the neighbouring pixels (isotropic noise).
+  \item Facts used later: $\mathrm{E}\|\bm{\varepsilon}_i\|^2 = 784\,\sigma^2$, and before clipping the covariance of the noisy images is $\bm{\Sigma}_x + \sigma^2\mathbf{I}_{784}$, which has the same eigenvectors as $\bm{\Sigma}_x$ (Sections~\ref{sec:pca-q} and~\ref{sec:limitations}).
+\end{itemize}
+\end{placeholder}
+
+% -----------------------------------------------------------------------------
+\subsection{Choice of the noise levels and generation of the noisy images}\label{sec:noise-gen}
+% -----------------------------------------------------------------------------
+\begin{placeholder}
+\phhead{item 2.2 (0.75 pts) and the request to state and justify the values of $\sigma$}{$\sim$0.5 page including the table}
+Source: \texttt{Project.Rmd}, \S2.1 (chunk with \texttt{musq}) and \S2.2. Suggested content:
+\begin{itemize}
+  \item Choice of $\sigma$: signal-to-noise ratio $\mathrm{SNR} = \overline{x^2}/\sigma^2$, where $\overline{x^2}$ is the mean squared value of the non-zero training pixels (the white background would drag it towards 0). Target SNRs of 4, 1 and 0.25 give $\sigma = 0.383$, $0.765$ and $1.531$ (Table~\ref{tab:noise}). Mention that $\overline{x^2}$ is computed on the training set only.
+  \item Generation: independent \texttt{rnorm} draws for every pixel, image, split (training, validation and test) and noise level. A single \texttt{set.seed(42)} before the loops makes the results reproducible while keeping all realisations different.
+  \item Why noisy validation and test sets are generated too: the classifiers of Section~\ref{sec:classification} are trained and evaluated under the same noise conditions.
+  \item Values outside the valid range: clipping to $[0,1]$ with \texttt{pmin(pmax(x, 0), 1)}. Note the side effect: background pixels (value 0) can only become brighter, so after clipping the noise is no longer zero-mean or Gaussian, and the MSE of the noisy images is much smaller than $\sigma^2$ (Table~\ref{tab:noise}; discussed in Section~\ref{sec:limitations}).
+\end{itemize}
+\end{placeholder}
+
+\begin{table}[htbp]
+  \centering
+  \caption{\phcaption{Noise levels: target signal-to-noise ratio, standard deviation $\sigma$, variance $\sigma^2$ and mean squared error of the clipped noisy images with respect to the clean training images.}}
+  \label{tab:noise}
+  \tableplaceholder{Rows: low, medium, high noise. Columns: target SNR (4, 1, 0.25); $\sigma$ (0.383, 0.765, 1.531); $\sigma^2$ (0.146, 0.586, 2.343); MSE of the clipped noisy images (0.074, 0.200, 0.324). Sources: \texttt{.Rmd} \S2.1 (\texttt{sigmaLow}, \texttt{sigmaMedium}, \texttt{sigmaHigh}) and \S3.3 (column \texttt{Noisy} of \texttt{MSE\_table}).}
+\end{table}
+
+% -----------------------------------------------------------------------------
+\subsection{Visual effect of the noise}\label{sec:noise-visual}
+% -----------------------------------------------------------------------------
+\begin{placeholder}
+\phhead{item 2.3 (0.25 pts)}{$\sim$0.5 page including the figure}
+Source: \texttt{Project.Rmd}, \S2.3. Suggested content:
+\begin{itemize}
+  \item Result: describe Figure~\ref{fig:noisy}. Low noise: the digits are easy to read; medium: harder; high: most digits cannot be read.
+  \item Interpretation: as $\sigma$ grows the strokes lose contrast and the background turns grey (with clipping it can only become brighter), so the digit is lost in the noise. This range of levels shows where reconstruction and classification stop working.
+\end{itemize}
+\end{placeholder}
+
+\begin{figure}[htbp]
+  \centering
+  \figureplaceholder[5cm]{Clean and noisy versions of the same images. Suggested compact layout: 4 rows (clean, low, medium, high noise) $\times$ 10 columns (one example per digit, e.g.\ the first index in each row of \texttt{id\_sample}), drawn with \texttt{show\_digit} and \texttt{par(mfrow = c(4, 10))}. Alternative: the four $5\times6$ grids of \texttt{.Rmd} \S2.3 as four subfigures.}
+  \caption{\phcaption{The same ten training images without noise and with low ($\sigma=0.383$), medium ($\sigma=0.765$) and high ($\sigma=1.531$) noise.}}
+  \label{fig:noisy}
+\end{figure}
+
+% =============================================================================
+\section{PCA for dimensionality reduction and denoising}\label{sec:pca}
+% =============================================================================
+\begin{placeholder}
+\phhead{Part 3 (2.5 pts)}{$\sim$2.5 pages in total}
+Short introduction to the section:
+\begin{itemize}
+  \item The reconstruction formula $\widehat{\mathbf{x}}^*_{(q)} = \bm{\mu} + \mathbf{P}_q\mathbf{P}_q^{\top}(\mathbf{x}^* - \bm{\mu})$, with $\bm{\mu}$ and $\mathbf{P}_q$ estimated on the clean training images \cite{james2021}.
+  \item Required by the assignment: distinguish the number of components for \emph{dimensionality reduction} (how many PCs explain 80, 90 and 95\,\% of the variance: 44, 87 and 154; Section~\ref{sec:pca-fit}) from the number selected for \emph{reconstruction} ($q=44$, chosen in Section~\ref{sec:pca-q}). Also state that the classifiers of Section~\ref{sec:classification} use the 784-pixel reconstructions, not the $q$ PC scores: PCA is used here as a denoiser, not as a feature-reduction step.
+\end{itemize}
+\end{placeholder}
+
+% -----------------------------------------------------------------------------
+\subsection{PCA on the training images}\label{sec:pca-fit}
+% -----------------------------------------------------------------------------
+\begin{placeholder}
+\phhead{item 3.1 (0.75 pts)}{$\sim$0.5 page including figure and table}
+Source: \texttt{Project.Rmd}, \S3.1. Suggested content:
+\begin{itemize}
+  \item Method: \texttt{prcomp} on the clean training images \texttt{X\_train} only, centred but not scaled. Justify not scaling: zero-variance pixels cannot be standardised, all pixels share the same units and range $[0,1]$, and scaling the non-constant pixels gave much worse reconstructions. The mean $\bm{\mu}$ and the loadings are kept and reused, without refitting, for the noisy, validation and test images.
+  \item Results (Figure~\ref{fig:scree}, Table~\ref{tab:pcs}): the first PC explains only 9.6\,\% of the variance; 44, 87 and 154 of the 784 components explain 80, 90 and 95\,\%, and 11 components explain 50\,\%.
+  \item Interpretation: the variance is spread over many directions, but a small fraction of the 784 dimensions keeps most of it; at most 717 eigenvalues are non-zero because of the 67 constant pixels.
+\end{itemize}
+\end{placeholder}
+
+\begin{figure}[htbp]
+  \centering
+  \figureplaceholder[6cm]{Scree plot: bars with the proportion of variance explained by each PC and a line with the cumulative proportion, with dashed lines at 80, 90 and 95\,\% (\texttt{ggplot} of \texttt{variance\_table}, \texttt{.Rmd} \S3.1). For readability, limit the $x$-axis to the first $\sim$200 components and mark $q=44$, 87 and 154 with vertical lines.}
+  \caption{\phcaption{Proportion of variance explained by each principal component and cumulative proportion (PCA on the clean training images).}}
+  \label{fig:scree}
+\end{figure}
+
+\begin{table}[htbp]
+  \centering
+  \caption{\phcaption{Number of principal components needed to reach each proportion of explained variance.}}
+  \label{tab:pcs}
+  \tableplaceholder[2cm]{Columns: 25, 50, 80, 90 and 95\,\%. Rows: number of components (\texttt{q25}, \texttt{q50} = 11, \texttt{q80} = 44, \texttt{q90} = 87, \texttt{q95} = 154) and the cumulative variance actually reached. Source: \texttt{cumulative\_variance}, \texttt{.Rmd} \S3.1.}
+\end{table}
+
+% -----------------------------------------------------------------------------
+\subsection{Reconstruction of the noisy images}\label{sec:pca-rec}
+% -----------------------------------------------------------------------------
+\begin{placeholder}
+\phhead{item 3.2 (0.75 pts)}{$\sim$0.75 page including the figure}
+Source: \texttt{Project.Rmd}, \S3.2. Suggested content:
+\begin{itemize}
+  \item Method: project each noisy image on the first $q$ PCs of the clean training PCA, map it back with the formula above and clip the result to $[0,1]$. Values of $q$ motivated by Table~\ref{tab:pcs}: $q_{25}$, 11, 44, 87 and 154.
+  \item Results (Figure~\ref{fig:reconstruction}): the lower the noise, the better the reconstruction. With few PCs the digits are blurry and look like average digits; with many PCs they are sharper but the noise comes back. Visually, $q=87$ works best for low noise.
+  \item Keep the interpretation for Section~\ref{sec:pca-q}.
+\end{itemize}
+\end{placeholder}
+
+\begin{figure}[htbp]
+  \centering
+  \begin{subfigure}[t]{0.32\linewidth}
+    \centering
+    \figureplaceholder[7cm]{Low noise. Grid of 7 rows (clean, noisy, reconstructions with $q_{25}$, 11, 44, 87 and 154 PCs) $\times$ 5 columns (e.g.\ digits 0, 3, 4, 7, 9). Replaces the fifteen $5\times6$ grids of \texttt{.Rmd} \S3.2.}
+    \caption{\phcaption{Low noise.}}
+    \label{fig:rec-low}
+  \end{subfigure}\hfill
+  \begin{subfigure}[t]{0.32\linewidth}
+    \centering
+    \figureplaceholder[7cm]{Medium noise. Same layout.}
+    \caption{\phcaption{Medium noise.}}
+    \label{fig:rec-medium}
+  \end{subfigure}\hfill
+  \begin{subfigure}[t]{0.32\linewidth}
+    \centering
+    \figureplaceholder[7cm]{High noise. Same layout. Build the three grids from \texttt{X\_low\_rec}, \texttt{X\_medium\_rec} and \texttt{X\_high\_rec} \emph{before} \S3.4 of the \texttt{.Rmd}, which keeps only $q=44$.}
+    \caption{\phcaption{High noise.}}
+    \label{fig:rec-high}
+  \end{subfigure}
+  \caption{\phcaption{PCA reconstructions of noisy training images with an increasing number of components $q$, compared with the clean and the noisy images.}}
+  \label{fig:reconstruction}
+\end{figure}
+
+% -----------------------------------------------------------------------------
+\subsection{Reconstruction error}\label{sec:pca-mse}
+% -----------------------------------------------------------------------------
+\begin{placeholder}
+\phhead{item 3.3 (0.75 pts)}{$\sim$0.75 page including the table}
+Source: \texttt{Project.Rmd}, \S3.3. Suggested content:
+\begin{itemize}
+  \item Definition of the MSE with respect to the clean images, averaged over all pixels and all training images, for the noisy images and for each reconstruction.
+  \item Results (Table~\ref{tab:mse}): every reconstruction has a lower MSE than the noisy image; the MSE grows with the noise level; the best $q$ is 87 for low, 44 for medium and 11 for high noise.
+  \item Optional: compute the same table on the validation images. The PCA basis was fitted on the clean training images, so the training MSE may be slightly optimistic, and choosing $q$ on validation data matches the requirement to use the validation set for model selection.
+\end{itemize}
+\end{placeholder}
+
+\begin{table}[htbp]
+  \centering
+  \caption{\phcaption{Average MSE, with respect to the clean training images, of the noisy images and of their PCA reconstructions with $q$ components. The lowest value in each row is in bold.}}
+  \label{tab:mse}
+  \tableplaceholder{Rows: low, medium, high noise. Columns: noisy image, then $q_{25}$, 11, 44, 87 and 154 PCs (25, 50, 80, 90 and 95\,\% of explained variance). Source: \texttt{MSE\_table}, \texttt{.Rmd} \S3.3 (\texttt{kable} with 4 decimals).}
+\end{table}
+
+% -----------------------------------------------------------------------------
+\subsection{Effect of the number of principal components}\label{sec:pca-q}
+% -----------------------------------------------------------------------------
+\begin{placeholder}
+\phhead{item 3.4 (0.25 pts)}{$\sim$0.5 page}
+Source: \texttt{Project.Rmd}, \S3.4. Suggested content:
+\begin{itemize}
+  \item Answer the question directly: no, more components are not always better for denoising; the best $q$ decreases as the noise grows (87, 44, 11).
+  \item Explanation: a trade-off between losing digit detail (few PCs) and keeping noise (many PCs). Possible formal support, not in the \texttt{.Rmd}: with isotropic noise independent of the image, the expected squared reconstruction error is $\sum_{j>q}\lambda_j + q\,\sigma^2$, where $\lambda_j$ are the eigenvalues of the clean data, so adding component $q$ only helps while $\lambda_q > \sigma^2$. Clipping breaks these assumptions, so use it as a qualitative explanation of the trend, not as an exact rule.
+  \item Choice of $q=44$ (80\,\%) for Section~\ref{sec:classification}: a compromise that is optimal for medium noise. Acknowledge that the MSE needs the clean images, which would not be available in practice, so this choice is optimistic (Section~\ref{sec:limitations}).
+  \item The validation and test images are reconstructed with the same $\bm{\mu}$ and $\mathbf{P}_{44}$, without refitting the PCA (last chunk of \S3.4).
+\end{itemize}
+\end{placeholder}
+
+% =============================================================================
+\section{Classification of handwritten digits}\label{sec:classification}
+% =============================================================================
+\begin{placeholder}
+\phhead{Part 4 (2.0 pts)}{$\sim$2.25 pages in total}
+Note: the \texttt{.Rmd} is organised by method (\S4.1 LDA, \S4.2 random forest, \S4.3 comparison), while the assignment is organised by task (methods, experiments, results). This section follows the assignment.
+\end{placeholder}
+
+% -----------------------------------------------------------------------------
+\subsection{Classification methods and modelling choices}\label{sec:methods}
+% -----------------------------------------------------------------------------
+\begin{placeholder}
+\phhead{item 4.1 (0.5 pts)}{$\sim$1 page including figures}
+\end{placeholder}
+
+\subsubsection{Linear discriminant analysis}\label{sec:lda}
+\begin{placeholder}
+Source: \texttt{Project.Rmd}, \S4.1 (introduction, 4.1.1 and 4.1.2). Suggested content:
+\begin{itemize}
+  \item Model: $\mathbf{x}\mid Y=k \sim \mathcal{N}_p(\bm{\mu}_k,\bm{\Sigma})$, the Bayes rule and the linear discriminant function $\delta_k(\mathbf{x})$; estimates of $\bm{\mu}_k$, of the pooled $\bm{\Sigma}$ and of the priors $\pi_k$ \cite{james2021,venables2002}.
+  \item Modelling choices: no hyperparameters, so no validation step; pixels with training standard deviation below 0.01 are removed because they make the pooled covariance matrix singular (the same pixels are dropped from the test set); priors equal to the training class proportions, all close to 0.1.
+  \item Assumptions (Figure~\ref{fig:lda-assumptions}): the pixel values are bounded and concentrated at 0, so not normal, and the total within-class variance $\operatorname{tr}(\mathbf{S}_k)$ differs between digits (much lower for digit 1), so the covariance matrix is not common. LDA remains a sensible linear classifier through Fisher's view, which needs no normality \cite{hastie2009}, but it is no longer the Bayes classifier.
+\end{itemize}
+\end{placeholder}
+
+\begin{figure}[htbp]
+  \centering
+  \begin{subfigure}[t]{0.48\linewidth}
+    \centering
+    \figureplaceholder[4.5cm]{Histogram of a central pixel (pixel 407) within digit 3 (\texttt{.Rmd} \S4.1.1, first chunk).}
+    \caption{\phcaption{Pixel 407 within digit 3.}}
+    \label{fig:pixel-hist}
+  \end{subfigure}\hfill
+  \begin{subfigure}[t]{0.48\linewidth}
+    \centering
+    \figureplaceholder[4.5cm]{Bar plot of $\operatorname{tr}(\mathbf{S}_k)$ by digit (\texttt{total\_var}, \texttt{.Rmd} \S4.1.1, second chunk). If space is short, drop this figure and give the values in one sentence.}
+    \caption{\phcaption{Total within-class variance.}}
+    \label{fig:trace}
+  \end{subfigure}
+  \caption{\phcaption{Informal check of the LDA assumptions on the training set: normality within each class and a common covariance matrix.}}
+  \label{fig:lda-assumptions}
+\end{figure}
+
+\subsubsection{Random forest}\label{sec:rf}
+\begin{placeholder}
+Source: \texttt{Project.Rmd}, \S4.2 (introduction, 4.2.1 and 4.2.2). Suggested content:
+\begin{itemize}
+  \item Method: bagging of deep classification trees, a random subset of \texttt{mtry} pixels considered at each split, and majority vote \cite{breiman2001,liaw2002}. Non-linear boundaries, no distributional assumptions; constant pixels do no harm.
+  \item Hyperparameters: \texttt{ntree} fixed at 100 and checked with the OOB error, which is flat after 60--80 trees (Figure~\ref{fig:oob}); \texttt{mtry} chosen from $\{15, 30, 60, 120\}$ by the validation error of forests trained on the clean training images (give the four values of \texttt{rf\_val\_errors} in the text). \texttt{mtry} = 30 is chosen: 30, 60 and 120 are within 0.001 of each other, and 30 is the cheapest and close to the default $\sqrt{784}=28$.
+  \item The same hyperparameters are used in all experiments, so differences only come from the images. Caveat: the optimum could differ for noisy images.
+\end{itemize}
+\end{placeholder}
+
+\begin{figure}[htbp]
+  \centering
+  \figureplaceholder[5cm]{OOB error against the number of trees, one line per value of \texttt{mtry} (\texttt{oob\_curves}, \texttt{.Rmd} \S4.2.1, second chunk).}
+  \caption{\phcaption{Out-of-bag error of the random forest as a function of the number of trees, for each value of \texttt{mtry} (clean training images).}}
+  \label{fig:oob}
+\end{figure}
+
+% -----------------------------------------------------------------------------
+\subsection{Experimental setup}\label{sec:setup}
+% -----------------------------------------------------------------------------
+\begin{placeholder}
+\phhead{item 4.2 (1.0 pt)}{$\sim$0.5 page including the table}
+Source: \texttt{Project.Rmd}, \S4.1.2, \S4.2.2 and the experiment subsections (\S4.1.3--4.1.7 and \S4.2.3--4.2.7). Suggested content:
+\begin{itemize}
+  \item The five conditions: clean, low noise, high noise, PCA-reconstructed low noise and PCA-reconstructed high noise ($q=44$). Say that the medium level is not used here (the assignment requires at least low and high).
+  \item How the data are processed in each experiment: the classifier is trained on the training and validation images of the condition (51\,000 images) and evaluated once on the 9\,000 test images of the same condition, so the training and test noise always match. The validation set was only used to choose \texttt{mtry} on clean images, before being merged with the training set. Reconstructed validation and test images use the PCA fitted on the clean training images, without refitting.
+  \item Within each fit: the LDA pixel filter is recomputed on that training set (\texttt{lda\_fit\_predict}) and the random forest seed is reset (\texttt{rf\_fit\_predict}).
+  \item Point to Table~\ref{tab:setup} for all parameter values.
+\end{itemize}
+\end{placeholder}
+
+\begin{table}[htbp]
+  \centering
+  \caption{\phcaption{Summary of the experimental setup and of all parameter values.}}
+  \label{tab:setup}
+  \tableplaceholder[4cm]{Two columns: step and setting. Rows: random seed (42); split (random 70/15/15: 42\,000/9\,000/9\,000); pixel scaling ($x/255$); noise ($\sigma$ = 0.383, 0.765, 1.531, independent realisations, clipping to $[0,1]$); PCA (centred, not scaled, fitted on the clean training images); $q$ for reconstruction (44, 80\,\% of the variance); LDA (pixels with standard deviation below 0.01 removed, priors = class proportions); random forest (\texttt{ntree} = 100, \texttt{mtry} = 30, chosen on the validation set); final training set (training + validation, 51\,000 images); evaluation (test set, used once).}
+\end{table}
+
+% -----------------------------------------------------------------------------
+\subsection{Results}\label{sec:class-results}
+% -----------------------------------------------------------------------------
+\begin{placeholder}
+\phhead{item 4.3 (0.5 pts)}{$\sim$0.75 page including table and figure}
+Source: \texttt{Project.Rmd}, Part 4 (function \texttt{evaluate}), \S4.1.8, \S4.2.8 and \S4.3. Suggested content:
+\begin{itemize}
+  \item Metrics: test accuracy and macro F1-score (precision, recall and F1 of each digit from the confusion matrix, then averaged). Why macro F1: every digit has the same weight and both types of error count; with balanced classes it is close to the accuracy.
+  \item Results only; the interpretation goes in Section~\ref{sec:pca-effect}. Table~\ref{tab:results}: the random forest is better on clean images (96.7\,\% vs.\ 87.1\,\%) and with low noise (87.3\,\% vs.\ 84.5\,\%); with high noise LDA keeps 52.0\,\% while the random forest falls to 22.7\,\%; after reconstruction the random forest reaches 94.8\,\% (low) and 52.0\,\% (high), and LDA 85.6\,\% and 53.4\,\%.
+  \item Confusion matrices (Figure~\ref{fig:confusion}): the most frequent errors are between the pairs found to be similar in Section~\ref{sec:representation} (4--9, 7--9 and 3--5--8).
+\end{itemize}
+\end{placeholder}
+
+\begin{table}[htbp]
+  \centering
+  \caption{\phcaption{Test accuracy and macro F1-score of LDA and random forest for each type of image.}}
+  \label{tab:results}
+  \tableplaceholder{Rows: LDA accuracy, LDA macro F1, random forest accuracy, random forest macro F1. Columns: clean, low noise, high noise, reconstructed (low), reconstructed (high). Source: \texttt{results}, \texttt{.Rmd} \S4.3 (\texttt{kable}). Percentages with one decimal read better than proportions with four. Bold the best method in each column.}
+\end{table}
+
+\begin{figure}[htbp]
+  \centering
+  \figureplaceholder[8cm]{Test confusion matrices as heat maps in a $2\times5$ grid: rows LDA and random forest, columns the five conditions. Colour by row-normalised proportions (recall), with counts in the cells if they stay readable. Built from the \texttt{\$conf\_mat} element of \texttt{lda\_clean}, \ldots, \texttt{rf\_high\_r} (\texttt{.Rmd} \S4.1.3--4.1.7 and \S4.2.3--4.2.7, where they are only printed). This needs new code, e.g.\ \texttt{ggplot2} with \texttt{geom\_tile} and \texttt{facet\_grid}. If the cells become too small, show the two clean-image matrices with counts and describe the others in the text.}
+  \caption{\phcaption{Test confusion matrices (rows: actual digit; columns: predicted digit) of LDA and random forest for each type of image.}}
+  \label{fig:confusion}
+\end{figure}
+
+% =============================================================================
+\section{Discussion}\label{sec:discussion}
+% =============================================================================
+\begin{placeholder}
+\phhead{Part 5, items 5.1--5.3 (1.5 pts)}{$\sim$1.5 pages in total}
+\end{placeholder}
+
+% -----------------------------------------------------------------------------
+\subsection{Data leakage}\label{sec:leakage}
+% -----------------------------------------------------------------------------
+\begin{placeholder}
+\phhead{item 5.1 (0.5 pts)}{$\sim$0.5 page}
+Source: empty in the \texttt{.Rmd} (\S5.1); the content can be gathered from choices made in earlier sections. Suggested content, one point for each stage named in the assignment:
+\begin{itemize}
+  \item Splitting: a single random split (seed 42), made before any quantity is estimated, and the same split for every method and noise level.
+  \item Preprocessing: the division by 255 is a fixed constant, not learned. The exploratory statistics of \S1.1 (zeros, constant pixels) were computed on the full dataset but are only descriptive; to be strict, recompute them on \texttt{X\_train}. The class means and within-class variability of \S1.2 use the training set only. The noise level $\sigma$ is set from training pixels only, and the noise is drawn independently in every split.
+  \item PCA denoising: $\bm{\mu}$ and $\mathbf{P}_q$ are estimated on the training images only and applied to the validation and test images without refitting; $q$ is chosen without looking at the test set.
+  \item Tuning the classifiers: \texttt{mtry} is chosen on the validation set; the LDA pixel filter uses training data only; the final models are refitted on training + validation and the test set is used once.
+  \item Why the test set must stay untouched until the end: any choice made with it (of $q$, \texttt{mtry}, $\sigma$ or the pixels kept) adapts the model to those particular images, and the test error then becomes an optimistically biased estimate of the error on new images.
+\end{itemize}
+\end{placeholder}
+
+% -----------------------------------------------------------------------------
+\subsection{Effect of PCA denoising on classification}\label{sec:pca-effect}
+% -----------------------------------------------------------------------------
+\begin{placeholder}
+\phhead{item 5.2 (0.5 pts)}{$\sim$0.5 page including the figure}
+Source: empty in the \texttt{.Rmd} (\S5.2); the interpretation is in the bullet points of \S4.3. Suggested content:
+\begin{itemize}
+  \item Answer: it depends on the classifier (Figure~\ref{fig:accuracy}). For the random forest PCA denoising helps a lot (low noise 87.3\,\% $\to$ 94.8\,\%, high noise 22.7\,\% $\to$ 52.0\,\%); for LDA the gain is small (84.5\,\% $\to$ 85.6\,\%, 52.0\,\% $\to$ 53.4\,\%).
+  \item Why the random forest benefits: each split uses a single pixel, which becomes unreliable under noise, while a reconstructed pixel combines information from the whole image through the PCs.
+  \item Why LDA barely benefits: its discriminant functions are already linear combinations of all the pixels, which average out independent noise, and the PCA reconstruction is itself (up to clipping) a linear projection, so it adds little.
+  \item Reconstruction quality vs.\ accuracy: a lower MSE does not guarantee better classification. PCA keeps the directions of maximum variance, not those that best separate the digits, and $q=44$ is not MSE-optimal for low or high noise yet still improves the random forest.
+  \item Close with when PCA helps (non-linear classifiers that split on single pixels, noisy images) and when it does not (linear classifiers; its effect on clean images was not tested), as the assignment asks not to assume that PCA always helps.
+\end{itemize}
+\end{placeholder}
+
+\begin{figure}[htbp]
+  \centering
+  \figureplaceholder[5.5cm]{Grouped bar plot of the test accuracy of LDA and random forest in the five conditions (\texttt{acc}, \texttt{.Rmd} \S4.3). Add a dashed line at 10\,\% (random guessing). Leave out the F1 bar plot of the \texttt{.Rmd}, which is almost identical.}
+  \caption{\phcaption{Test accuracy of LDA and random forest on clean, noisy and PCA-reconstructed images.}}
+  \label{fig:accuracy}
+\end{figure}
+
+% -----------------------------------------------------------------------------
+\subsection{Limitations of the Gaussian noise model and of PCA}\label{sec:limitations}
+% -----------------------------------------------------------------------------
+\begin{placeholder}
+\phhead{item 5.3 (0.5 pts)}{$\sim$0.5 page}
+Source: \texttt{Project.Rmd}, \S5.3 (complete). Suggested content:
+\begin{itemize}
+  \item Answer the question directly: isotropic noise is not a realistic model for every type of corruption. It fits the electronic noise of a sensor, but not smudges, ink bleeding or blur (correlated noise, $\bm{\Sigma}$ not diagonal), signal-dependent noise (unequal variances), or rotations, shifts and occlusions (not additive).
+  \item Even in our experiments the model does not hold after clipping: the MSE of the noisy images (0.074, 0.200, 0.324) is far below $\sigma^2$ (0.146, 0.586, 2.343).
+  \item PCA: it is linear (a shifted digit is a very different vector, hence the blur); $q$ was chosen with the clean images, which are unavailable in practice (alternative: choose $q$ by validation accuracy, not done for computational reasons); it relies on isotropic noise, so that the noisy covariance $\bm{\Sigma}_x+\sigma^2\mathbf{I}_{784}$ keeps the eigenvectors of the clean data; maximum variance is not maximum separation between classes.
+  \item Possible addition: the PCA was fitted on clean training images, which a real application might not have. With isotropic noise (and ignoring clipping), fitting it on the noisy training images would give the same eigenvectors in the population, so the method should still work.
+  \item Extension: spatially correlated noise whose covariance decreases with the distance between pixels, e.g.\ $\Sigma_{jk} = \sigma^2\exp(-d_{jk}/\ell)$, which more than plain PCA would be needed to remove.
+\end{itemize}
+\end{placeholder}
+
+% =============================================================================
+\section{Conclusions}\label{sec:conclusions}
+% =============================================================================
+\begin{placeholder}
+\phhead{item 5.4 (0.5 pts)}{$\sim$0.5 page}
+Source: empty in the \texttt{.Rmd} (\S5.4). Summarise the main findings, each one backed by a number and a reference to a figure or table:
+\begin{itemize}
+  \item Noise: three levels set by the signal-to-noise ratio; high noise makes most digits unreadable (Figure~\ref{fig:noisy}).
+  \item PCA: 44, 87 and 154 components explain 80, 90 and 95\,\% of the variance (Table~\ref{tab:pcs}); the reconstructions always reduce the MSE, and the best $q$ decreases with the noise (Table~\ref{tab:mse}), so more components are not always better.
+  \item Classification: the random forest is best on clean images, LDA is more robust to strong noise (Table~\ref{tab:results}).
+  \item PCA denoising: large gains for the random forest, small ones for LDA (Figure~\ref{fig:accuracy}); a better reconstruction does not mean a better classification.
+  \item One sentence on the limitations and possible extensions.
+\end{itemize}
+\end{placeholder}
+
+% =============================================================================
+% References
+% =============================================================================
+\phantomsection
+\addcontentsline{toc}{section}{References}
+\begin{thebibliography}{9}
+
+\bibitem{lecun1998} \textcolor{phpink}{Y.~LeCun, L.~Bottou, Y.~Bengio and P.~Haffner. Gradient-based learning applied to document recognition. \emph{Proceedings of the IEEE}, 86(11):2278--2324, 1998.}
+
+\bibitem{james2021} \textcolor{phpink}{G.~James, D.~Witten, T.~Hastie and R.~Tibshirani. \emph{An Introduction to Statistical Learning with Applications in R}, 2nd edition. Springer, 2021.}
+
+\bibitem{hastie2009} \textcolor{phpink}{T.~Hastie, R.~Tibshirani and J.~Friedman. \emph{The Elements of Statistical Learning}, 2nd edition. Springer, 2009.}
+
+\bibitem{breiman2001} \textcolor{phpink}{L.~Breiman. Random forests. \emph{Machine Learning}, 45(1):5--32, 2001.}
+
+\bibitem{venables2002} \textcolor{phpink}{W.~N.~Venables and B.~D.~Ripley. \emph{Modern Applied Statistics with S}, 4th edition. Springer, 2002. (R package \texttt{MASS}.)}
+
+\bibitem{liaw2002} \textcolor{phpink}{A.~Liaw and M.~Wiener. Classification and regression by randomForest. \emph{R News}, 2(3):18--22, 2002.}
+
+\bibitem{rcore} \textcolor{phpink}{R Core Team. \emph{R: A Language and Environment for Statistical Computing}. R Foundation for Statistical Computing, Vienna, Austria. (Add the year of your R version, as given by \texttt{citation()} in R.)}
+
+\end{thebibliography}
+
+\begin{placeholder}
+Suggested references: keep only those you cite, and add the course material if you use it. The \verb|\cite| commands inside the placeholders show where each one could be cited.
+\end{placeholder}
 
 \end{document}
-
-
