@@ -279,7 +279,7 @@ X_test_low    <- pmin(pmax(X_test_low, 0), 1)
 X_test_medium <- pmin(pmax(X_test_medium, 0), 1)
 X_test_high   <- pmin(pmax(X_test_high, 0), 1)
 ```
-# 2.3
+## 2.3
 To showcase the noisy images we have generated, we will show the same set of 30 images we displayed for the clean dataset with each noise level added.
 
 Clean images.
