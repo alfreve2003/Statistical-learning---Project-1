@@ -656,8 +656,7 @@ X_test_high_rec <- pmin(pmax(X_test_high_rec, 0), 1)
 
 
 # Part 4. Classification of handwritten digits
-The next step of this project consists on using two classification methods in order to classiify which number some images are representing. 
-The two methods employed are LDA and Random Forest.
+The next step of this project consists of using two classification methods in order to classiffy which number some images are representing. The two methods employed are LDA and Random Forest.
 
 To evaluate the classifiers, we use the test accuracy and the macro F1-score. Since the classes are approximately balanced, the accuracy is 
 a meaningful measure of the overall performance. The F1-score of each digit combines its precision (the proportion of images predicted as that 
@@ -764,6 +763,7 @@ lda_clean$conf_mat                     # test confusion matrix
 accurracy_lda[1] <- lda_clean$accuracy # test accuracy
 f1_lda[1]        <- lda_clean$macro_f1 # macro F1-score
 ```
+
 ### 4.1.4 Low noise images
 
 ```{r}
@@ -821,59 +821,58 @@ round(lda_results, 4)
 
 ## 4.2 Random Forest
 
-The other method we are going to use is random forest. A random forest is an ensemble of decision trees using bagging (bootstrap aggregation). This technique consists on generating $B$ bootstrap samples (with replacement) and fit one decision tree to each one. However, as some predictors are highly informative, many trees might tend to select the same variables and splits. In order to avoid that, at each split, only a selected number of predictors among the available variables is randomly selected, so the best split is chosen among these selected predictors. In this way, averaging many deep trees reduces the variance of a single tree without increasing its bias, and the random selection of predictors reduces the correlation between the trees.
+The other method we are going to use is random forest. A random forest is an ensemble of decision trees using bagging (bootstrap aggregation). This technique consists of generating $B$ bootstrap samples (with replacement) and fitting one decision tree to each one. However, as some predictors are highly informative, many trees might tend to select the same variables and splits. In order to avoid that, at each split, only a selected number of predictors among the available variables is randomly selected, so the best split is chosen among these selected predictors. In this way, averaging many deep trees reduces the variance of a single tree without increasing its bias, and the random selection of predictors reduces the correlation between the trees.
 
 Unlike LDA, random forest does not assume any probabilistic model for the data, and its decision boundaries are not linear. Furthermore, the constant pixels are not a problem, since they are never used to split the data.
 
 For this model we do have two main hyperparameters that we must optimize with the validation set:
 
-  - Number of trees (`ntree`): adding more trees will not produce overfitting, it only makes the prediction more stable and the computation slower. Due to time and resources issues, we fix it and check with the OOB error that it is large enough.
-  
-  - Number of pixels considered at each split (`mtry`): it corresponds to the amount of selected features in each split .
+ - Number of trees (ntree). Adding more trees does not produce overfitting, it makes the predictions more stable but the computation slower.
+ 
+ - Number of pixels considered at each split (mtry). Small values make the trees more different from each other, while large values make each tree stronger but more similar to the others.
+
+Since the optimal hyperparameters may change when the images change, we select them separately for each type of image, using the corresponding training and validation sets. We consider mtry $\in \{30, 60, 120\}$ and ntree $\in \{50, 100, 150\}$. To save computation, since the trees of a random forest are built independently and the prediction is the majority vote of the trees, the first 50 or 100 trees of a forest are themselves a forest of 50 or 100 trees. Therefore, for each value of mtry we fit a single forest with 150 trees and compute the validation error using the votes of its first 50, 100 and 150 trees. This avoids fitting a separate forest for each value of ntree. Among the nine combinations, we choose the one with the lowest validation error (in case of a tie, the one with the lowest computational cost, measured as mtry × ntree). Once the hyperparameters are selected, the final model is trained on the training and validation sets together and evaluated only once on the test set.
 
 As we did with LDA, we are going to fit a model for each situation, and save the accuracy and F1-score for further analysis and comparisons.
 
 
-### 4.2.1 Selection of HP
+### 4.2.1 Experimental procedure
 
-```{r, cache = TRUE}
-set.seed(seed)
+```{r}
 
 # Validation error for each combination of mtry and ntree.
 
 # For each mtry, a single forest with the largest ntree is fitted, and the error for a smaller number of trees is computed using only its first trees.
 
-tune_rf <- function(X_tr, y_tr, X_va, y_va,
-                    mtry_grid = c(30, 60, 120), ntree_grid = c(50, 100, 150)) {
-  errors <- matrix(NA, nrow = length(mtry_grid), ncol = length(ntree_grid),
-                   dimnames = list(mtry = mtry_grid, ntree = ntree_grid))
-  for (i in 1:length(mtry_grid)) {
-    set.seed(seed)
-    fit <- randomForest(x = X_tr, y = as.factor(y_tr),
-                        ntree = max(ntree_grid), mtry = mtry_grid[i])
+tune_rf <- function(X_tr, y_tr, X_va, y_va, mtry_grid = c(30, 60, 120), ntree_grid = c(50, 100, 150)) {
 
-    # Prediction of each individual tree (one column per tree)
+errors <- matrix(NA, nrow = length(mtry_grid), ncol = length(ntree_grid), dimnames = list(mtry = mtry_grid, ntree = ntree_grid))
+
+for (i in 1:length(mtry_grid)) {
+    set.seed(seed)
+    fit <- randomForest(x = X_tr, y = as.factor(y_tr),     ntree = max(ntree_grid), mtry = mtry_grid[i])
+
+    # Prediction of each individual tree (one column       per tree)
     
-    trees <- predict(fit, newdata = X_va, predict.all = TRUE)$individual
+    trees <- predict(fit, newdata = X_va, predict.all =     TRUE)$individual
     for (j in 1:length(ntree_grid)) {
       k <- ntree_grid[j]
-      votes <- apply(trees[, 1:k], 1, function(r) names(which.max(table(r))))   # majority vote
+      votes <- apply(trees[, 1:k], 1, function(r)       names(which.max(table(r))))   # majority vote
       errors[i, j] <- mean(votes != y_va)
     }
   }
-  errors
+errors
 }
 
 
 # Combination with the lowest validation error
 # (in case of a tie, the cheapest one: smallest mtry * ntree)
 choose_rf <- function(errors) {
-  combos <- expand.grid(mtry  = as.numeric(rownames(errors)),
-                        ntree = as.numeric(colnames(errors)))
-  combos$error <- as.vector(errors)
-  combos$cost  <- combos$mtry * combos$ntree
-  combos <- combos[order(combos$error, combos$cost), ]   # sort by error and then by cost
-  combos[1, ]
+  combos <- expand.grid(mtry  = s.numeric(rownames(errors)), ntree = as.numeric(colnames(errors)))
+combos$error <- as.vector(errors)
+combos$cost  <- combos$mtry * combos$ntree
+combos <- combos[order(combos$error, combos$cost), ]   # sort by error and then by cost
+combos[1, ]
 }
 
 
@@ -885,15 +884,7 @@ rf_fit_predict <- function(X_tr, y_tr, X_te, mtry, ntree) {
 }
 ```
 
-**Choice of the hyperparameters.** For all values of `mtry`, the OOB error decreases quickly during the first trees and stabilises at around 60–80 trees, so we keep **`ntree = 100`**. Adding more trees would not improve the model, since the error is already flat, but the computation time grows proportionally to the number of trees. Note also that the OOB error is slightly pessimistic, because each image is only predicted by the trees that did not use it for training (about one third of them), so the full forest of 100 trees performs even better than the end of the curve suggests.
-
-Regarding `mtry`, the value 15 gives a clearly higher validation error, but the values 30, 60 and 120 give almost the same error: the largest difference between them is about 0.001. Since these three values are equivalent, we choose the cheapest one, **`mtry = 30`**, which is also very close to the default value $\sqrt{784} = 28$. The computation time of each tree grows with `mtry`, so this choice makes each forest about four times faster than with `mtry = 120`, without any real loss in accuracy.
-
-We use these same values for all the random forests that follow. First, in this way the model is the same in every experiment, so the differences in performance are only due to the images (clean, noisy or reconstructed), which is what we want to study. Second, the results above show that the random forest is not very sensitive to `mtry`, so selecting it again for each type of image would hardly change the results. Finally, each forest takes several minutes to train on our computer, and repeating the search for every type of image would multiply the number of forests to fit (from 4 + 5 to 4 × 5 + 5). However, the optimal value could be slightly different for the noisy images, and this should be taken into account when interpreting the results.
-
-
-
-### 4.2.3 Clean images
+### 4.2.2 Clean images
 
 
 ```{r, cache = TRUE}
@@ -906,21 +897,18 @@ best_clean
 Final model, trained on the training and validation images and evaluated on the test images:
 
 ```{r, cache = TRUE}
-pred_rf_clean <- rf_fit_predict(rbind(X_train, X_val), c(y_train, y_val), X_test,
-mtry = best_clean$mtry, ntree = best_clean$ntree)
+pred_rf_clean <- rf_fit_predict(rbind(X_train, X_val), c(y_train, y_val), X_test, mtry = best_clean$mtry, ntree = best_clean$ntree)
 ```
 
 ```{r}
 rf_clean <- evaluate(pred_rf_clean, y_test)
 
-rf_clean$conf_mat                     # test confusion matrix
+rf_clean$conf_mat # test confusion matrix
 accurracy_rf[1] <- rf_clean$accuracy  # test accuracy
-f1_rf[1]        <- rf_clean$macro_f1  # macro F1-score
+f1_rf[1] <- rf_clean$macro_f1  # macro F1-score
 ```
 
-### 4.2.4 Low noise images
-
-The training, validation and test images are corrupted with low noise (section 2.2). As with the clean images, the model is trained on the training and validation images and evaluated on the test images.
+### 4.2.3 Low noise images
 
 ```{r, cache = TRUE}
 val_err_low <- tune_rf(X_low, y_train, X_val_low, y_val)
@@ -932,21 +920,18 @@ best_low
 Final model, trained on the training and validation images and evaluated on the test images:
 
 ```{r, cache = TRUE}
-pred_rf_low <- rf_fit_predict(rbind(X_low, X_val_low), c(y_train, y_val), X_test_low,
-                              mtry = best_low$mtry, ntree = best_low$ntree)
+pred_rf_low <- rf_fit_predict(rbind(X_low, X_val_low), c(y_train, y_val), X_test_low, mtry = best_low$mtry, ntree = best_low$ntree)
 ```
 
 ```{r}
 rf_low <- evaluate(pred_rf_low, y_test)
 
-rf_low$conf_mat                     # test confusion matrix
+rf_low$conf_mat # test confusion matrix
 accurracy_rf[2] <- rf_low$accuracy  # test accuracy
-f1_rf[2]        <- rf_low$macro_f1  # macro F1-score
+f1_rf[2] <- rf_low$macro_f1  # macro F1-score
 ```
 
-### 4.2.5 High noise images
-
-We repeat the same procedure with the images corrupted with high noise.
+### 4.2.4 High noise images
 
 ```{r, cache = TRUE}
 val_err_high <- tune_rf(X_high, y_train, X_val_high, y_val)
@@ -956,21 +941,18 @@ best_high
 ```
 
 ```{r, cache = TRUE}
-pred_rf_high <- rf_fit_predict(rbind(X_high, X_val_high), c(y_train, y_val), X_test_high,
-                               mtry = best_high$mtry, ntree = best_high$ntree)
+pred_rf_high <- rf_fit_predict(rbind(X_high, X_val_high), c(y_train, y_val), X_test_high, mtry = best_high$mtry, ntree = best_high$ntree)
 ```
 
 ```{r}
 rf_high <- evaluate(pred_rf_high, y_test)
 
-rf_high$conf_mat                     # test confusion matrix
+rf_high$conf_mat # test confusion matrix
 accurracy_rf[3] <- rf_high$accuracy  # test accuracy
-f1_rf[3]        <- rf_high$macro_f1  # macro F1-score
+f1_rf[3] <- rf_high$macro_f1  # macro F1-score
 ```
 
-### 4.2.6 Reconstructed images (low noise)
-
-In this experiment, we classify the noisy images after denoising them with PCA, using the reconstructions with $q = 44$ components obtained in section 3.4. After the reconstruction each image has 784 pixels again, and the random forest is applied to these images. As before, the model is trained on the training and validation images and evaluated on the test images.
+### 4.2.5 Reconstructed images (low noise)
 
 ```{r, cache = TRUE}
 val_err_low_r <- tune_rf(X_low_rec, y_train, X_val_low_rec, y_val)
@@ -980,21 +962,18 @@ best_low_r
 ```
 
 ```{r, cache = TRUE}
-pred_rf_low_r <- rf_fit_predict(rbind(X_low_rec, X_val_low_rec), c(y_train, y_val), X_test_low_rec,
-                                mtry = best_low_r$mtry, ntree = best_low_r$ntree)
+pred_rf_low_r <- rf_fit_predict(rbind(X_low_rec, X_val_low_rec), c(y_train, y_val), X_test_low_rec, mtry = best_low_r$mtry, ntree = best_low_r$ntree)
 ```
 
 ```{r}
 rf_low_r <- evaluate(pred_rf_low_r, y_test)
 
-rf_low_r$conf_mat                     # test confusion matrix
+rf_low_r$conf_mat # test confusion matrix
 accurracy_rf[4] <- rf_low_r$accuracy  # test accuracy
-f1_rf[4]        <- rf_low_r$macro_f1  # macro F1-score
+f1_rf[4] <- rf_low_r$macro_f1  # macro F1-score
 ```
 
 ### 4.2.7 Reconstructed images (high noise)
-
-We repeat the same procedure with the reconstructions of the images corrupted with high noise.
 
 ```{r, cache = TRUE}
 val_err_high_r <- tune_rf(X_high_rec, y_train, X_val_high_rec, y_val)
@@ -1004,16 +983,15 @@ best_high_r
 ```
 
 ```{r, cache = TRUE}
-pred_rf_high_r <- rf_fit_predict(rbind(X_high_rec, X_val_high_rec), c(y_train, y_val), X_test_high_rec,
-                                 mtry = best_high_r$mtry, ntree = best_high_r$ntree)
+pred_rf_high_r <- rf_fit_predict(rbind(X_high_rec, X_val_high_rec), c(y_train, y_val), X_test_high_rec, mtry = best_high_r$mtry, ntree = best_high_r$ntree)
 ```
 
 ```{r}
 rf_high_r <- evaluate(pred_rf_high_r, y_test)
 
-rf_high_r$conf_mat                     # test confusion matrix
+rf_high_r$conf_mat # test confusion matrix
 accurracy_rf[5] <- rf_high_r$accuracy  # test accuracy
-f1_rf[5]        <- rf_high_r$macro_f1  # macro F1-score
+f1_rf[5] <- rf_high_r$macro_f1  # macro F1-score
 ```
 
 ### 4.2.8 Summary of the random forest results
@@ -1021,16 +999,14 @@ f1_rf[5]        <- rf_high_r$macro_f1  # macro F1-score
 ```{r}
 # Hyperparameters selected for each type of image
 selected <- rbind(best_clean, best_low, best_high, best_low_r, best_high_r)
-rownames(selected) <- c("Clean", "Low noise", "High noise",
-                        "Reconstructed (low)", "Reconstructed (high)")
+rownames(selected) <- c("Clean", "Low noise", "High noise", "Reconstructed (low)", "Reconstructed (high)")
 
 selected[, c("mtry", "ntree", "error")]
 ```
 
 ```{r}
 rf_results <- rbind(Accuracy = accurracy_rf, "Macro F1" = f1_rf)
-colnames(rf_results) <- c("Clean", "Low noise", "High noise",
-                           "Reconstructed (low)", "Reconstructed (high)")
+colnames(rf_results) <- c("Clean", "Low noise", "High noise", "Reconstructed (low)", "Reconstructed (high)")
 
 round(rf_results, 4)              
 ```
@@ -1038,17 +1014,17 @@ round(rf_results, 4)
 ## 4.3 Comparison of the two methods
 
 ```{r}
-# Accuracy and average precision of both methods for each type of image
-results <- rbind('LDA - Accuracy'= accurracy_lda,
-                 'LDA - F1'= f1_lda,
-                 'Random forest - Accuracy' = accurracy_rf,
-                 'Random forest - F1' = f1_rf)
-colnames(results) <- c("Clean", "Low noise", "High noise",
-                       "Reconstructed (low)", "Reconstructed (high)")
+# Accuracy and macro F1 score of both methods for each type of image
+results <- rbind('LDA - Accuracy'= accurracy_lda, 'LDA - F1'= f1_lda, 'Random forest - Accuracy' = accurracy_rf, 'Random forest - F1' = f1_rf)
 
-kable(results, digits = 4,
-      caption = "Test accuracy and F1-score of LDA and random forest for each type of image")
+colnames(results) <- c("Clean", "Low noise", "High noise", "Reconstructed (low)", "Reconstructed (high)")
 
+round(results, 4)
+
+```
+
+
+```{r}
 # Bar plot comparing the test accuracy of both methods
 acc <- rbind(LDA = accurracy_lda, "Random forest" = accurracy_rf)
 colnames(acc) <- colnames(results)
@@ -1058,7 +1034,11 @@ barplot(acc, beside = TRUE, col = c("red", "blue"),
         main = "Test accuracy of LDA and random forest for each type of image",
         ylab = "Accuracy", legend.text = TRUE,
         args.legend = list(x = "topright", bty = "n"))
+```
 
+
+
+```{r}
 # Bar plot comparing the test F1-score of both methods
 prec <- rbind(LDA = f1_lda, "Random forest" = f1_rf)
 colnames(prec) <- colnames(results)
@@ -1070,7 +1050,7 @@ barplot(prec, beside = TRUE, col = c("red", "blue"),
         args.legend = list(x = "topright", bty = "n"))
 ```
 
-In both methods, the average F1-score is almost identical to the accuracy, as expected with balanced classes, so we focus on the accuracy.
+In both methods, the macro F1-score is almost identical to the accuracy, as expected with balanced classes, so we focus on the accuracy.
 
 - Clean images: The random forest clearly outperforms LDA (96.7% versus 87.1%). This was expected: LDA can only build linear decision boundaries and its assumptions do not hold for these data, while the random forest can learn much more flexible boundaries. In both cases, most errors occur between the digits that we identified as similar in section 1.2, mainly 4 and 9, 7 and 9, and 3, 5 and 8.
 
@@ -1079,12 +1059,26 @@ In both methods, the average F1-score is almost identical to the accuracy, as ex
 - PCA-reconstructed images: PCA denoising has a very different effect on each method. For the random forest it is very beneficial: the accuracy goes from 87.3% to 94.8% with low noise, and from 22.7% to 52.0% with high noise. Each reconstructed pixel combines the information of the whole image through the principal components, so the pixels become reliable again for the splits of the trees. For LDA, on the other hand, the improvement is very small: from 84.5% to 85.6% with low noise, and from 52.0% to 53.4% with high noise. The PCA reconstruction is a linear transformation of the image, and LDA already combines the pixels linearly, so it was already filtering most of the noise by itself and the reconstruction adds little new information.
 
 
-These results could probably be improved. For example, the hyperparameters of the random forest could be selected independently for each type of image and other methods, such as KNN, support vector machines or neural networks, could achieve a higher accuracy. However, given the large volume of data (51,000 training images with 784 pixels each), each of these options would require a much larger amount of time and computational resources than we had available. A single random forest already takes several minutes to train on our computer, and a full search for every type of image would multiply this time several times.
+These results could probably be improved. For example, a larger and finer grid of hyperparameters could be explored, the number of principal components used for the reconstruction could be selected for each noise level according to the validation accuracy, and other methods, such as support vector machines or neural networks, could achieve a higher accuracy. However, given the large volume of data (51,000 training images with 784 pixels each), each of these options would.
 
 # Part 5. Interpretation and discussion
-## 5.1 Data leakage
 
-## 5.2 PCA denoising's effect on classification
+## 5.1 Data leakage
+Data Leakage occurs when information from the validation or test sets are used to build and train the model, leading to over - optimistic estimations of its perforane. Now we explain where this could happen, and how we have prevented.
+
+ - Data splitting: all the EDA (exploratory data analysis) was done on the training set only and with the seed fixed, so the same split is used for all methods and noise levels.
+ 
+ - Preprocessing: for scaling, we divided by 255, a fixed constant, and not using any information from the data. The noise was generated independently for each image and each set, so the noise of the test images is unrelated to the training images. For LDA, the pixels with almost no variability were selected using the training data only, and the same pixels were removed from the test set.
+ 
+ - PCA denoising: the PCA was fitted only on the clean training images, and the validation and test images were reconstructed using the training mean and loadings. The number of components ($q = 44$) was chosen using the MSE on the training images, so the test set was not used neither here.
+ 
+ - Tunning the classifiers: hyperparameters of the random forest were selected using only the validation set, and once they were fixed, the final models were trained using training and validation sets together and evaluated on the test set.
+ 
+In conclusion, keeping the test set completely separate until the final evaluation is essential because it is the only set that gives an unbiased estimate of the performance on new images.
+
+
+## 5.2 PCA denoising's effect on classificationç
+
 
 ## 5.3 Limitations of Gaussian Noise and PCA
 
