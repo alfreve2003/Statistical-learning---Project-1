@@ -656,9 +656,12 @@ X_test_high_rec <- pmin(pmax(X_test_high_rec, 0), 1)
 
 
 # Part 4. Classification of handwritten digits
-The next step of this project consists on using two classification methods in order to classiify which number some images are representing. The two methods employed are LDA and Random Forest.
+The next step of this project consists on using two classification methods in order to classiify which number some images are representing. 
+The two methods employed are LDA and Random Forest.
 
-To evaluate the classifiers, we use the test accuracy and the macro F1-score. Since the classes are approximately balanced, the accuracy is a meaningful measure of the overall performance. The F1-score of each digit combines its precision (the proportion of images predicted as that digit that are correct) and its recall (the proportion of images of that digit that are correctly identified), so it penalises both types of errors. Its average over the ten digits (macro F1) gives the same weight to every class.
+To evaluate the classifiers, we use the test accuracy and the macro F1-score. Since the classes are approximately balanced, the accuracy is 
+a meaningful measure of the overall performance. The F1-score of each digit combines its precision (the proportion of images predicted as that 
+digit that are correct) and its recall (the proportion of images of that digit that are correctly identified), so it penalises both types of errors. Its average over the ten digits (macro F1) gives the same weight to every class.
 
 We write a function that computes these metrics from the predictions, which is used for both methods.
 
@@ -1024,8 +1027,36 @@ In both methods, the average F1-score is almost identical to the accuracy, as ex
 
 These results could probably be improved. For example, the hyperparameters of the random forest could be selected independently for each type of image and other methods, such as KNN, support vector machines or neural networks, could achieve a higher accuracy. However, given the large volume of data (51,000 training images with 784 pixels each), each of these options would require a much larger amount of time and computational resources than we had available. A single random forest already takes several minutes to train on our computer, and a full search for every type of image would multiply this time several times.
 
+# Part 5. Interpretation and discussion
+## 5.1 Data leakage
 
+## 5.2 PCA denoising's effect on classification
 
+## 5.3 Limitations of Gaussian Noise and PCA
 
+In this section we will discuss the limitations of the noise model and of the PCA approach.
 
+The Gaussian noise model assumes that the noise is added to the image, that it has the same variance in every pixel and that it is independent between pixels. This is a reasonable model for the electronic noise of a camera sensor, for example, but not for all types of image corruption. For instance:
 
+1. Smudges, ink bleeding or blur affect groups of neighbouring pixels at the same time, so the noise is correlated and $\Sigma$ is not diagonal.
+
+2. In some sensors the noise grows with the brightness of the pixel, so the variance is not the same in every pixel.
+
+3. Rotations, shifts or occlusions of the digit cannot be modelled as noise added to the image.
+
+Furthermore, the model does not hold exactly even in our own experiments. Since we clip the pixels to the $[0,1]$ interval and most of the pixels are white background, the negative noise in the background is removed and the images become greyer on average. This is why the MSE of the noisy images in section 3.3 (0.074, 0.200 and 0.324) is actually much smaller than $\sigma^2$ (0.146, 0.586 and 2.343).
+
+The PCA approach also has some limitations:
+
+1. It is a linear method, while the structure of handwritten digits is not: the same digit shifted by one pixel is a very different vector. This is why the reconstructions with few components look blurry.
+
+2. To choose the number of principal components we used the MSE with respect to the clean images, which are not available in real applications. We could have instead treated the number of principal components to keep as hyperparameter of the classification process and chosen it through HPO. This approach would have been more realistic but, as previously discussed, we do not have the computational resources necessary to conduct HPO with such a large dataset.
+
+3. PCA works well here partly because the noise is isotropic. In that case the covariance matrix of the noisy images is $\Sigma_x + \sigma^2\mathbf{I}_{784}$, which has the same eigenvectors as the covariance matrix of the clean images, so the noise does not change the principal components. With correlated noise this is no longer true, and the first components could capture part of the noise instead of removing it.
+
+4. PCA looks for the directions with maximum variance, which are not necessarily the ones that separate the digits best. Therefore, a better reconstruction does not always mean a better classification.
+
+Nevertheless, the results show that PCA denoising helps with the clasiffication process, especially when a Random Forest is used.
+
+A possible extension would be to generate correlated noise, where the covariance between two pixels decreases with the distance between them. This noise would be a more realistic representation of some of the real noise sources discussed above, and would require a more complex approach than just PCA in order to obtain a reconstruction.
+## 5.4 Summary
