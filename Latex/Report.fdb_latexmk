@@ -1,10 +1,10 @@
 # Fdb version 4
-["pdflatex"] 1796814289.60416 "c:/Users/guill/Desktop/Máster/2nd Term/Statistical Learning/Statistical-learning---Project-1/Latex/Report.tex" "Report.pdf" "Report" 1796814290.50216 0
-  "Report.aux" 1796814290 13946 dde65ff493a38e6d7f3a5025dbb95122 "pdflatex"
-  "Report.out" 1796814290 5396 280b92a59b9fdc4018a7fb82be5ae041 "pdflatex"
-  "Report.tex" 1796814289 45762 87a79179bb901dbb4d9a4d5215a097ea ""
-  "Report.toc" 1796814290 2430 8415150b1bf1a09d810064a17ce921c0 "pdflatex"
-  "c:/Users/guill/Desktop/Máster/2nd Term/Statistical Learning/Statistical-learning---Project-1/Latex/Report.tex" 1796814289 45762 87a79179bb901dbb4d9a4d5215a097ea ""
+["pdflatex"] 1796836523.34187 "c:/Users/guill/Desktop/Máster/2nd Term/Statistical Learning/Statistical-learning---Project-1/Latex/Report.tex" "Report.pdf" "Report" 1796836524.32726 0
+  "Report.aux" 1796836524 13820 b32ec03508cdb83b69d05bebdf4d721e "pdflatex"
+  "Report.out" 1796836524 5396 280b92a59b9fdc4018a7fb82be5ae041 "pdflatex"
+  "Report.tex" 1796836521 48077 7f725c10675a49d6f71132a3901140e7 ""
+  "Report.toc" 1796836524 2430 8415150b1bf1a09d810064a17ce921c0 "pdflatex"
+  "c:/Users/guill/Desktop/Máster/2nd Term/Statistical Learning/Statistical-learning---Project-1/Latex/Report.tex" 1796836521 48077 7f725c10675a49d6f71132a3901140e7 ""
   "c:/texlive/2025/texmf-dist/fonts/enc/dvips/cm-super/cm-super-ts1.enc" 1765976617 2900 1537cc8184ad1792082cd229ecc269f4 ""
   "c:/texlive/2025/texmf-dist/fonts/map/fontname/texfonts.map" 1765978109 3524 cb3e574dea2d1052e39280babc910dc8 ""
   "c:/texlive/2025/texmf-dist/fonts/tfm/jknappen/ec/tcrm1095.tfm" 1765977471 1536 02c06700a42be0f5a28664c7273f82e7 ""
@@ -129,6 +129,7 @@
   "c:/texlive/2025/texmf-var/web2c/pdftex/pdflatex.fmt" 1765984429 3635701 8f13ee4103610e585c5f19094a66a261 ""
   "c:/texlive/2025/texmf.cnf" 1765984284 713 e69b156964470283e0530f5060668171 ""
   "img/logo_uc3m.jpg" 1796807331 49020 66c735cdaba07c774037fe8603f7338d ""
+  "img/noisy_images.png" 1796836324 56481 d70b4f757f24002f0166df9aeed3cb65 ""
   (generated)
   "Report.aux"
   "Report.log"

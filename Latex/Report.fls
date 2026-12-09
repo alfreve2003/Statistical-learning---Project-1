@@ -207,6 +207,11 @@ INPUT c:/texlive/2025/texmf-dist/fonts/tfm/public/cm/cmr12.tfm
 INPUT c:/texlive/2025/texmf-dist/fonts/tfm/public/cm/cmbx12.tfm
 INPUT c:/texlive/2025/texmf-dist/fonts/tfm/jknappen/ec/tcrm1095.tfm
 INPUT c:/texlive/2025/texmf-dist/fonts/enc/dvips/cm-super/cm-super-ts1.enc
+INPUT ./img/noisy_images.png
+INPUT ./img/noisy_images.png
+INPUT ./img/noisy_images.png
+INPUT ./img/noisy_images.png
+INPUT ./img/noisy_images.png
 INPUT c:/texlive/2025/texmf-dist/fonts/tfm/public/cm/cmti10.tfm
 INPUT c:/texlive/2025/texmf-dist/fonts/tfm/public/cm/cmtt12.tfm
 INPUT c:/texlive/2025/texmf-dist/fonts/tfm/jknappen/ec/tctt1095.tfm
