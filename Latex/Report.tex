@@ -203,45 +203,71 @@ Source: \texttt{Project.Rmd}, \S1.3. Suggested content:
 % =============================================================================
 \section{Noise generation using the multivariate normal distribution}\label{sec:noise}
 % =============================================================================
-\begin{placeholder}
-\phhead{Part 2 (1.5 pts)}{$\sim$1.5 pages in total}
-\end{placeholder}
+% \begin{placeholder}
+% \phhead{Part 2 (1.5 pts)}{$\sim$1.5 pages in total}
+% \end{placeholder}
 
 % -----------------------------------------------------------------------------
 \subsection{Noise model}\label{sec:noise-model}
 % -----------------------------------------------------------------------------
-\begin{placeholder}
-\phhead{item 2.1 (0.5 pts)}{$\sim$0.5 page}
-Source: \texttt{Project.Rmd}, \S2.1 (first paragraphs). Suggested content:
-\begin{itemize}
-  \item The model $\mathbf{x}_i^* = \mathbf{x}_i + \bm{\varepsilon}_i$, $\bm{\varepsilon}_i \sim \mathcal{N}_{784}(\mathbf{0}, \sigma^2\mathbf{I}_{784})$, on the $[0,1]$ pixel scale.
-  \item Mean $\mathbf{0}$: the noise does not make the images brighter or darker on average.
-  \item Role of $\bm{\Sigma}$: its diagonal holds the noise variance of each pixel and its off-diagonal entries the covariances between pixels. With $\bm{\Sigma} = \sigma^2\mathbf{I}_{784}$ every pixel has the same variance $\sigma^2$, and the noise of different pixels is uncorrelated, hence independent because the vector is Gaussian. Each pixel receives its own $\mathcal{N}(0,\sigma^2)$ noise, unrelated to the image content, the label and the neighbouring pixels (isotropic noise).
-  \item Facts used later: $\mathrm{E}\|\bm{\varepsilon}_i\|^2 = 784\,\sigma^2$, and before clipping the covariance of the noisy images is $\bm{\Sigma}_x + \sigma^2\mathbf{I}_{784}$, which has the same eigenvectors as $\bm{\Sigma}_x$ (Sections~\ref{sec:pca-q} and~\ref{sec:limitations}).
-\end{itemize}
-\end{placeholder}
+% \begin{placeholder}
+% \phhead{item 2.1 (0.5 pts)}{$\sim$0.5 page}
+% Source: \texttt{Project.Rmd}, \S2.1 (first paragraphs). Suggested content:
+% \begin{itemize}
+%   \item The model $\mathbf{x}_i^* = \mathbf{x}_i + \bm{\varepsilon}_i$, $\bm{\varepsilon}_i \sim \mathcal{N}_{784}(\mathbf{0}, \sigma^2\mathbf{I}_{784})$, on the $[0,1]$ pixel scale.
+%   \item Mean $\mathbf{0}$: the noise does not make the images brighter or darker on average.
+%   \item Role of $\bm{\Sigma}$: its diagonal holds the noise variance of each pixel and its off-diagonal entries the covariances between pixels. With $\bm{\Sigma} = \sigma^2\mathbf{I}_{784}$ every pixel has the same variance $\sigma^2$, and the noise of different pixels is uncorrelated, hence independent because the vector is Gaussian. Each pixel receives its own $\mathcal{N}(0,\sigma^2)$ noise, unrelated to the image content, the label and the neighbouring pixels (isotropic noise).
+%   \item Facts used later: $\mathrm{E}\|\bm{\varepsilon}_i\|^2 = 784\,\sigma^2$, and before clipping the covariance of the noisy images is $\bm{\Sigma}_x + \sigma^2\mathbf{I}_{784}$, which has the same eigenvectors as $\bm{\Sigma}_x$ (Sections~\ref{sec:pca-q} and~\ref{sec:limitations}).
+% \end{itemize}
+% \end{placeholder}
+
+Let $\mathbf{x}_i$ denote the vector of one of the training images. The corresponding noisy vector $\mathbf{x}_i^*$ was obtained as:
+\begin{equation}
+    \mathbf{x}_i^* = \mathbf{x}_i + \bm{\varepsilon}_i,\quad \bm{\varepsilon}_i \sim \mathcal{N}_{784}(\mathbf{0}, \sigma^2\mathbf{I}_{784}),
+\end{equation}
+with $\mathbf{x}_i^*$ clipped to the $[0,1]$ interval.\\
+
+In the previous equation, $\epsilon_i$ denotes the \textbf{Gaussian noise}, which was generated using a multinormal distribution of dimension 784, the number of pixels per image. This distribution had mean 0, which means the images do not get any darker or brighter, and covariance matrix $\bm{\Sigma} = \sigma^2\mathbf{I}_{784}$, which corresponds with isotropic noise (non diagonal entries are 0 and diagonal entries are all equal). This means each pixel experiences the same uncorrelated and idetically distributed noise. Note however that the clipping means the noise is not purely Gaussian, and pixels with values close to 0 or 1 are more likely to experience cliping of said noise.
 
 % -----------------------------------------------------------------------------
 \subsection{Choice of the noise levels and generation of the noisy images}\label{sec:noise-gen}
 % -----------------------------------------------------------------------------
-\begin{placeholder}
-\phhead{item 2.2 (0.75 pts) and the request to state and justify the values of $\sigma$}{$\sim$0.5 page including the table}
-Source: \texttt{Project.Rmd}, \S2.1 (chunk with \texttt{musq}) and \S2.2. Suggested content:
-\begin{itemize}
-  \item Choice of $\sigma$: signal-to-noise ratio $\mathrm{SNR} = \overline{x^2}/\sigma^2$, where $\overline{x^2}$ is the mean squared value of the non-zero training pixels (the white background would drag it towards 0). Target SNRs of 4, 1 and 0.25 give $\sigma = 0.383$, $0.765$ and $1.531$ (Table~\ref{tab:noise}). Mention that $\overline{x^2}$ is computed on the training set only.
-  \item Generation: independent \texttt{rnorm} draws for every pixel, image, split (training, validation and test) and noise level. A single \texttt{set.seed(42)} before the loops makes the results reproducible while keeping all realisations different.
-  \item Why noisy validation and test sets are generated too: the classifiers of Section~\ref{sec:classification} are trained and evaluated under the same noise conditions.
-  \item Values outside the valid range: clipping to $[0,1]$ with \texttt{pmin(pmax(x, 0), 1)}. Note the side effect: background pixels (value 0) can only become brighter, so after clipping the noise is no longer zero-mean or Gaussian, and the MSE of the noisy images is much smaller than $\sigma^2$ (Table~\ref{tab:noise}; discussed in Section~\ref{sec:limitations}).
-\end{itemize}
-\end{placeholder}
+% \begin{placeholder}
+% \phhead{item 2.2 (0.75 pts) and the request to state and justify the values of $\sigma$}{$\sim$0.5 page including the table}
+% Source: \texttt{Project.Rmd}, \S2.1 (chunk with \texttt{musq}) and \S2.2. Suggested content:
+% \begin{itemize}
+%   \item Choice of $\sigma$: signal-to-noise ratio $\mathrm{SNR} = \overline{x^2}/\sigma^2$, where $\overline{x^2}$ is the mean squared value of the non-zero training pixels (the white background would drag it towards 0). Target SNRs of 4, 1 and 0.25 give $\sigma = 0.383$, $0.765$ and $1.531$ (Table~\ref{tab:noise}). Mention that $\overline{x^2}$ is computed on the training set only.
+%   \item Generation: independent \texttt{rnorm} draws for every pixel, image, split (training, validation and test) and noise level. A single \texttt{set.seed(42)} before the loops makes the results reproducible while keeping all realisations different.
+%   \item Why noisy validation and test sets are generated too: the classifiers of Section~\ref{sec:classification} are trained and evaluated under the same noise conditions.
+%   \item Values outside the valid range: clipping to $[0,1]$ with \texttt{pmin(pmax(x, 0), 1)}. Note the side effect: background pixels (value 0) can only become brighter, so after clipping the noise is no longer zero-mean or Gaussian, and the MSE of the noisy images is much smaller than $\sigma^2$ (Table~\ref{tab:noise}; discussed in Section~\ref{sec:limitations}).
+% \end{itemize}
+% \end{placeholder}
+
+In order to simulate different levels of noisiness which could affect the images, we create three different sets of noisy images according to the previous procedure, but with different values of $\sigma^2$. To determine the values of $\sigma^2$ we used the \textbf{Signal to Noise Ratio} (or \textbf{SNR}), which is defined as
+
+\begin{equation}
+    \mathrm{SNR} = \overline{x^2}/\sigma^2,
+\end{equation}
+where $\overline{x^2}$ is the mean of the square of the value of the relevant signal, and $\sigma^2$ the standard deviation of the (unbiased) noise. In our case, given that many of the background pixels take the constant value 0, we chose to not include these in the averege as they would drag its value down. The same values of $\sigma^2$, computed from the training set, are used for the validation and test sets. The noise level is a fixed property of the corruption process, so it must be identical across all splits, and estimating it from the validation or test images would leak information from those sets.\\
+
+The SNR relates the intesity of the signal to the one of the noise. We chose to identify a low noise with an SNR of 4, a medium noise with 1 and a high noise with 0.25. The resulting values for $\sigma^2$ are detailed in the following table.
 
 \begin{table}[htbp]
   \centering
-  \caption{\phcaption{Noise levels: target signal-to-noise ratio, standard deviation $\sigma$, variance $\sigma^2$ and mean squared error of the clipped noisy images with respect to the clean training images.}}
+  \caption{Noise levels: target signal-to-noise ratio, $\sigma$, $\sigma^2$ and mean squared error of the clipped noisy images with respect to the clean training images.}
   \label{tab:noise}
-  \tableplaceholder{Rows: low, medium, high noise. Columns: target SNR (4, 1, 0.25); $\sigma$ (0.383, 0.765, 1.531); $\sigma^2$ (0.146, 0.586, 2.343); MSE of the clipped noisy images (0.074, 0.200, 0.324). Sources: \texttt{.Rmd} \S2.1 (\texttt{sigmaLow}, \texttt{sigmaMedium}, \texttt{sigmaHigh}) and \S3.3 (column \texttt{Noisy} of \texttt{MSE\_table}).}
+  \begin{tabular}{lcccc}
+    \toprule
+    Noise level & Target SNR & $\sigma$ & $\sigma^2$ & MSE (clipped) \\
+    \midrule
+    Low    & \textcolor{phpink}{4}    & \textcolor{phpink}{0.383} & \textcolor{phpink}{0.146} & \textcolor{phpink}{0.074} \\
+    Medium & \textcolor{phpink}{1}    & \textcolor{phpink}{0.765} & \textcolor{phpink}{0.586} & \textcolor{phpink}{0.200} \\
+    High   & \textcolor{phpink}{0.25} & \textcolor{phpink}{1.531} & \textcolor{phpink}{2.343} & \textcolor{phpink}{0.324} \\
+    \bottomrule
+  \end{tabular}
 \end{table}
 
+The procedure used to generate the images was: set the seed, generate the noise using rnorm, add the noise to the image vector, and clip the vector to $[0,1]$.
 % -----------------------------------------------------------------------------
 \subsection{Visual effect of the noise}\label{sec:noise-visual}
 % -----------------------------------------------------------------------------
@@ -256,8 +282,8 @@ Source: \texttt{Project.Rmd}, \S2.3. Suggested content:
 
 \begin{figure}[htbp]
   \centering
-  \figureplaceholder[5cm]{Clean and noisy versions of the same images. Suggested compact layout: 4 rows (clean, low, medium, high noise) $\times$ 10 columns (one example per digit, e.g.\ the first index in each row of \texttt{id\_sample}), drawn with \texttt{show\_digit} and \texttt{par(mfrow = c(4, 10))}. Alternative: the four $5\times6$ grids of \texttt{.Rmd} \S2.3 as four subfigures.}
-  \caption{\phcaption{The same ten training images without noise and with low ($\sigma=0.383$), medium ($\sigma=0.765$) and high ($\sigma=1.531$) noise.}}
+  \includegraphics[width=\linewidth]{img/noisy_images.png}
+  \caption{The same ten training images without noise and with low ($\sigma=0.383$), medium ($\sigma=0.765$) and high ($\sigma=1.531$) noise.}
   \label{fig:noisy}
 \end{figure}
 
