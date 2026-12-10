@@ -640,7 +640,7 @@ PCA denoising improves the classification in all cases, but the size of the impr
 to noise in individual pixels, as with the random forest (from 87.8\% to 95.1\% with low noise, and from 25.9\% to 52.4\% with high noise). After the reconstruction, 
 each pixel is a combination of the whole image through the principal components, so the pixels become reliable again. It helps very little with LDA (about 1 point), 
 because LDA already combines all the pixels linearly and the PCA reconstruction is also a linear transformation, so it adds little new information. PCA also fails to 
-fully recover the images when the noise is very high: even after denoising, both methods only reach about 52--53\% accuracy, far from the results with clean images.
+fully recover the images when the noise is very high: even after denoising, both methods only reach about 52--53\% accuracy, far from the results with clean images.\\
 
 These results also show that a good reconstruction does not imply a good classification. Both classifiers use the same reconstructed images, which always have a 
 lower MSE than the noisy ones, but the accuracy improves by about 1 point with LDA and by up to 27 points with the random forest. Furthermore, the MSE is dominated by 
