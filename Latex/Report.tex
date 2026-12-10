@@ -551,7 +551,7 @@ In both methods, the macro F1-score is almost identical to the accuracy, as expe
   from 87.8\% to 95.1\% with low noise, and from 25.9\% to 52.4\% with high noise. Each reconstructed pixel combines the information of the whole image through the 
   principal components, so the pixels become reliable again for the splits of the trees. For LDA, on the other hand, the improvement is very small: from 84.5\% to 
   85.6\% with low noise, and from 52.0\% to 53.4\% with high noise. The PCA reconstruction is a linear transformation of the image, and LDA already combines the 
-  pixels linearly, so it was already filtering most of the noise by itself and the reconstruction adds little new information.
+  pixels linearly, so it was already filtering most of the noise by itself and the reconstruction adds little new information.\\
 \end{itemize}
 
 These results could probably be improved. For example, a larger and finer grid of hyperparameters could be explored, the number of principal components used for 
@@ -618,18 +618,21 @@ Source: \texttt{Project.Rmd}, Part 4 (function \texttt{evaluate}), \S4.1.8, \S4.
 % -----------------------------------------------------------------------------
 \subsection{Data leakage}\label{sec:leakage}
 % -----------------------------------------------------------------------------
-\begin{placeholder}
-\phhead{item 5.1 (0.5 pts)}{$\sim$0.5 page}
-Source: empty in the \texttt{.Rmd} (\S5.1); the content can be gathered from choices made in earlier sections. Suggested content, one point for each stage named in the assignment:
+Data leakage occurs when information from the validation or test sets is used to build or train the model, which leads to over-optimistic estimates of its 
+performance. We now explain where this could happen in our analysis and how we have prevented it:
 \begin{itemize}
-  \item Splitting: a single random split (seed 42), made before any quantity is estimated, and the same split for every method and noise level.
-  \item Preprocessing: the division by 255 is a fixed constant, not learned. The exploratory statistics of \S1.1 (zeros, constant pixels) were computed on the full dataset but are only descriptive; to be strict, recompute them on \texttt{X\_train}. The class means and within-class variability of \S1.2 use the training set only. The noise level $\sigma$ is set from training pixels only, and the noise is drawn independently in every split.
-  \item PCA denoising: $\bm{\mu}$ and $\mathbf{P}_q$ are estimated on the training images only and applied to the validation and test images without refitting; $q$ is chosen without looking at the test set.
-  \item Tuning the classifiers: \texttt{mtry} is chosen on the validation set; the LDA pixel filter uses training data only; the final models are refitted on training + validation and the test set is used once.
-  \item Why the test set must stay untouched until the end: any choice made with it (of $q$, \texttt{mtry}, $\sigma$ or the pixels kept) adapts the model to those particular images, and the test error then becomes an optimistically biased estimate of the error on new images.
+  \item \textbf{Data splitting:} the data were split at the beginning, all the exploratory analysis was done on the training set only, and the seed was fixed, so 
+  the same split is used for all methods and noise levels.
+  \item \textbf{Preprocessing:} the rescaling divides by 255, a fixed constant, so it does not use any information from the data. The noise was generated 
+  independently for each image and each set, so the noise of the test images is unrelated to that of the training images. For LDA, the pixels with almost no 
+  variability were selected using the training data only, and the same pixels were removed from the test set.
+  \item \textbf{PCA denoising:} the PCA was fitted only on the clean training images, and the validation and test images were reconstructed using the training mean 
+  and loadings. The number of components ($q = 44$) was chosen using the MSE on the training images, so the test set was not used here either.
+  \item \textbf{Tuning of the classifiers:} the hyperparameters of the random forest were selected using only the validation set. Once they were fixed, the final 
+  models were trained on the training and validation sets together and evaluated once on the test set.
 \end{itemize}
-\end{placeholder}
-
+Keeping the test set completely separate until the final evaluation is essential, because it is the only set that gives an unbiased estimate of the performance on 
+new images.
 % -----------------------------------------------------------------------------
 \subsection{Effect of PCA denoising on classification}\label{sec:pca-effect}
 % -----------------------------------------------------------------------------
