@@ -712,25 +712,13 @@ LDA relies on two assumptions: multivariate normality within each class and a co
 First, we look at the distribution of a central pixel within one class. If the pixel vector were multivariate normal, each pixel would follow a univariate normal distribution.
 
 ```{r}
-hist(X_train[y_train == 3, 407], breaks = 30, col = "lightblue",
+hist(X_train[y_train == 3, 407], breaks = 30, col = "blue",
      main = "Distribution of a central pixel (pixel 407) within digit 3",
      xlab = "Pixel value", ylab = "Frequency")
 ```
 
-Second, we compare the total variance of each class, that is, the trace of its sample covariance matrix $\operatorname{tr}(\mathbf{S}_k) = \sum_j s_{jj}^{(k)}$. If all classes shared the same covariance matrix, these values should be similar.
+Second, we compare the total variance of each class, that is, the trace of its sample covariance matrix $\operatorname{tr}(\mathbf{S}_k) = \sum_j s_{jj}^{(k)}$. If all classes shared the same covariance matrix, these values should be similar. This was already done in 1.2.
 
-```{r}
-total_var <- rep(0, 10)
-for (d in 0:9) {
-  total_var[d + 1] <- sum(apply(X_train[y_train == d, ], 2, var))  # trace of S_k
-}
-names(total_var) <- 0:9
-round(total_var, 2)
-
-barplot(total_var, col = "lightblue",
-        main = "Total within-class variance by digit (training set)",
-        xlab = "Digit", ylab = "Trace of the class covariance matrix")
-```
 Both assumptions are clearly violated. The pixel values are bounded in $[0, 1]$ and concentrated at 0, so they cannot follow a normal distribution, and the total variance differs between classes: digit 1 is much less variable than the others, so a common covariance matrix is not realistic.
 
 Although these assumptions do not hold, we can still use LDA. The discriminant function $\delta_k(\mathbf{x})$ is derived from Bayes' theorem assuming normal classes with a common covariance matrix, and under these assumptions LDA is the Bayes classifier, that is, the rule with the lowest possible error. However, the same rule can be obtained from Fisher's approach, which does not assume any distribution: it looks for the directions in which the projected class means are as far apart as possible relative to the within-class variability, and assigns each image to the class with the closest projected mean. Both approaches use the same directions, and when the classes have equal prior probabilities they give exactly the same classification. Since our classes are approximately balanced, this is practically our case. Therefore, LDA is still a sensible linear classifier for our data, although it is no longer guaranteed to be optimal, and its performance is assessed on the test set.
