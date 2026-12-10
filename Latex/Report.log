@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.29 (MiKTeX 26.5) (preloaded format=pdflatex 2026.12.9)  9 DEC 2026 23:07
+This is pdfTeX, Version 3.141592653-2.6-1.40.29 (MiKTeX 26.5) (preloaded format=pdflatex 2026.12.9)  10 DEC 2026 19:06
 entering extended mode
  restricted \write18 enabled.
  file:line:error style messages enabled.
@@ -443,7 +443,7 @@ Package hyperref Info: Link coloring ON on input line 62.
 \openout3 = `Report.out'.
 
 Package babel Info: Main language set to 'english'.
-<img/logo_uc3m.jpg, id=107, 772.38562pt x 315.42844pt>
+<img/logo_uc3m.jpg, id=103, 772.38562pt x 315.42844pt>
 File: img/logo_uc3m.jpg Graphic file (type jpg)
 <use img/logo_uc3m.jpg>
 Package pdftex.def Info: img/logo_uc3m.jpg  used on input line 71.
@@ -463,83 +463,99 @@ File: umsb.fd 2013/01/14 v3.01 AMS symbols B
 \openout4 = `Report.toc'.
 
  [2]
-Underfull \hbox (badness 10000) in paragraph at lines 118--119
+Underfull \hbox (badness 10000) in paragraph at lines 112--113
 
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 120--121
+Underfull \hbox (badness 10000) in paragraph at lines 114--115
+
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 140--146
 
  []
 
 [1
 
 ]
-Underfull \hbox (badness 10000) in paragraph at lines 146--152
+Underfull \hbox (badness 10000) in paragraph at lines 154--163
 
  []
 
-
-Underfull \hbox (badness 10000) in paragraph at lines 160--169
-
- []
-
-<img/example_numbers.png, id=166, 578.16pt x 361.35pt>
+<img/example_numbers.png, id=153, 578.16pt x 361.35pt>
 File: img/example_numbers.png Graphic file (type png)
 <use img/example_numbers.png>
-Package pdftex.def Info: img/example_numbers.png  used on input line 173.
+Package pdftex.def Info: img/example_numbers.png  used on input line 167.
 (pdftex.def)             Requested size: 213.39568pt x 133.37209pt.
-[2]
-<img/within_class.png, id=177, 578.16pt x 361.35pt>
+<img/within_class.png, id=156, 578.16pt x 361.35pt>
 File: img/within_class.png Graphic file (type png)
 <use img/within_class.png>
-Package pdftex.def Info: img/within_class.png  used on input line 188.
+Package pdftex.def Info: img/within_class.png  used on input line 182.
 (pdftex.def)             Requested size: 204.85802pt x 128.03477pt.
-<img/between_class.png, id=178, 578.16pt x 361.35pt>
+<img/between_class.png, id=157, 578.16pt x 361.35pt>
 File: img/between_class.png Graphic file (type png)
 <use img/between_class.png>
-Package pdftex.def Info: img/between_class.png  used on input line 194.
+Package pdftex.def Info: img/between_class.png  used on input line 188.
 (pdftex.def)             Requested size: 204.85802pt x 128.03477pt.
-
-Overfull \hbox (13.96533pt too wide) in paragraph at lines 219--226
+[2 <./img/example_numbers.png>]
+Overfull \hbox (13.96533pt too wide) in paragraph at lines 213--220
  [][] 
  []
 
-[3 <./img/example_numbers.png> <./img/within_class.png> <./img/between_class.png (PNG copy)>]
-Underfull \hbox (badness 10000) in paragraph at lines 252--254
+[3 <./img/within_class.png> <./img/between_class.png (PNG copy)>]
+Underfull \hbox (badness 10000) in paragraph at lines 246--248
+
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 269--271
 
  []
 
 [4]
-Underfull \hbox (badness 10000) in paragraph at lines 275--277
+<img/noisy_images.png, id=185, 867.24pt x 361.35pt>
+File: img/noisy_images.png Graphic file (type png)
+<use img/noisy_images.png>
+Package pdftex.def Info: img/noisy_images.png  used on input line 304.
+(pdftex.def)             Requested size: 426.79135pt x 177.82945pt.
+ [5 <./img/noisy_images.png>] [6] [7]
+Underfull \hbox (badness 10000) in paragraph at lines 422--424
 
  []
 
-<img/noisy_images.png, id=197, 867.24pt x 361.35pt>
-File: img/noisy_images.png Graphic file (type png)
-<use img/noisy_images.png>
-Package pdftex.def Info: img/noisy_images.png  used on input line 310.
-(pdftex.def)             Requested size: 426.79135pt x 177.82945pt.
-[5] [6 <./img/noisy_images.png>] [7] [8] [9] [10] [11] [12] [13] [14] [15] (Report.aux)
+
+Underfull \hbox (badness 10000) in paragraph at lines 425--428
+
+ []
+
+[8]
+<img/pixel_407.png, id=232, 526.96875pt x 325.215pt>
+File: img/pixel_407.png Graphic file (type png)
+<use img/pixel_407.png>
+Package pdftex.def Info: img/pixel_407.png  used on input line 471.
+(pdftex.def)             Requested size: 298.75264pt x 184.38199pt.
+ [9] [10 <./img/pixel_407.png>] [11] [12] [13] [14] [15] (Report.aux)
  ***********
 LaTeX2e <2026-11-01>
 L3 programming layer <2026-11-26>
  ***********
 Package rerunfilecheck Info: File `Report.out' has not changed.
-(rerunfilecheck)             Checksum: 811923B6433242BE7D64B5B70235F93D;5396.
+(rerunfilecheck)             Checksum: 9F5B003285F831AFDD5ECA86104764CB;5096.
  ) 
 Here is how much of TeX's memory you used:
- 14239 strings out of 467231
- 232791 string characters out of 5400835
- 681289 words of memory out of 5000000
- 43503 multiletter control sequences out of 15000+600000
- 641252 words of font info for 86 fonts, out of 8000000 for 9000
+ 14243 strings out of 467231
+ 232893 string characters out of 5400835
+ 680011 words of memory out of 5000000
+ 43506 multiletter control sequences out of 15000+600000
+ 641589 words of font info for 87 fonts, out of 8000000 for 9000
  1141 hyphenation exceptions out of 8191
- 74i,10n,79p,813b,688s stack positions out of 10000i,1000n,20000p,200000b,200000s
- <C:\Users\alfre\AppData\Local\MiKTeX\fonts/pk/ljfour/jknappen/ec/dpi600\tctt1095.pk> <C:\Users\alfre\AppData\Local\MiKTeX\fonts/pk/ljfour/jknappen/ec/dpi600\tcrm1095.pk><C:/Users/alfre/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmbx10.pfb><C:/Users/alfre/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmbx12.pfb><C:/Users/alfre/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmex10.pfb><C:/Users/alfre/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmmi10.pfb><C:/Users/alfre/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmmi12.pfb><C:/Users/alfre/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmmi8.pfb><C:/Users/alfre/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmmib10.pfb><C:/Users/alfre/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmr10.pfb><C:/Users/alfre/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmr12.pfb><C:/Users/alfre/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmr17.pfb><C:/Users/alfre/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmr6.pfb><C:/Users/alfre/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmr8.pfb><C:/Users/alfre/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmsy10.pfb><C:/Users/alfre/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmsy8.pfb><C:/Users/alfre/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmti10.pfb><C:/Users/alfre/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmti12.pfb><C:/Users/alfre/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmtt10.pfb><C:/Users/alfre/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmtt12.pfb><C:/Users/alfre/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/symbols/msbm10.pfb>
-Output written on Report.pdf (17 pages, 471653 bytes).
+ 74i,10n,79p,813b,690s stack positions out of 10000i,1000n,20000p,200000b,200000s
+ <C:\Users\alfre\AppData\Local\MiKTeX\fonts/pk/ljfour/jknappen/ec/dpi600\tctt1095.pk> <C:\Users\alfre\AppData\Local\MiKTeX\fonts/pk/ljfour/jknappen/ec/dpi600\tcrm1200.pk> <C:\Users\alfre\AppData\Local\MiKTeX\fonts/pk/ljfour/jknappen/ec/dpi600\tcrm1095.pk><C:/Users/alfre/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmbx10.pfb><C:/Users/alfre/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmbx12.pfb><C:/Users/alfre/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmex10.pfb><C:/Users/alfre/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmmi10.pfb><C:/Users/alfre/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmmi12.pfb><C:/Users/alfre/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmmi8.pfb><C:/Users/alfre/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmmib10.pfb><C:/Users/alfre/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmr10.pfb><C:/Users/alfre/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmr12.pfb><C:/Users/alfre/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmr17.pfb><C:/Users/alfre/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmr6.pfb><C:/Users/alfre/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmr8.pfb><C:/Users/alfre/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmsy10.pfb><C:/Users/alfre/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmsy8.pfb><C:/Users/alfre/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmti10.pfb><C:/Users/alfre/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmti12.pfb><C:/Users/alfre/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmtt10.pfb><C:/Users/alfre/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmtt12.pfb><C:/Users/alfre/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/symbols/msbm10.pfb>
+Output written on Report.pdf (17 pages, 479306 bytes).
 PDF statistics:
- 405 PDF objects out of 1000 (max. 8388607)
+ 401 PDF objects out of 1000 (max. 8388607)
  71 named destinations out of 1000 (max. 500000)
- 234 words of extra memory for PDF output out of 10000 (max. 10000000)
+ 231 words of extra memory for PDF output out of 10000 (max. 10000000)
 

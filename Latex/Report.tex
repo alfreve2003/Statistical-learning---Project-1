@@ -96,12 +96,6 @@
 \clearpage
 \pagenumbering{arabic} % the main text starts at page 1
 
-\begin{placeholder}
-\textbf{How to use this skeleton.} Pink text marks placeholders: each one says what should go in that place, which part of \texttt{Project.Rmd} it comes from and which assignment item it answers. Pink captions are suggested captions. Delete every placeholder once its section is written.
-
-Page budgets add up to $\sim$10 pages (title page, contents and references excluded) and follow the points of each part. The section numbers of this report do not match the assignment numbering: Section~\ref{sec:data} answers Part~1, Section~\ref{sec:noise} Part~2, Section~\ref{sec:pca} Part~3, Section~\ref{sec:classification} Part~4, and Sections~\ref{sec:discussion} and~\ref{sec:conclusions} Part~5 (numbered 6.1--6.4 in the assignment PDF and 5.1--5.4 in the \texttt{.Rmd}).
-\end{placeholder}
-
 % =============================================================================
 \section{Introduction}\label{sec:introduction}
 % =============================================================================
@@ -425,45 +419,73 @@ Source: \texttt{Project.Rmd}, \S3.4. Suggested content:
 % =============================================================================
 \section{Classification of handwritten digits}\label{sec:classification}
 % =============================================================================
-\begin{placeholder}
-\phhead{Part 4 (2.0 pts)}{$\sim$2.25 pages in total}
-Note: the \texttt{.Rmd} is organised by method (\S4.1 LDA, \S4.2 random forest, \S4.3 comparison), while the assignment is organised by task (methods, experiments, results). This section follows the assignment.
-\end{placeholder}
+The next step of this project consists of using two classification methods in order to classify which digit each image represents. 
+The two methods employed are linear discriminant analysis (LDA) and random forest.\\
 
-% -----------------------------------------------------------------------------
-\subsection{Classification methods and modelling choices}\label{sec:methods}
-% -----------------------------------------------------------------------------
-\begin{placeholder}
-\phhead{item 4.1 (0.5 pts)}{$\sim$1 page including figures}
-\end{placeholder}
+Each method is applied to five types of images: the clean images, the images with low and high noise, and the PCA reconstructions 
+($q = 44$) of the low and high noise images. In every case, the training, validation and test sets are the same as in 
+Section~\ref{sec:split}, and the noise or reconstruction is applied to all three sets.\\
 
-\subsubsection{Linear discriminant analysis}\label{sec:lda}
-\begin{placeholder}
-Source: \texttt{Project.Rmd}, \S4.1 (introduction, 4.1.1 and 4.1.2). Suggested content:
+To evaluate the classifiers, we use the test accuracy and the macro F1-score. Since the classes are approximately balanced, the accuracy is 
+a meaningful measure of the overall performance. The F1-score of each digit combines its precision (the proportion of images predicted as that 
+digit that are correct) and its recall (the proportion of images of that digit that are correctly identified), so it penalises both types of 
+errors. Its average over the ten digits (macro F1) gives the same weight to every class.
+
+
+\subsection{Linear discriminant analysis}\label{sec:lda}
+Linear Discriminant Analysis (LDA) is a model-based classification method. Unlike random forest, it assumes a concrete probabilistic model 
+for the data: conditionally on belonging to class $k$, the vector of pixels follows a multivariate normal distribution with its own mean vector,
+but with a covariance matrix that is common to all classes. This is summarized in the next expression:
+$$
+\mathbf{X} \mid (Y = k) \sim \mathcal{N}_p(\boldsymbol{\mu}_k, \boldsymbol{\Sigma}), \qquad k = 0, \ldots, 9.
+$$
+Using Bayes' theorem, an observation is assigned to the class with the largest posterior probability $P(Y = k \mid \mathbf{x})$. Taking 
+logarithms and removing the terms that are common to all classes, this is equivalent to assigning the observation to the class that maximises 
+the discriminant function:
+$$
+\delta_k(\mathbf{x}) = \mathbf{x}^T \boldsymbol{\Sigma}^{-1} \boldsymbol{\mu}_k - \frac{1}{2} \boldsymbol{\mu}_k^T \boldsymbol{\Sigma}^{-1} \boldsymbol{\mu}_k + \log \pi_k,
+$$
+where $\pi_k$ is the prior probability of class $k$. Since $\delta_k$ is linear in $\mathbf{x}$, the decision boundaries between classes are hyperplanes. 
+In practice, the means $\boldsymbol{\mu}_k$ are estimated by the class sample means, the common covariance matrix $\boldsymbol{\Sigma}$ by the pooled sample 
+covariance matrix, and the priors $\pi_k$ by the class proportions in the training set.
+
+The main modelling choices are the following:
 \begin{itemize}
-  \item Model: $\mathbf{x}\mid Y=k \sim \mathcal{N}_p(\bm{\mu}_k,\bm{\Sigma})$, the Bayes rule and the linear discriminant function $\delta_k(\mathbf{x})$; estimates of $\bm{\mu}_k$, of the pooled $\bm{\Sigma}$ and of the priors $\pi_k$ \cite{james2021,venables2002}.
-  \item Modelling choices: no hyperparameters, so no validation step; pixels with training standard deviation below 0.01 are removed because they make the pooled covariance matrix singular (the same pixels are dropped from the test set); priors equal to the training class proportions, all close to 0.1.
-  \item Assumptions (Figure~\ref{fig:lda-assumptions}): the pixel values are bounded and concentrated at 0, so not normal, and the total within-class variance $\operatorname{tr}(\mathbf{S}_k)$ differs between digits (much lower for digit 1), so the covariance matrix is not common. LDA remains a sensible linear classifier through Fisher's view, which needs no normality \cite{hastie2009}, but it is no longer the Bayes classifier.
+  \item \textbf{No hyperparameters:} the validation set is not needed for tuning, so the final model is trained on the training and validation sets together 
+  and evaluated once on the test set.
+  \item \textbf{Almost constant pixels:} they make the pooled covariance matrix singular, so we remove the pixels with standard deviation below 0.01, 
+  selected using the training data only.
+  \item \textbf{Priors:} we use the class proportions of the training set (the default). Since the classes are balanced, all priors are close to 0.1.
 \end{itemize}
-\end{placeholder}
 
-\begin{figure}[htbp]
+LDA assumes that each class is multivariate normal with a common covariance matrix. We check both assumptions informally, since formal tests would 
+reject them for very small deviations with this amount of data. Both are clearly violated: the pixel values are bounded in $[0,1]$ and concentrated at 0 and 1 (\hyperref[fig:not_normal]{Figure 6}), 
+so they cannot be normal, and the total variance $\operatorname{tr}(\mathbf{S}_k)$ differs between classes, with digit 1 much less variable than the others 
+(\hyperref[fig:within-sd]{Figure 2 (a)}). Even so, LDA remains a sensible choice. Under these assumptions it is the Bayes classifier, but the same rule can 
+be obtained from Fisher's approach, which does not assume any distribution: it finds the directions that best separate the class means relative to the within-class 
+variability. With equal priors, which is approximately our case, both approaches give the same classification. Therefore, LDA is still a reasonable linear classifier, 
+although no longer guaranteed to be optimal.
+
+\begin{figure}[H]
   \centering
-  \begin{subfigure}[t]{0.48\linewidth}
-    \centering
-    \figureplaceholder[4.5cm]{Histogram of a central pixel (pixel 407) within digit 3 (\texttt{.Rmd} \S4.1.1, first chunk).}
-    \caption{\phcaption{Pixel 407 within digit 3.}}
-    \label{fig:pixel-hist}
-  \end{subfigure}\hfill
-  \begin{subfigure}[t]{0.48\linewidth}
-    \centering
-    \figureplaceholder[4.5cm]{Bar plot of $\operatorname{tr}(\mathbf{S}_k)$ by digit (\texttt{total\_var}, \texttt{.Rmd} \S4.1.1, second chunk). If space is short, drop this figure and give the values in one sentence.}
-    \caption{\phcaption{Total within-class variance.}}
-    \label{fig:trace}
-  \end{subfigure}
-  \caption{\phcaption{Informal check of the LDA assumptions on the training set: normality within each class and a common covariance matrix.}}
-  \label{fig:lda-assumptions}
+  \includegraphics[width=0.7\linewidth]{img/pixel_407.png}
+  \caption{Histogram of pixel 407 and its values of grey scale normalized, within digit 3.}
+  \label{fig:not_normal}
 \end{figure}
+With all of these things, we can train the model. The only preprocessing step needed is removing those pixels with null variability (by setting a minimum value of 0.01).
+After training (using both train and validation sets), we estimate the performance using the two metrics described before and the test set.
+The results for the five situations are displayed right now: 
+\begin{table}[H]
+\centering
+\caption{Test accuracy and macro F1-score of LDA for each type of image.}
+\label{tab:lda-results}
+\begin{tabular}{l|ccccc}
+ & Clean & Low noise & High noise & Rec. (low) & Rec. (high) \\
+\hline
+Accuracy & 0.8706 & 0.8454 & 0.5200 & 0.8562 & 0.5337 \\
+Macro F1 & 0.8691 & 0.8435 & 0.5112 & 0.8544 & 0.5249 \\
+\end{tabular}
+\end{table}
 
 \subsubsection{Random forest}\label{sec:rf}
 \begin{placeholder}
