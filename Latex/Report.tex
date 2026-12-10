@@ -487,22 +487,78 @@ Macro F1 & 0.8691 & 0.8435 & 0.5112 & 0.8544 & 0.5249 \\
 \end{tabular}
 \end{table}
 
-\subsubsection{Random forest}\label{sec:rf}
-\begin{placeholder}
-Source: \texttt{Project.Rmd}, \S4.2 (introduction, 4.2.1 and 4.2.2). Suggested content:
+\subsection{Random forest}\label{sec:rf}
+Random forest is an ensemble of decision trees built with bagging: each tree is fitted to a bootstrap sample of the training data, and the prediction is the majority 
+vote of the trees. In addition, at each split only a random subset of the pixels is considered, which reduces the correlation between the trees. Averaging many deep 
+trees reduces the variance of a single tree without increasing its bias. Unlike LDA, random forest does not assume any probabilistic model, its decision boundaries are 
+not linear, and the constant pixels are not a problem, since they are never used to split the data.
+It has two main hyperparameters:
 \begin{itemize}
-  \item Method: bagging of deep classification trees, a random subset of \texttt{mtry} pixels considered at each split, and majority vote \cite{breiman2001,liaw2002}. Non-linear boundaries, no distributional assumptions; constant pixels do no harm.
-  \item Hyperparameters: \texttt{ntree} fixed at 100 and checked with the OOB error, which is flat after 60--80 trees (Figure~\ref{fig:oob}); \texttt{mtry} chosen from $\{15, 30, 60, 120\}$ by the validation error of forests trained on the clean training images (give the four values of \texttt{rf\_val\_errors} in the text). \texttt{mtry} = 30 is chosen: 30, 60 and 120 are within 0.001 of each other, and 30 is the cheapest and close to the default $\sqrt{784}=28$.
-  \item The same hyperparameters are used in all experiments, so differences only come from the images. Caveat: the optimum could differ for noisy images.
+  \item \textbf{Number of trees} (\texttt{ntree}): more trees give more stable predictions, without overfitting, but increase the computation time.
+  \item \textbf{Number of pixels considered at each split} (\texttt{mtry}): small values make the trees more different, and large values make each tree stronger but more similar to the others.
 \end{itemize}
-\end{placeholder}
 
-\begin{figure}[htbp]
-  \centering
-  \figureplaceholder[5cm]{OOB error against the number of trees, one line per value of \texttt{mtry} (\texttt{oob\_curves}, \texttt{.Rmd} \S4.2.1, second chunk).}
-  \caption{\phcaption{Out-of-bag error of the random forest as a function of the number of trees, for each value of \texttt{mtry} (clean training images).}}
-  \label{fig:oob}
-\end{figure}
+Since the optimal values may depend on the images, we select them separately for each type of image, with $\texttt{mtry} \in \{30, 60, 120\}$ and 
+$\texttt{ntree} \in \{50, 100, 150\}$. As the trees are built independently, the first 50 or 100 trees of a forest are themselves a forest of that size, so for each 
+\texttt{mtry} we fit a single forest of 150 trees and compute the validation error with its first 50, 100 and 150 trees. We choose the combination with the lowest 
+validation error (the cheapest one in case of a tie). The final model is then trained on the training and validation sets together and evaluated once on the test set.\\
+
+The results obtained for every situation (validation error, accurracy and F1), and the optimal hyperparameters in each case, are the next ones:
+\begin{table}[H]
+\centering
+\caption{Random forest results for each type of image: selected hyperparameters, validation error and test metrics.}
+\label{tab:rf-results}
+\begin{tabular}{l|ccc|cc}
+Type of image & \texttt{mtry} & \texttt{ntree} & Val. error & Test accuracy & Test macro F1 \\
+\hline
+Clean                & 60  & 100 & 0.0338 & 0.9681 & 0.9676 \\
+Low noise            & 60  & 150 & 0.1248 & 0.8780 & 0.8756 \\
+High noise           & 120 & 150 & 0.7351 & 0.2587 & 0.2385 \\
+Reconstructed (low)  & 60  & 150 & 0.0503 & 0.9507 & 0.9497 \\
+Reconstructed (high) & 120 & 150 & 0.4846 & 0.5243 & 0.5113 \\
+\end{tabular}
+\end{table}
+
+The next table compares metrics values for the two classification methods.
+\begin{table}[H]
+\centering
+\caption{Test accuracy and macro F1-score of LDA and random forest for each type of image. The best method for each type of image is shown in bold.}
+\label{tab:comparison}
+\begin{tabular}{l|l|ccccc}
+Metric & Method & Clean & Low noise & High noise & Rec. (low) & Rec. (high) \\
+\hline
+Accuracy & LDA           & 0.8706          & 0.8454          & \textbf{0.5200} & 0.8562          & \textbf{0.5337} \\
+         & Random forest & \textbf{0.9681} & \textbf{0.8780} & 0.2587          & \textbf{0.9507} & 0.5243          \\
+\hline
+Macro F1 & LDA           & 0.8691          & 0.8435          & \textbf{0.5112} & 0.8544          & \textbf{0.5249} \\
+         & Random forest & \textbf{0.9676} & \textbf{0.8756} & 0.2385          & \textbf{0.9497} & 0.5113          \\
+\end{tabular}
+\end{table}
+In both methods, the macro F1-score is almost identical to the accuracy, as expected with balanced classes, so we focus on the accuracy.
+
+\begin{itemize}
+  \item \textbf{Clean images:} the random forest clearly outperforms LDA (96.8\% versus 87.1\%). This was expected: LDA can only build linear decision boundaries 
+  and its assumptions do not hold for these data, while the random forest can learn much more flexible boundaries. In both cases, most errors occur between the 
+  digits that we identified as similar in Section~\ref{sec:representation}, mainly 4 and 9, 7 and 9, and 3, 5 and 8.
+
+  \item \textbf{Noisy images:} the two methods react very differently to noise. With low noise, LDA only loses 2.5 percentage points (84.5\%), while the random 
+  forest loses 9 (87.8\%), although it is still slightly better. With high noise the difference is much bigger: the random forest falls to 25.9\%, not far from 
+  the 10\% of a random guess, while LDA keeps 52.0\%. The reason is that each split of a tree depends on the value of a single pixel, which becomes unreliable when 
+  the noise is large. In contrast, the LDA discriminant functions are linear combinations of all the pixels, so the independent noise of the different pixels 
+  tends to cancel out.
+
+  \item \textbf{PCA-reconstructed images:} PCA denoising has a very different effect on each method. For the random forest it is very beneficial: the accuracy goes 
+  from 87.8\% to 95.1\% with low noise, and from 25.9\% to 52.4\% with high noise. Each reconstructed pixel combines the information of the whole image through the 
+  principal components, so the pixels become reliable again for the splits of the trees. For LDA, on the other hand, the improvement is very small: from 84.5\% to 
+  85.6\% with low noise, and from 52.0\% to 53.4\% with high noise. The PCA reconstruction is a linear transformation of the image, and LDA already combines the 
+  pixels linearly, so it was already filtering most of the noise by itself and the reconstruction adds little new information.
+\end{itemize}
+
+These results could probably be improved. For example, a larger and finer grid of hyperparameters could be explored, the number of principal components used for 
+the reconstruction could be selected for each noise level according to the validation accuracy, and other methods, such as support vector machines or neural 
+networks, could achieve a higher accuracy. However, given the large volume of data (51,000 training images with 784 pixels each), each of these options would 
+require much more time and computational resources than we had available.
+
 
 % -----------------------------------------------------------------------------
 \subsection{Experimental setup}\label{sec:setup}
