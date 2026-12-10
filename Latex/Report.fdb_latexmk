@@ -1,5 +1,5 @@
 # Fdb version 4
-["pdflatex"] 1796928063.62532 "c:/Users/alfre/Desktop/STATISTICAL LEARNING/Statistical-learning---Project-1/Latex/Report.tex" "Report.pdf" "Report" 1796928064.60902 0
+["pdflatex"] 1796928524.75468 "c:/Users/alfre/Desktop/STATISTICAL LEARNING/Statistical-learning---Project-1/Latex/Report.tex" "Report.pdf" "Report" 1796928525.75371 0
   "C:/Users/alfre/AppData/Local/MiKTeX/fonts/map/pdftex/pdftex.map" 1796847959 80909 eab91d9745dd2edfd62a31d53cd5fe15 ""
   "C:/Users/alfre/AppData/Local/MiKTeX/fonts/pk/ljfour/jknappen/ec/dpi600/tcrm1095.pk" 1796846920 12668 8ebd92046e59345c2136fc2fa838bb07 ""
   "C:/Users/alfre/AppData/Local/MiKTeX/fonts/pk/ljfour/jknappen/ec/dpi600/tcrm1200.pk" 1796924781 14064 35b98f996e502d08848daaaea308922e ""
@@ -127,11 +127,12 @@
   "C:/Users/alfre/AppData/Local/Programs/MiKTeX/tex/latex/tools/bm.sty" 1793366916 14866 e3b22bb003b7f901681d5ee4480b85d6 ""
   "C:/Users/alfre/AppData/Local/Programs/MiKTeX/tex/latex/url/url.sty" 1388490452 12796 8edb7d69a20b857904dd0ea757c14ec9 ""
   "C:/Users/alfre/AppData/Local/Programs/MiKTeX/tex/latex/xcolor/xcolor.sty" 1729265222 55384 b454dec21c2d9f45ec0b793f0995b992 ""
-  "Report.aux" 1796928064 13737 d14177a4507a835233e3d0bcbda9eaa0 "pdflatex"
-  "Report.out" 1796928064 5086 11d9a21428a6ea9c4844ae53a468ca20 "pdflatex"
-  "Report.tex" 1796928063 56664 824ed47f7ff84d2148a1c582babc04e8 ""
-  "Report.toc" 1796928064 2302 157906ece4b62b8c091d5b296f7b0396 "pdflatex"
-  "c:/Users/alfre/Desktop/STATISTICAL LEARNING/Statistical-learning---Project-1/Latex/Report.tex" 1796928063 56664 824ed47f7ff84d2148a1c582babc04e8 ""
+  "Report.aux" 1796928525 13702 bf1328a026e33ca5c235fb06ab8e63bb "pdflatex"
+  "Report.out" 1796928525 5086 11d9a21428a6ea9c4844ae53a468ca20 "pdflatex"
+  "Report.tex" 1796928524 56487 cc8b4be317496b51f597ab98ee39df9e ""
+  "Report.toc" 1796928525 2302 c6c7e79a9682b9bf2697e0a034d8b757 "pdflatex"
+  "c:/Users/alfre/Desktop/STATISTICAL LEARNING/Statistical-learning---Project-1/Latex/Report.tex" 1796928524 56487 cc8b4be317496b51f597ab98ee39df9e ""
+  "img/Test_accuracy.png" 1796928434 10257 0c6ecab4386a78b48c8744226bf953f0 ""
   "img/between_class.png" 1796853060 31896 e351c3d27a6115fad0e010766a1218f0 ""
   "img/example_numbers.png" 1796852707 13272 435d36290ea8400907640561ffc5095d ""
   "img/logo_uc3m.jpg" 1796810810 49020 66c735cdaba07c774037fe8603f7338d ""

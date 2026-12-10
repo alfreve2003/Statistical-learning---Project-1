@@ -636,22 +636,22 @@ new images.
 % -----------------------------------------------------------------------------
 \subsection{Effect of PCA denoising on classification}\label{sec:pca-effect}
 % -----------------------------------------------------------------------------
-\begin{placeholder}
-\phhead{item 5.2 (0.5 pts)}{$\sim$0.5 page including the figure}
-Source: empty in the \texttt{.Rmd} (\S5.2); the interpretation is in the bullet points of \S4.3. Suggested content:
-\begin{itemize}
-  \item Answer: it depends on the classifier (Figure~\ref{fig:accuracy}). For the random forest PCA denoising helps a lot (low noise 87.3\,\% $\to$ 94.8\,\%, high noise 22.7\,\% $\to$ 52.0\,\%); for LDA the gain is small (84.5\,\% $\to$ 85.6\,\%, 52.0\,\% $\to$ 53.4\,\%).
-  \item Why the random forest benefits: each split uses a single pixel, which becomes unreliable under noise, while a reconstructed pixel combines information from the whole image through the PCs.
-  \item Why LDA barely benefits: its discriminant functions are already linear combinations of all the pixels, which average out independent noise, and the PCA reconstruction is itself (up to clipping) a linear projection, so it adds little.
-  \item Reconstruction quality vs.\ accuracy: a lower MSE does not guarantee better classification. PCA keeps the directions of maximum variance, not those that best separate the digits, and $q=44$ is not MSE-optimal for low or high noise yet still improves the random forest.
-  \item Close with when PCA helps (non-linear classifiers that split on single pixels, noisy images) and when it does not (linear classifiers; its effect on clean images was not tested), as the assignment asks not to assume that PCA always helps.
-\end{itemize}
-\end{placeholder}
+PCA denoising improves the classification in all cases, but the size of the improvement depends on the classifier. It helps most when the classifier is sensitive 
+to noise in individual pixels, as with the random forest (from 87.8\% to 95.1\% with low noise, and from 25.9\% to 52.4\% with high noise). After the reconstruction, 
+each pixel is a combination of the whole image through the principal components, so the pixels become reliable again. It helps very little with LDA (about 1 point), 
+because LDA already combines all the pixels linearly and the PCA reconstruction is also a linear transformation, so it adds little new information. PCA also fails to 
+fully recover the images when the noise is very high: even after denoising, both methods only reach about 52--53\% accuracy, far from the results with clean images.
+
+These results also show that a good reconstruction does not imply a good classification. Both classifiers use the same reconstructed images, which always have a 
+lower MSE than the noisy ones, but the accuracy improves by about 1 point with LDA and by up to 27 points with the random forest. Furthermore, the MSE is dominated by 
+the background pixels, while the classification depends on the shape of the strokes, and the details that distinguish similar digits (such as whether the top of a 4 
+or a 9 is closed) can be lost in the reconstruction. Finally, $q = 44$ was chosen as a compromise based on the reconstruction error, so a different number of 
+components might give a better classification.
 
 \begin{figure}[htbp]
   \centering
-  \figureplaceholder[5.5cm]{Grouped bar plot of the test accuracy of LDA and random forest in the five conditions (\texttt{acc}, \texttt{.Rmd} \S4.3). Add a dashed line at 10\,\% (random guessing). Leave out the F1 bar plot of the \texttt{.Rmd}, which is almost identical.}
-  \caption{\phcaption{Test accuracy of LDA and random forest on clean, noisy and PCA-reconstructed images.}}
+  \includegraphics[width=0.7\linewidth]{img/Test_accuracy.png}
+  \caption{Test accuracy of LDA and random forest on clean, noisy and PCA-reconstructed images.}
   \label{fig:accuracy}
 \end{figure}
 
