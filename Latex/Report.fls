@@ -1,8 +1,8 @@
-PWD c:/Users/guill/Desktop/Máster/2nd Term/Statistical Learning/Statistical-learning---Project-1/Latex
+PWD C:/Users/guill/Desktop/Máster/2nd Term/Statistical Learning/Statistical-learning---Project-1/Latex
 INPUT c:/texlive/2025/texmf.cnf
 INPUT c:/texlive/2025/texmf-dist/web2c/texmf.cnf
 INPUT c:/texlive/2025/texmf-var/web2c/pdftex/pdflatex.fmt
-INPUT c:/Users/guill/Desktop/Máster/2nd Term/Statistical Learning/Statistical-learning---Project-1/Latex/Report.tex
+INPUT Report.tex
 OUTPUT Report.log
 INPUT c:/texlive/2025/texmf-dist/tex/latex/base/article.cls
 INPUT c:/texlive/2025/texmf-dist/tex/latex/base/article.cls
@@ -195,16 +195,6 @@ INPUT c:/texlive/2025/texmf-dist/fonts/tfm/public/cm/cmbsy10.tfm
 INPUT c:/texlive/2025/texmf-dist/fonts/tfm/public/amsfonts/cmextra/cmbsy8.tfm
 INPUT c:/texlive/2025/texmf-dist/fonts/tfm/public/amsfonts/cmextra/cmbsy6.tfm
 OUTPUT Report.toc
-INPUT c:/texlive/2025/texmf-dist/fonts/tfm/public/cm/cmr10.tfm
-INPUT c:/texlive/2025/texmf-dist/fonts/tfm/public/cm/cmbx10.tfm
-INPUT c:/texlive/2025/texmf-dist/fonts/tfm/public/cm/cmtt10.tfm
-INPUT c:/texlive/2025/texmf-dist/fonts/tfm/public/cm/cmmi10.tfm
-INPUT c:/texlive/2025/texmf-dist/fonts/tfm/public/cm/cmsy10.tfm
-INPUT c:/texlive/2025/texmf-dist/fonts/tfm/public/cm/cmex10.tfm
-INPUT c:/texlive/2025/texmf-dist/fonts/tfm/public/amsfonts/symbols/msam10.tfm
-INPUT c:/texlive/2025/texmf-dist/fonts/tfm/public/amsfonts/symbols/msbm10.tfm
-INPUT c:/texlive/2025/texmf-dist/fonts/tfm/public/cm/cmmib10.tfm
-INPUT c:/texlive/2025/texmf-dist/fonts/tfm/public/cm/cmbsy10.tfm
 INPUT c:/texlive/2025/texmf-dist/fonts/tfm/public/cm/cmr12.tfm
 INPUT c:/texlive/2025/texmf-dist/fonts/tfm/public/cm/cmbx12.tfm
 INPUT c:/texlive/2025/texmf-dist/fonts/tfm/public/cm/cmtt12.tfm
@@ -218,6 +208,7 @@ INPUT ./img/within_class.png
 INPUT ./img/within_class.png
 INPUT ./img/within_class.png
 INPUT ./img/within_class.png
+INPUT c:/texlive/2025/texmf-dist/fonts/tfm/public/cm/cmr10.tfm
 INPUT ./img/between_class.png
 INPUT ./img/between_class.png
 INPUT ./img/between_class.png
@@ -248,9 +239,31 @@ INPUT ./img/reconstruction_high.png
 INPUT ./img/reconstruction_high.png
 INPUT ./img/reconstruction_high.png
 INPUT ./img/reconstruction_high.png
+INPUT c:/texlive/2025/texmf-dist/fonts/tfm/public/cm/cmbx10.tfm
+INPUT c:/texlive/2025/texmf-dist/fonts/tfm/public/cm/cmmi10.tfm
+INPUT c:/texlive/2025/texmf-dist/fonts/tfm/public/cm/cmsy10.tfm
+INPUT c:/texlive/2025/texmf-dist/fonts/tfm/public/cm/cmex10.tfm
+INPUT c:/texlive/2025/texmf-dist/fonts/tfm/public/amsfonts/symbols/msam10.tfm
+INPUT c:/texlive/2025/texmf-dist/fonts/tfm/public/amsfonts/symbols/msbm10.tfm
+INPUT c:/texlive/2025/texmf-dist/fonts/tfm/public/cm/cmmib10.tfm
+INPUT c:/texlive/2025/texmf-dist/fonts/tfm/public/cm/cmbsy10.tfm
+INPUT c:/texlive/2025/texmf-dist/fonts/tfm/public/cm/cmtt10.tfm
 INPUT c:/texlive/2025/texmf-dist/fonts/tfm/jknappen/ec/tcrm1095.tfm
 INPUT c:/texlive/2025/texmf-dist/fonts/enc/dvips/cm-super/cm-super-ts1.enc
+INPUT c:/texlive/2025/texmf-dist/fonts/tfm/jknappen/ec/tcrm1200.tfm
+INPUT ./img/pixel_407.png
+INPUT ./img/pixel_407.png
+INPUT ./img/pixel_407.png
+INPUT ./img/pixel_407.png
+INPUT ./img/pixel_407.png
+INPUT c:/texlive/2025/texmf-dist/fonts/tfm/public/cm/cmtt8.tfm
+INPUT c:/texlive/2025/texmf-dist/fonts/tfm/public/cm/cmtt8.tfm
 INPUT c:/texlive/2025/texmf-dist/fonts/tfm/jknappen/ec/tctt1095.tfm
+INPUT ./img/Test_accuracy.png
+INPUT ./img/Test_accuracy.png
+INPUT ./img/Test_accuracy.png
+INPUT ./img/Test_accuracy.png
+INPUT ./img/Test_accuracy.png
 INPUT c:/texlive/2025/texmf-dist/fonts/tfm/public/cm/cmti12.tfm
 INPUT Report.aux
 INPUT ./Report.out
@@ -274,4 +287,5 @@ INPUT c:/texlive/2025/texmf-dist/fonts/type1/public/amsfonts/cm/cmtt10.pfb
 INPUT c:/texlive/2025/texmf-dist/fonts/type1/public/amsfonts/cm/cmtt12.pfb
 INPUT c:/texlive/2025/texmf-dist/fonts/type1/public/amsfonts/symbols/msbm10.pfb
 INPUT c:/texlive/2025/texmf-dist/fonts/type1/public/cm-super/sfrm1095.pfb
+INPUT c:/texlive/2025/texmf-dist/fonts/type1/public/cm-super/sfrm1200.pfb
 INPUT c:/texlive/2025/texmf-dist/fonts/type1/public/cm-super/sftt1095.pfb
