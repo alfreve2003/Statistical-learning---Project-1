@@ -58,9 +58,13 @@ dim(x_MNIST) # dimension of matrix x_MNIST
 length(y_MNIST) # length of vector y_MNIST
 table(y_MNIST) # Frequency table of numbers
 range(x_MNIST) # Range of pixel values
+
+# y_MNIST must be a factor variable
+y_MNIST <- as.factor(y_MNIST)
+
+# We check if there is some missing value
 sum(is.na(x_MNIST)) 
 sum(is.na(y_MNIST))
-# We check if there is some missing value
 ```
 
 We see, as expected, that we have 60000 images, each one of 784 pixels (28 x 28), each one corresponding to a written number. Frequency table of y_MNIST tells us the distribution of those numbers (it looks like quite uniform), while the range of pixels goes from 0 to 255. We also see there are no missing values.
@@ -838,7 +842,7 @@ errors <- matrix(NA, nrow = length(mtry_grid), ncol = length(ntree_grid), dimnam
 
 for (i in 1:length(mtry_grid)) {
     set.seed(seed)
-    fit <- randomForest(x = X_tr, y = as.factor(y_tr),     ntree = max(ntree_grid), mtry = mtry_grid[i])
+    fit <- randomForest(x = X_tr, y = y_tr, ntree = max(ntree_grid), mtry = mtry_grid[i])
 
     # Prediction of each individual tree (one column       per tree)
     
@@ -867,7 +871,7 @@ combos[1, ]
 # Fits a random forest with the given hyperparameters and returns the predictions for the test set
 rf_fit_predict <- function(X_tr, y_tr, X_te, mtry, ntree) {
   set.seed(seed)
-  fit <- randomForest(x = X_tr, y = as.factor(y_tr), ntree = ntree, mtry = mtry)
+  fit <- randomForest(x = X_tr, y = y_tr, ntree = ntree, mtry = mtry)
   predict(fit, newdata = X_te)
 }
 ```
@@ -1018,10 +1022,13 @@ acc <- rbind(LDA = accurracy_lda, "Random forest" = accurracy_rf)
 colnames(acc) <- colnames(results)
 
 barplot(acc, beside = TRUE, col = c("red", "blue"),
-        ylim = c(0, 1), cex.names = 0.75,
+        ylim = c(0, 1.1),
+        names.arg = c("Clean", "Low noise", "High noise", "Rec. (low)", "Rec. (high)"),
+        cex.names = 0.85,
         main = "Test accuracy of LDA and random forest for each type of image",
-        ylab = "Accuracy", legend.text = TRUE,
-        args.legend = list(x = "topright", bty = "n"))
+        ylab = "Accuracy",
+        legend.text = TRUE,
+        args.legend = list(x = "top", horiz = TRUE, bty = "n"))
 ```
 
 
