@@ -860,7 +860,7 @@ errors
 # Combination with the lowest validation error
 # (in case of a tie, the cheapest one: smallest mtry * ntree)
 choose_rf <- function(errors) {
-  combos <- expand.grid(mtry  = s.numeric(rownames(errors)), ntree = as.numeric(colnames(errors)))
+  combos <- expand.grid(mtry  = as.numeric(rownames(errors)), ntree = as.numeric(colnames(errors)))
 combos$error <- as.vector(errors)
 combos$cost  <- combos$mtry * combos$ntree
 combos <- combos[order(combos$error, combos$cost), ]   # sort by error and then by cost
