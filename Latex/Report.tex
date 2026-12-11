@@ -269,19 +269,19 @@ In order to simulate different levels of noisiness which could affect the images
 \end{equation}
 where $\overline{x^2}$ is the mean of the square of the value of the relevant signal, and $\sigma^2$ the standard deviation of the (unbiased) noise. In our case, given that many of the background pixels take the constant value 0, we chose to not include these in the averege as they would drag its value down. The same values of $\sigma^2$, computed from the training set, are used for the validation and test sets. The noise level is a fixed property of the corruption process, so it must be identical across all splits, and estimating it from the validation or test images would leak information from those sets.\\
 
-The SNR relates the intesity of the signal to the one of the noise. We chose to identify a low noise with an SNR of 4, a medium noise with 1 and a high noise with 0.25. The resulting values for $\sigma^2$ are detailed in the following table.
+The SNR relates the intesity of the signal to the one of the noise. We chose to identify a low noise with an SNR of 4, a medium noise with 1 and a high noise with 0.25. The resulting values for $\sigma^2$ are detailed in Table \ref{tab:noise}.\\
 
 \begin{table}[htbp]
   \centering
-  \caption{Noise levels: target signal-to-noise ratio, $\sigma$, $\sigma^2$ and mean squared error of the clipped noisy images with respect to the clean training images.}
+  \caption{Noise levels: target signal-to-noise ratio, $\sigma$ and $\sigma^2$.}
   \label{tab:noise}
-  \begin{tabular}{lcccc}
+  \begin{tabular}{lccc}
     \toprule
-    Noise level & Target SNR & $\sigma$ & $\sigma^2$ & MSE (clipped) \\
+    Noise level & Target SNR & $\sigma$ & $\sigma^2$ \\
     \midrule
-    Low    & \textcolor{phpink}{4}    & \textcolor{phpink}{0.383} & \textcolor{phpink}{0.146} & \textcolor{phpink}{0.074} \\
-    Medium & \textcolor{phpink}{1}    & \textcolor{phpink}{0.765} & \textcolor{phpink}{0.586} & \textcolor{phpink}{0.200} \\
-    High   & \textcolor{phpink}{0.25} & \textcolor{phpink}{1.531} & \textcolor{phpink}{2.343} & \textcolor{phpink}{0.324} \\
+    Low    & 4    & 0.383 & 0.146 \\
+    Medium & 1    & 0.765 & 0.586 \\
+    High   & 0.25 & 1.531 & 2.343 \\
     \bottomrule
   \end{tabular}
 \end{table}
@@ -409,22 +409,22 @@ As expected, the lower the noise the better the reconstructions get. Increasing 
 % -----------------------------------------------------------------------------
 \subsection{Reconstruction error}\label{sec:pca-mse}
 % -----------------------------------------------------------------------------
-\begin{placeholder}
-\phhead{item 3.3 (0.75 pts)}{$\sim$0.75 page including the table}
-Source: \texttt{Project.Rmd}, \S3.3. Suggested content:
-\begin{itemize}
-  \item Definition of the MSE with respect to the clean images, averaged over all pixels and all training images, for the noisy images and for each reconstruction.
-  \item Results (Table~\ref{tab:mse}): every reconstruction has a lower MSE than the noisy image; the MSE grows with the noise level; the best $q$ is 87 for low, 44 for medium and 11 for high noise.
-  \item Optional: compute the same table on the validation images. The PCA basis was fitted on the clean training images, so the training MSE may be slightly optimistic, and choosing $q$ on validation data matches the requirement to use the validation set for model selection.
-\end{itemize}
-\end{placeholder}
+% \begin{placeholder}
+% \phhead{item 3.3 (0.75 pts)}{$\sim$0.75 page including the table}
+% Source: \texttt{Project.Rmd}, \S3.3. Suggested content:
+% \begin{itemize}
+%   \item Definition of the MSE with respect to the clean images, averaged over all pixels and all training images, for the noisy images and for each reconstruction.
+%   \item Results (Table~\ref{tab:mse}): every reconstruction has a lower MSE than the noisy image; the MSE grows with the noise level; the best $q$ is 87 for low, 44 for medium and 11 for high noise.
+%   \item Optional: compute the same table on the validation images. The PCA basis was fitted on the clean training images, so the training MSE may be slightly optimistic, and choosing $q$ on validation data matches the requirement to use the validation set for model selection.
+% \end{itemize}
+% \end{placeholder}
 
 
-Table \ref{tab:mse} shows the average mean squared error of the reconstructions and the noisy images with respect to the clean training images. The error was computed as the average over all pixels and all training images of the squared error (of each pixel) between the clean and the reconstructed or noisy images.
+Table \ref{tab:mse} shows the average mean squared error of the reconstructions and the noisy images with respect to the clean validation images. The validation images were reconstructed using the mean and loadings of the PCA fitted on the clean training images. The error was computed as the average over all pixels and all validation images of the squared error (of each pixel) between the clean and the reconstructed or noisy images, respectively.
 
 \begin{table}[htbp]
   \centering
-  \caption{Average MSE, with respect to the clean training images, of the noisy images and of their PCA reconstructions with $q$ components. The lowest value in each row is in bold.}
+  \caption{Average MSE, with respect to the clean validation images, of the noisy images and of their PCA reconstructions with $q$ components. The lowest value in each row is in bold. For high noise, $q=4$ and $q=11$ are nearly tied.}
   \label{tab:mse}
   \begin{tabular}{lcccccc}
     \toprule
@@ -433,9 +433,9 @@ Table \ref{tab:mse} shows the average mean squared error of the reconstructions 
     Noise level & Noisy & $q=4$ & $q=11$ & $q=44$ & $q=87$ & $q=154$ \\
           &       & (25\,\%) & (50\,\%) & (80\,\%) & (90\,\%) & (95\,\%) \\
     \midrule
-    Low    & 0.0736 & 0.0515 & 0.0390 & 0.0242 & \textbf{0.0225} & 0.0254 \\
-    Medium & 0.1996 & 0.0586 & 0.0516 & \textbf{0.0462} & 0.0527 & 0.0658 \\
-    High   & 0.3240 & 0.0677 & \textbf{0.0676} & 0.0729 & 0.0878 & 0.1099 \\
+    Low    & 0.0736 & 0.0513 & 0.0389 & 0.0242 & \textbf{0.0225} & 0.0255 \\
+    Medium & 0.1995 & 0.0585 & 0.0516 & \textbf{0.0462} & 0.0527 & 0.0658 \\
+    High   & 0.3240 & 0.0676 & \textbf{0.0676} & 0.0729 & 0.0879 & 0.1100 \\
     \bottomrule
   \end{tabular}
 \end{table}
@@ -445,22 +445,22 @@ In all cases the reconstructions have a smaller MSE than the noisy images, meani
 % -----------------------------------------------------------------------------
 \subsection{Effect of the number of principal components}\label{sec:pca-q}
 % -----------------------------------------------------------------------------
-\begin{placeholder}
-\phhead{item 3.4 (0.25 pts)}{$\sim$0.5 page}
-Source: \texttt{Project.Rmd}, \S3.4. Suggested content:
-\begin{itemize}
-  \item Answer the question directly: no, more components are not always better for denoising; the best $q$ decreases as the noise grows (87, 44, 11).
-  \item Explanation: a trade-off between losing digit detail (few PCs) and keeping noise (many PCs). Possible formal support, not in the \texttt{.Rmd}: with isotropic noise independent of the image, the expected squared reconstruction error is $\sum_{j>q}\lambda_j + q\,\sigma^2$, where $\lambda_j$ are the eigenvalues of the clean data, so adding component $q$ only helps while $\lambda_q > \sigma^2$. Clipping breaks these assumptions, so use it as a qualitative explanation of the trend, not as an exact rule.
-  \item Choice of $q=44$ (80\,\%) for Section~\ref{sec:classification}: a compromise that is optimal for medium noise. Acknowledge that the MSE needs the clean images, which would not be available in practice, so this choice is optimistic (Section~\ref{sec:limitations}).
-  \item The validation and test images are reconstructed with the same $\bm{\mu}$ and $\mathbf{P}_{44}$, without refitting the PCA (last chunk of \S3.4).
-\end{itemize}
-\end{placeholder}
+% \begin{placeholder}
+% \phhead{item 3.4 (0.25 pts)}{$\sim$0.5 page}
+% Source: \texttt{Project.Rmd}, \S3.4. Suggested content:
+% \begin{itemize}
+%   \item Answer the question directly: no, more components are not always better for denoising; the best $q$ decreases as the noise grows (87, 44, 11).
+%   \item Explanation: a trade-off between losing digit detail (few PCs) and keeping noise (many PCs). Possible formal support, not in the \texttt{.Rmd}: with isotropic noise independent of the image, the expected squared reconstruction error is $\sum_{j>q}\lambda_j + q\,\sigma^2$, where $\lambda_j$ are the eigenvalues of the clean data, so adding component $q$ only helps while $\lambda_q > \sigma^2$. Clipping breaks these assumptions, so use it as a qualitative explanation of the trend, not as an exact rule.
+%   \item Choice of $q=44$ (80\,\%) for Section~\ref{sec:classification}: a compromise that is optimal for medium noise. Acknowledge that the MSE needs the clean images, which would not be available in practice, so this choice is optimistic (Section~\ref{sec:limitations}).
+%   \item The validation and test images are reconstructed with the same $\bm{\mu}$ and $\mathbf{P}_{44}$, without refitting the PCA (last chunk of \S3.4).
+% \end{itemize}
+% \end{placeholder}
 
 The previous point shows that \textbf{more components are not always better for denoising}, instead a balance must be found between removing noise and keeping sufficient definition so that the digits remain readable.\\
 
-In the following sections we will use the \textbf{reconstruction computed using 44 PCs}. This value has been chosen as midpoint between the optimal $q$ for high and low noise images. Notice too that, in a real setting, we would not be able to calculate the MSE as we would lack the clean images. Therefore, choosing the optimal $q$ for each set of images would yield too optimistic predictions in the following sections.\\
+In the following sections we will use the \textbf{reconstruction computed using 44 PCs}. This value has been chosen as midpoint between the optimal $q$ for high and low noise images. For a more in depth study, we could have treated $q$ as an hyperparameter and optimized it through HPO, obtaining an optimal $q$ for each noise level.\\
 
-The reconstructions for the validation and test images are computed using the same $\mu$ and $\mathbf{P}_{44}$ computed using the training images.
+For use in the next sections, we also compute the reconstruction of the test images, using the $q=44$ PCs of the decomposition and the $\mu$ of the training images, to prevent data leakage.
 
 % =============================================================================
 \section{Classification of handwritten digits}\label{sec:classification}
@@ -673,7 +673,7 @@ performance. We now explain where this could happen in our analysis and how we h
   independently for each image and each set, so the noise of the test images is unrelated to that of the training images. For LDA, the pixels with almost no 
   variability were selected using the training data only, and the same pixels were removed from the test set.
   \item \textbf{PCA denoising:} the PCA was fitted only on the clean training images, and the validation and test images were reconstructed using the training mean 
-  and loadings. The number of components ($q = 44$) was chosen using the MSE on the training images, so the test set was not used here either.
+  and loadings. The number of components ($q = 44$) was chosen using the MSE on the validation images, so the test set was not used here either.
   \item \textbf{Tuning of the classifiers:} the hyperparameters of the random forest were selected using only the validation set. Once they were fixed, the final 
   models were trained on the training and validation sets together and evaluated once on the test set.
 \end{itemize}
@@ -709,14 +709,26 @@ components might give a better classification.
 Source: \texttt{Project.Rmd}, \S5.3 (complete). Suggested content:
 \begin{itemize}
   \item Answer the question directly: isotropic noise is not a realistic model for every type of corruption. It fits the electronic noise of a sensor, but not smudges, ink bleeding or blur (correlated noise, $\bm{\Sigma}$ not diagonal), signal-dependent noise (unequal variances), or rotations, shifts and occlusions (not additive).
-  \item Even in our experiments the model does not hold after clipping: the MSE of the noisy images (0.074, 0.200, 0.324) is far below $\sigma^2$ (0.146, 0.586, 2.343).
   \item PCA: it is linear (a shifted digit is a very different vector, hence the blur); $q$ was chosen with the clean images, which are unavailable in practice (alternative: choose $q$ by validation accuracy, not done for computational reasons); it relies on isotropic noise, so that the noisy covariance $\bm{\Sigma}_x+\sigma^2\mathbf{I}_{784}$ keeps the eigenvectors of the clean data; maximum variance is not maximum separation between classes.
   \item Possible addition: the PCA was fitted on clean training images, which a real application might not have. With isotropic noise (and ignoring clipping), fitting it on the noisy training images would give the same eigenvectors in the population, so the method should still work.
   \item Extension: spatially correlated noise whose covariance decreases with the distance between pixels, e.g.\ $\Sigma_{jk} = \sigma^2\exp(-d_{jk}/\ell)$, which more than plain PCA would be needed to remove.
 \end{itemize}
 \end{placeholder}
 
-% =============================================================================
+The Gaussian noise model assumes that the noise is added to the image, that it has the same variance in every pixel and that it is independent between pixels. This is a reasonable model for the electronic noise of a camera sensor, for example, but not for all types of image corruption. Smudges on the paper, for instance, would produce a different kind of noise.\\
+
+Furthermore, the model does not hold exactly even in our own experiments. Since we clip the pixels to the $[0,1]$ interval and most of the pixels are white background, the negative noise in the background is removed and the images become greyer on average. 
+
+The PCA approach also has some limitations:
+
+\begin{enumerate}
+  \item The 2D structure of the image is lost when they are transformed into vectors.
+  \item To choose the number of principal components we used the MSE with respect to the clean images, which are not available in real applications. We could have instead treated the number of principal components to keep as hyperparameter of the classification process and chosen it through HPO. This approach would have been more realistic but, as previously discussed, we do not have the computational resources necessary to conduct HPO with such a large dataset.
+  \item PCA works well here partly because the noise is isotropic. In that case the covariance matrix of the noisy images is $\Sigma_x + \sigma^2\mathbf{I}_{784}$, which has the same eigenvectors as the covariance matrix of the clean images, so the noise does not change the principal components. With correlated noise this is no longer true, and the first components could capture part of the noise instead of removing it.
+  \item PCA looks for the directions with maximum variance, which are not necessarily the ones that separate the digits best. Therefore, a better reconstruction does not always mean a better classification.
+\end{enumerate}
+
+%=============================================================================
 \section{Conclusions}\label{sec:conclusions}
 % =============================================================================
 \begin{placeholder}

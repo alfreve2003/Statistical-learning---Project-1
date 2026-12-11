@@ -373,9 +373,7 @@ q_thr <- sapply(thresholds, function(t) which(cumulative_variance >= t)[1])
 marks <- tibble(q = q_thr, thr = thresholds,
                 label = paste0("q = ", q_thr, " (", thresholds * 100, "%)"))
 
-# Explained variance plot. Both quantities are proportions, so they share one
-# axis; the bars are drawn on a secondary scale (x 10) so they are visible
-# next to the cumulative curve.
+# Explained variance plot. 
 bar_scale <- 10
 
 ggplot(variance_table, aes(x = component)) +
@@ -447,31 +445,25 @@ id_sample_vec <- as.vector(t(id_sample))   # The indices of the sample of images
 
 Low noise images:
 ```{r}
-
-# Scores of the observations
-Z <- sweep(X_low, 2, pca_train$center, `-`) %*% pca_train$rotation
+# Reconstruct a matrix of images with q PCs of the PCA fitted on the clean training images
+pca_reconstruct <- function(X, q) {
+  V_k   <- pca_train$rotation[, 1:q, drop = FALSE]                  # First q loadings
+  Z     <- sweep(X, 2, pca_train$center, `-`) %*% V_k               # Scores
+  X_hat <- sweep(Z %*% t(V_k), 2, pca_train$center, `+`)            # Reconstructed uncentered images
+  pmin(pmax(X_hat, 0), 1)                                           # Clip to [0,1]
+}
 
 # Numbers of principal componets to use in the reconstructions.
-qs = c(q25,q50,q80,q90,q95) 
+qs = c(q25,q50,q80,q90,q95)
 
-# 3d array to store the reconstructions, 
+# 3d array to store the reconstructions,
 # X_low_rec[ , ,i] is the reconstruction with qs[i] principal components.
 X_low_rec <- array(0, dim = c(nrow(X_low), ncol(X_low), length(qs)))
 
 # Loop over the number of principal components to keep
 for (i in 1:length(qs)) {
   q <- qs[i]
-  # First q loadings
-  V_k   <- pca_train$rotation[, 1:q, drop = FALSE]
-
-  # Reconstructed centered images
-  X_hat <- Z[, seq_len(q), drop = FALSE] %*% t(V_k)
-
-  # Reconstructed uncentered images 
-  X_low_rec[ , , i] <- sweep(X_hat, 2, pca_train$center, `+`)
-
-  # Clip to [0,1]
-  X_low_rec[ , ,i] <- pmin(pmax(X_low_rec[ , , i], 0), 1)
+  X_low_rec[ , , i] <- pca_reconstruct(X_low, q)
 
   # Reconstruction of our sample of images
   X_sel  <- X_low_rec[id_sample_vec, , i, drop = FALSE]
@@ -486,9 +478,6 @@ for (i in 1:length(qs)) {
 Medium noise images:
 ```{r}
 
-# Scores of the observations
-Z <- sweep(X_medium, 2, pca_train$center, `-`) %*% pca_train$rotation
-
 # 3d array to store the reconstructions,
 # X_medium_rec[ , ,i] is the reconstruction with qs[i] principal components.
 X_medium_rec <- array(0, dim = c(nrow(X_medium), ncol(X_medium), length(qs)))
@@ -496,17 +485,7 @@ X_medium_rec <- array(0, dim = c(nrow(X_medium), ncol(X_medium), length(qs)))
 # Loop over the number of principal components to keep
 for (i in 1:length(qs)) {
   q <- qs[i]
-  # First q loadings
-  V_k   <- pca_train$rotation[, 1:q, drop = FALSE]
-
-  # Reconstructed centered images
-  X_hat <- Z[, seq_len(q), drop = FALSE] %*% t(V_k)
-
-  # Reconstructed uncentered images
-  X_medium_rec[ , , i] <- sweep(X_hat, 2, pca_train$center, `+`)
-
-  # Clip to [0,1]
-  X_medium_rec[ , ,i] <- pmin(pmax(X_medium_rec[ , , i], 0), 1)
+  X_medium_rec[ , , i] <- pca_reconstruct(X_medium, q)
 
   # Reconstruction of our sample of images
   X_sel  <- X_medium_rec[id_sample_vec, , i, drop = FALSE]
@@ -521,9 +500,6 @@ for (i in 1:length(qs)) {
 High noise images:
 ```{r}
 
-# Scores of the observations
-Z <- sweep(X_high, 2, pca_train$center, `-`) %*% pca_train$rotation
-
 # 3d array to store the reconstructions,
 # X_high_rec[ , ,i] is the reconstruction with qs[i] principal components.
 X_high_rec <- array(0, dim = c(nrow(X_high), ncol(X_high), length(qs)))
@@ -531,17 +507,7 @@ X_high_rec <- array(0, dim = c(nrow(X_high), ncol(X_high), length(qs)))
 # Loop over the number of principal components to keep
 for (i in 1:length(qs)) {
   q <- qs[i]
-  # First q loadings
-  V_k   <- pca_train$rotation[, 1:q, drop = FALSE]
-
-  # Reconstructed centered images
-  X_hat <- Z[, seq_len(q), drop = FALSE] %*% t(V_k)
-
-  # Reconstructed uncentered images
-  X_high_rec[ , , i] <- sweep(X_hat, 2, pca_train$center, `+`)
-
-  # Clip to [0,1]
-  X_high_rec[ , ,i] <- pmin(pmax(X_high_rec[ , , i], 0), 1)
+  X_high_rec[ , , i] <- pca_reconstruct(X_high, q)
 
   # Reconstruction of our sample of images
   X_sel  <- X_high_rec[id_sample_vec, , i, drop = FALSE]
@@ -566,17 +532,29 @@ the next section by studying the mean squared error of the reconstructions.
 ## 3.3
 In this section we will calculate the mean squared error both for the noisy and the reconstructed images, with respect to the clean ones.
 We will do this for the 3 noise levels and the 5 choices of q used in the previous section, corresponding to 25%, 50%, 80%, 90% and 95% of the explained variance.
-For ease of visualization, we display the average of the MSE across all the training sample, for each of the cases under study.
+The MSE is computed on the validation set: the noisy validation images are reconstructed using the mean and loadings of the PCA fitted on the clean training images, and compared with the clean validation images.
+For ease of visualization, we display the average of the MSE across all the validation sample, for each of the cases under study.
 
 ```{r}
-MSE_low <-mean((X_low-X_train)^2)
-MSE_medium <-mean((X_medium-X_train)^2)
-MSE_high <-mean((X_high-X_train)^2)
+MSE_low <-mean((X_val_low-X_val)^2)
+MSE_medium <-mean((X_val_medium-X_val)^2)
+MSE_high <-mean((X_val_high-X_val)^2)
 MSE_rec <- array(0,dim=c(3,length(qs))) # Array to store the MSE of the reconstructions
+
+# 3d arrays to store the validation reconstructions (kept for later use),
+# X_val_low_rec[ , ,i] is the reconstruction with qs[i] principal components.
+X_val_low_rec    <- array(0, dim = c(nrow(X_val), ncol(X_val), length(qs)))
+X_val_medium_rec <- array(0, dim = c(nrow(X_val), ncol(X_val), length(qs)))
+X_val_high_rec   <- array(0, dim = c(nrow(X_val), ncol(X_val), length(qs)))
+
 for (i in 1:length(qs)){
-  MSE_rec[1,i] <- mean((X_low_rec[,,i]-X_train)^2)
-  MSE_rec[2,i] <- mean((X_medium_rec[,,i]-X_train)^2)
-  MSE_rec[3,i] <- mean((X_high_rec[,,i]-X_train)^2)
+  X_val_low_rec[ , , i]    <- pca_reconstruct(X_val_low, qs[i])
+  X_val_medium_rec[ , , i] <- pca_reconstruct(X_val_medium, qs[i])
+  X_val_high_rec[ , , i]   <- pca_reconstruct(X_val_high, qs[i])
+
+  MSE_rec[1,i] <- mean((X_val_low_rec[ , , i]-X_val)^2)
+  MSE_rec[2,i] <- mean((X_val_medium_rec[ , , i]-X_val)^2)
+  MSE_rec[3,i] <- mean((X_val_high_rec[ , , i]-X_val)^2)
 }
 
 # Table with the results
@@ -588,7 +566,7 @@ MSE_table <- data.frame(
 colnames(MSE_table)[3:(2 + length(qs))] <- paste0(c("25%", "50%", "80%", "90%", "95%"), " (", qs, " PCs)")
 
 kable(MSE_table, digits = 4, align = "lrrrrrr",
-      caption = "Average MSE with respect to the clean training images")
+      caption = "Average MSE with respect to the clean validation images")
 
 ```
 We find that:
@@ -619,54 +597,23 @@ must be chosen somewhat "blindly". Therefore, it would not be realistic for us t
 X_low_rec <- X_low_rec[,,3]
 X_medium_rec <- X_medium_rec[,,3]
 X_high_rec <- X_high_rec[,,3]
+
+# Same for the validation reconstructions
+X_val_low_rec    <- X_val_low_rec[,,3]
+X_val_medium_rec <- X_val_medium_rec[,,3]
+X_val_high_rec   <- X_val_high_rec[,,3]
 ```
 
-We also reconstruct the noisy validation and test images, which will be needed in Part 4. They are reconstructed in exactly the same way as the training images, using the mean and the loadings of the PCA fitted on the clean training images, with $q = 44$ components. The PCA is not recomputed for the validation or test images.
+We also reconstruct the noisy test images, which will be needed in Part 4. They are reconstructed in exactly the same way as the training and validation images, using the mean and the loadings of the PCA fitted on the clean training images, with $q = 44$ components. The PCA is not recomputed for the test images.
 
 ```{r}
-# First 44 loadings (80% of the explained variance)
+# 44 PCs (80% of the explained variance)
 q <- q80
-V_k <- pca_train$rotation[, 1:q, drop = FALSE]
 
-# Validation set 
-
-## Low noise
-Z <- sweep(X_val_low, 2, pca_train$center, `-`) %*% V_k        
-X_hat <- Z %*% t(V_k)                                           
-X_val_low_rec <- sweep(X_hat, 2, pca_train$center, `+`)         
-X_val_low_rec <- pmin(pmax(X_val_low_rec, 0), 1)                
-
-## Medium noise
-Z <- sweep(X_val_medium, 2, pca_train$center, `-`) %*% V_k
-X_hat <- Z %*% t(V_k)
-X_val_medium_rec <- sweep(X_hat, 2, pca_train$center, `+`)
-X_val_medium_rec <- pmin(pmax(X_val_medium_rec, 0), 1)
-
-## High noise
-Z <- sweep(X_val_high, 2, pca_train$center, `-`) %*% V_k
-X_hat <- Z %*% t(V_k)
-X_val_high_rec <- sweep(X_hat, 2, pca_train$center, `+`)
-X_val_high_rec <- pmin(pmax(X_val_high_rec, 0), 1)
-
-#  Test set
-
-## Low noise
-Z <- sweep(X_test_low, 2, pca_train$center, `-`) %*% V_k
-X_hat <- Z %*% t(V_k)
-X_test_low_rec <- sweep(X_hat, 2, pca_train$center, `+`)
-X_test_low_rec <- pmin(pmax(X_test_low_rec, 0), 1)
-
-## Medium noise
-Z <- sweep(X_test_medium, 2, pca_train$center, `-`) %*% V_k
-X_hat <- Z %*% t(V_k)
-X_test_medium_rec <- sweep(X_hat, 2, pca_train$center, `+`)
-X_test_medium_rec <- pmin(pmax(X_test_medium_rec, 0), 1)
-
-## High noise
-Z <- sweep(X_test_high, 2, pca_train$center, `-`) %*% V_k
-X_hat <- Z %*% t(V_k)
-X_test_high_rec <- sweep(X_hat, 2, pca_train$center, `+`)
-X_test_high_rec <- pmin(pmax(X_test_high_rec, 0), 1)
+# Test set
+X_test_low_rec    <- pca_reconstruct(X_test_low, q)
+X_test_medium_rec <- pca_reconstruct(X_test_medium, q)
+X_test_high_rec   <- pca_reconstruct(X_test_high, q)
 ```
 
 
@@ -1077,7 +1024,7 @@ Data Leakage occurs when information from the validation or test sets are used t
  
  - Preprocessing: for scaling, we divided by 255, a fixed constant, and not using any information from the data. The noise was generated independently for each image and each set, so the noise of the test images is unrelated to the training images. For LDA, the pixels with almost no variability were selected using the training data only, and the same pixels were removed from the test set.
  
- - PCA denoising: the PCA was fitted only on the clean training images, and the validation and test images were reconstructed using the training mean and loadings. The number of components ($q = 44$) was chosen using the MSE on the training images, so the test set was not used neither here.
+ - PCA denoising: the PCA was fitted only on the clean training images, and the validation and test images were reconstructed using the training mean and loadings. The number of components ($q = 44$) was chosen using the MSE on the validation images, so the test set was not used neither here.
  
  - Tunning the classifiers: hyperparameters of the random forest were selected using only the validation set, and once they were fixed, the final models were trained using training and validation sets together and evaluated on the test set.
  
@@ -1105,7 +1052,7 @@ The Gaussian noise model assumes that the noise is added to the image, that it h
 
 3. Rotations, shifts or occlusions of the digit cannot be modelled as noise added to the image.
 
-Furthermore, the model does not hold exactly even in our own experiments. Since we clip the pixels to the $[0,1]$ interval and most of the pixels are white background, the negative noise in the background is removed and the images become greyer on average. This is why the MSE of the noisy images in section 3.3 (0.074, 0.200 and 0.324) is actually much smaller than $\sigma^2$ (0.146, 0.586 and 2.343).
+Furthermore, the model does not hold exactly even in our own experiments. Since we clip the pixels to the $[0,1]$ interval and most of the pixels are white background, the negative noise in the background is removed and the images become greyer on average. 
 
 The PCA approach also has some limitations:
 

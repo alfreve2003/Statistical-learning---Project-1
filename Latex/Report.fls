@@ -1,8 +1,8 @@
-PWD C:/Users/guill/Desktop/Máster/2nd Term/Statistical Learning/Statistical-learning---Project-1/Latex
+PWD c:/Users/guill/Desktop/Máster/2nd Term/Statistical Learning/Statistical-learning---Project-1/Latex
 INPUT c:/texlive/2025/texmf.cnf
 INPUT c:/texlive/2025/texmf-dist/web2c/texmf.cnf
 INPUT c:/texlive/2025/texmf-var/web2c/pdftex/pdflatex.fmt
-INPUT Report.tex
+INPUT c:/Users/guill/Desktop/Máster/2nd Term/Statistical Learning/Statistical-learning---Project-1/Latex/Report.tex
 OUTPUT Report.log
 INPUT c:/texlive/2025/texmf-dist/tex/latex/base/article.cls
 INPUT c:/texlive/2025/texmf-dist/tex/latex/base/article.cls
@@ -239,6 +239,15 @@ INPUT ./img/reconstruction_high.png
 INPUT ./img/reconstruction_high.png
 INPUT ./img/reconstruction_high.png
 INPUT ./img/reconstruction_high.png
+INPUT c:/texlive/2025/texmf-dist/fonts/tfm/jknappen/ec/tcrm1200.tfm
+INPUT ./img/pixel_407.png
+INPUT ./img/pixel_407.png
+INPUT ./img/pixel_407.png
+INPUT ./img/pixel_407.png
+INPUT ./img/pixel_407.png
+INPUT c:/texlive/2025/texmf-dist/fonts/enc/dvips/cm-super/cm-super-ts1.enc
+INPUT c:/texlive/2025/texmf-dist/fonts/tfm/public/cm/cmtt8.tfm
+INPUT c:/texlive/2025/texmf-dist/fonts/tfm/public/cm/cmtt8.tfm
 INPUT c:/texlive/2025/texmf-dist/fonts/tfm/public/cm/cmbx10.tfm
 INPUT c:/texlive/2025/texmf-dist/fonts/tfm/public/cm/cmmi10.tfm
 INPUT c:/texlive/2025/texmf-dist/fonts/tfm/public/cm/cmsy10.tfm
@@ -249,15 +258,6 @@ INPUT c:/texlive/2025/texmf-dist/fonts/tfm/public/cm/cmmib10.tfm
 INPUT c:/texlive/2025/texmf-dist/fonts/tfm/public/cm/cmbsy10.tfm
 INPUT c:/texlive/2025/texmf-dist/fonts/tfm/public/cm/cmtt10.tfm
 INPUT c:/texlive/2025/texmf-dist/fonts/tfm/jknappen/ec/tcrm1095.tfm
-INPUT c:/texlive/2025/texmf-dist/fonts/enc/dvips/cm-super/cm-super-ts1.enc
-INPUT c:/texlive/2025/texmf-dist/fonts/tfm/jknappen/ec/tcrm1200.tfm
-INPUT ./img/pixel_407.png
-INPUT ./img/pixel_407.png
-INPUT ./img/pixel_407.png
-INPUT ./img/pixel_407.png
-INPUT ./img/pixel_407.png
-INPUT c:/texlive/2025/texmf-dist/fonts/tfm/public/cm/cmtt8.tfm
-INPUT c:/texlive/2025/texmf-dist/fonts/tfm/public/cm/cmtt8.tfm
 INPUT c:/texlive/2025/texmf-dist/fonts/tfm/jknappen/ec/tctt1095.tfm
 INPUT ./img/Test_accuracy.png
 INPUT ./img/Test_accuracy.png
