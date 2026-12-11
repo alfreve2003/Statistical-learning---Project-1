@@ -7,11 +7,16 @@
 # The script repeats the steps of Project.Rmd that the figure depends on
 # (rescaling, 70/15/15 split, id_sample, the noise levels and the noise
 # generation of 2.2, copied verbatim), so the images are identical to the
-# ones in the notebook. Run it from the project root (where MNIST.RData is).
+# ones in the notebook. Run it from the project root or from the Scripts
+# folder: the paths are resolved from wherever MNIST.RData is found.
 # =============================================================================
 
 seed <- 42
-load("MNIST.RData")
+# Project root: the current folder (root) or its parent (Scripts folder)
+root <- if (file.exists("MNIST.RData")) "." else if (file.exists("../MNIST.RData")) ".." else
+  stop("MNIST.RData not found: run the script from the project root or from Scripts")
+load(file.path(root, "MNIST.RData"))
+img_dir <- file.path(root, "Latex", "img")
 
 show_digit <- function(v, title = "") {
   img <- matrix(v, nrow = 28, ncol = 28, byrow = TRUE)
@@ -113,8 +118,8 @@ draw_figure <- function() {
 draw_figure()
 
 # Save to the img folder of the report
-dir.create("Latex/img", showWarnings = FALSE, recursive = TRUE)
-png("Latex/img/noisy_images.png", width = 2400, height = 1000, res = 200)
+dir.create(img_dir, showWarnings = FALSE, recursive = TRUE)
+png(file.path(img_dir, "noisy_images.png"), width = 2400, height = 1000, res = 200)
 draw_figure()
 dev.off()
 

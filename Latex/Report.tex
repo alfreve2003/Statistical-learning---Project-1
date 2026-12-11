@@ -296,14 +296,15 @@ The procedure used to generate the images was: set the seed, generate the noise 
 % -----------------------------------------------------------------------------
 \subsection{Visual effect of the noise}\label{sec:noise-visual}
 % -----------------------------------------------------------------------------
-\begin{placeholder}
-\phhead{item 2.3 (0.25 pts)}{$\sim$0.5 page including the figure}
-Source: \texttt{Project.Rmd}, \S2.3. Suggested content:
-\begin{itemize}
-  \item Result: describe Figure~\ref{fig:noisy}. Low noise: the digits are easy to read; medium: harder; high: most digits cannot be read.
-  \item Interpretation: as $\sigma$ grows the strokes lose contrast and the background turns grey (with clipping it can only become brighter), so the digit is lost in the noise. This range of levels shows where reconstruction and classification stop working.
-\end{itemize}
-\end{placeholder}
+% \begin{placeholder}
+% \phhead{item 2.3 (0.25 pts)}{$\sim$0.5 page including the figure}
+% Source: \texttt{Project.Rmd}, \S2.3. Suggested content:
+% \begin{itemize}
+%   \item Result: describe Figure~\ref{fig:noisy}. Low noise: the digits are easy to read; medium: harder; high: most digits cannot be read.
+%   \item Interpretation: as $\sigma$ grows the strokes lose contrast and the background turns grey (with clipping it can only become brighter), so the digit is lost in the noise. This range of levels shows where reconstruction and classification stop working.
+% \end{itemize}
+% \end{placeholder}
+In Figure \ref{fig:noisy} we can see the effect the noise has on a small sample of images. The low noise images are readable, the medium noise ones are more indistinguishable and the high noise ones make the digits completely unreadable. The effect of the $\sigma$ parameter is clear, as it grows the digits become more dificult to read, the backgroud fills with noise and the strokes loose definition. Overall, we expect reconstruction and classification to work well with low noise and badly with high noise. 
 
 \begin{figure}[htbp]
   \centering
@@ -315,78 +316,101 @@ Source: \texttt{Project.Rmd}, \S2.3. Suggested content:
 % =============================================================================
 \section{PCA for dimensionality reduction and denoising}\label{sec:pca}
 % =============================================================================
-\begin{placeholder}
-\phhead{Part 3 (2.5 pts)}{$\sim$2.5 pages in total}
-Short introduction to the section:
-\begin{itemize}
-  \item The reconstruction formula $\widehat{\mathbf{x}}^*_{(q)} = \bm{\mu} + \mathbf{P}_q\mathbf{P}_q^{\top}(\mathbf{x}^* - \bm{\mu})$, with $\bm{\mu}$ and $\mathbf{P}_q$ estimated on the clean training images \cite{james2021}.
-  \item Required by the assignment: distinguish the number of components for \emph{dimensionality reduction} (how many PCs explain 80, 90 and 95\,\% of the variance: 44, 87 and 154; Section~\ref{sec:pca-fit}) from the number selected for \emph{reconstruction} ($q=44$, chosen in Section~\ref{sec:pca-q}). Also state that the classifiers of Section~\ref{sec:classification} use the 784-pixel reconstructions, not the $q$ PC scores: PCA is used here as a denoiser, not as a feature-reduction step.
-\end{itemize}
-\end{placeholder}
+% \begin{placeholder}
+% \phhead{Part 3 (2.5 pts)}{$\sim$2.5 pages in total}
+% Short introduction to the section:
+% \begin{itemize}
+%   \item The reconstruction formula $\widehat{\mathbf{x}}^*_{(q)} = \bm{\mu} + \mathbf{P}_q\mathbf{P}_q^{\top}(\mathbf{x}^* - \bm{\mu})$, with $\bm{\mu}$ and $\mathbf{P}_q$ estimated on the clean training images \cite{james2021}.
+%   \item Required by the assignment: distinguish the number of components for \emph{dimensionality reduction} (how many PCs explain 80, 90 and 95\,\% of the variance: 44, 87 and 154; Section~\ref{sec:pca-fit}) from the number selected for \emph{reconstruction} ($q=44$, chosen in Section~\ref{sec:pca-q}). Also state that the classifiers of Section~\ref{sec:classification} use the 784-pixel reconstructions, not the $q$ PC scores: PCA is used here as a denoiser, not as a feature-reduction step.
+% \end{itemize}
+% \end{placeholder}
+
+In this section we will explain the PCA reconstruction process and show its results. The images are reconstructed using the formula,
+\begin{equation}
+  \widehat{\mathbf{x}}^*_{(q)} = \bm{\mu} + \mathbf{P}_q\mathbf{P}_q^{\top}(\mathbf{x}^* - \bm{\mu}),\quad \text{clipped to }[0,1]
+  \label{eq:reconstruction}
+\end{equation}
+where $\mu$ is the mean of the clean training images, $P_q$ are the first $q$ principal components of the clean training images, $x*$ is a noisy image and $x^*_q$ its reconstruction.
+
 
 % -----------------------------------------------------------------------------
 \subsection{PCA on the training images}\label{sec:pca-fit}
 % -----------------------------------------------------------------------------
-\begin{placeholder}
-\phhead{item 3.1 (0.75 pts)}{$\sim$0.5 page including figure and table}
-Source: \texttt{Project.Rmd}, \S3.1. Suggested content:
-\begin{itemize}
-  \item Method: \texttt{prcomp} on the clean training images \texttt{X\_train} only, centred but not scaled. Justify not scaling: zero-variance pixels cannot be standardised, all pixels share the same units and range $[0,1]$, and scaling the non-constant pixels gave much worse reconstructions. The mean $\bm{\mu}$ and the loadings are kept and reused, without refitting, for the noisy, validation and test images.
-  \item Results (Figure~\ref{fig:scree}, Table~\ref{tab:pcs}): the first PC explains only 9.6\,\% of the variance; 44, 87 and 154 of the 784 components explain 80, 90 and 95\,\%, and 11 components explain 50\,\%.
-  \item Interpretation: the variance is spread over many directions, but a small fraction of the 784 dimensions keeps most of it; at most 717 eigenvalues are non-zero because of the 67 constant pixels.
-\end{itemize}
-\end{placeholder}
+% \begin{placeholder}
+% \phhead{item 3.1 (0.75 pts)}{$\sim$0.5 page including figure and table}
+% Source: \texttt{Project.Rmd}, \S3.1. Suggested content:
+% \begin{itemize}
+%   \item Method: \texttt{prcomp} on the clean training images \texttt{X\_train} only, centred but not scaled. Justify not scaling: zero-variance pixels cannot be standardised, all pixels share the same units and range $[0,1]$, and scaling the non-constant pixels gave much worse reconstructions. The mean $\bm{\mu}$ and the loadings are kept and reused, without refitting, for the noisy, validation and test images.
+%   \item Results (Figure~\ref{fig:scree}, Table~\ref{tab:pcs}): the first PC explains only 9.6\,\% of the variance; 44, 87 and 154 of the 784 components explain 80, 90 and 95\,\%, and 11 components explain 50\,\%.
+%   \item Interpretation: the variance is spread over many directions, but a small fraction of the 784 dimensions keeps most of it; at most 717 eigenvalues are non-zero because of the 67 constant pixels.
+% \end{itemize}
+% \end{placeholder}
+
+The first step in the reconstruction is computing the Principal Component Decomposition of the clean training set \texttt{X\_train}, which we do using the function \texttt{prcomp}. The images are centered before the PCA is computed, but we decided not to scale them. The reason is that some pixels of the images have 0 standard deviation, which means they can't be scaled. We tried to scale only the non constant pixels but the results were not satisfactory. Note that, as all the variables are in the same units and on the interval $[0,1]$, the explained variance ratios we will extract fron the PCA are still correct and not biased towards any variable.\\
+
+Figure \ref{fig:scree} and Table \ref{tab:pcs} show the results of the PCA. The first principal component explains 9.6\% of the variance. To explain 80\%, 90\% and 95\% of the variance we need 44, 87 and 154 principal components, respectively. The decomposition has 717 non null principal components, given that 67 of the pixels take constant values across all images.
 
 \begin{figure}[htbp]
   \centering
-  \figureplaceholder[6cm]{Scree plot: bars with the proportion of variance explained by each PC and a line with the cumulative proportion, with dashed lines at 80, 90 and 95\,\% (\texttt{ggplot} of \texttt{variance\_table}, \texttt{.Rmd} \S3.1). For readability, limit the $x$-axis to the first $\sim$200 components and mark $q=44$, 87 and 154 with vertical lines.}
-  \caption{\phcaption{Proportion of variance explained by each principal component and cumulative proportion (PCA on the clean training images).}}
+  \includegraphics[width=\linewidth]{img/scree_plot.png}
+  \caption{Proportion of variance explained by each principal component and cumulative proportion (PCA on the clean training images).}
   \label{fig:scree}
 \end{figure}
 
 \begin{table}[htbp]
   \centering
-  \caption{\phcaption{Number of principal components needed to reach each proportion of explained variance.}}
+  \caption{Number of principal components needed to reach each proportion of explained variance.}
   \label{tab:pcs}
-  \tableplaceholder[2cm]{Columns: 25, 50, 80, 90 and 95\,\%. Rows: number of components (\texttt{q25}, \texttt{q50} = 11, \texttt{q80} = 44, \texttt{q90} = 87, \texttt{q95} = 154) and the cumulative variance actually reached. Source: \texttt{cumulative\_variance}, \texttt{.Rmd} \S3.1.}
+  \begin{tabular}{lccccc}
+    \toprule
+    Target proportion of variance & 25\,\% & 50\,\% & 80\,\% & 90\,\% & 95\,\% \\
+    \midrule
+    Number of components $q$         & 4     & 11    & 44    & 87    & 154   \\
+    Cumulative variance reached (\%) & 28.32 & 50.93 & 80.33 & 90.02 & 95.02 \\
+    \bottomrule
+  \end{tabular}
 \end{table}
 
 % -----------------------------------------------------------------------------
 \subsection{Reconstruction of the noisy images}\label{sec:pca-rec}
 % -----------------------------------------------------------------------------
-\begin{placeholder}
-\phhead{item 3.2 (0.75 pts)}{$\sim$0.75 page including the figure}
-Source: \texttt{Project.Rmd}, \S3.2. Suggested content:
-\begin{itemize}
-  \item Method: project each noisy image on the first $q$ PCs of the clean training PCA, map it back with the formula above and clip the result to $[0,1]$. Values of $q$ motivated by Table~\ref{tab:pcs}: $q_{25}$, 11, 44, 87 and 154.
-  \item Results (Figure~\ref{fig:reconstruction}): the lower the noise, the better the reconstruction. With few PCs the digits are blurry and look like average digits; with many PCs they are sharper but the noise comes back. Visually, $q=87$ works best for low noise.
-  \item Keep the interpretation for Section~\ref{sec:pca-q}.
-\end{itemize}
-\end{placeholder}
+% \begin{placeholder}
+% \phhead{item 3.2 (0.75 pts)}{$\sim$0.75 page including the figure}
+% Source: \texttt{Project.Rmd}, \S3.2. Suggested content:
+% \begin{itemize}
+%   \item Method: project each noisy image on the first $q$ PCs of the clean training PCA, map it back with the formula above and clip the result to $[0,1]$. Values of $q$ motivated by Table~\ref{tab:pcs}: $q_{25}$, 11, 44, 87 and 154.
+%   \item Results (Figure~\ref{fig:reconstruction}): the lower the noise, the better the reconstruction. With few PCs the digits are blurry and look like average digits; with many PCs they are sharper but the noise comes back. Visually, $q=87$ works best for low noise.
+%   \item Keep the interpretation for Section~\ref{sec:pca-q}.
+% \end{itemize}
+% \end{placeholder}
+
+The reconstruction process is described by Equation \eqref{eq:reconstruction}. Figure \ref{fig:reconstruction} shows a sample of the results. The images are reconstructions computed using 11, 44, 87 and 154 principal components, corresponding to 50\%, 80\%, 90\% and 95\% of the explained variace.
 
 \begin{figure}[htbp]
   \centering
   \begin{subfigure}[t]{0.32\linewidth}
     \centering
-    \figureplaceholder[7cm]{Low noise. Grid of 7 rows (clean, noisy, reconstructions with $q_{25}$, 11, 44, 87 and 154 PCs) $\times$ 5 columns (e.g.\ digits 0, 3, 4, 7, 9). Replaces the fifteen $5\times6$ grids of \texttt{.Rmd} \S3.2.}
-    \caption{\phcaption{Low noise.}}
+    \includegraphics[width=\linewidth]{img/reconstruction_low.png}
+    \caption{Low noise.}
     \label{fig:rec-low}
   \end{subfigure}\hfill
   \begin{subfigure}[t]{0.32\linewidth}
     \centering
-    \figureplaceholder[7cm]{Medium noise. Same layout.}
-    \caption{\phcaption{Medium noise.}}
+    \includegraphics[width=\linewidth]{img/reconstruction_medium.png}
+    \caption{Medium noise.}
     \label{fig:rec-medium}
   \end{subfigure}\hfill
   \begin{subfigure}[t]{0.32\linewidth}
     \centering
-    \figureplaceholder[7cm]{High noise. Same layout. Build the three grids from \texttt{X\_low\_rec}, \texttt{X\_medium\_rec} and \texttt{X\_high\_rec} \emph{before} \S3.4 of the \texttt{.Rmd}, which keeps only $q=44$.}
-    \caption{\phcaption{High noise.}}
+    \includegraphics[width=\linewidth]{img/reconstruction_high.png}
+    \caption{High noise.}
     \label{fig:rec-high}
   \end{subfigure}
-  \caption{\phcaption{PCA reconstructions of noisy training images with an increasing number of components $q$, compared with the clean and the noisy images.}}
+  \caption{PCA reconstructions of noisy training images with an increasing number of components $q$, compared with the clean and the noisy images.}
   \label{fig:reconstruction}
-\end{figure}
+\end{figure} 
+
+As expected, the lower the noise the better the reconstructions get. Increasing the number of principal components in the reconstruct implies a tradeoff, more components make the digit sharper but also brign back more of the noise.
 
 % -----------------------------------------------------------------------------
 \subsection{Reconstruction error}\label{sec:pca-mse}
@@ -401,12 +425,28 @@ Source: \texttt{Project.Rmd}, \S3.3. Suggested content:
 \end{itemize}
 \end{placeholder}
 
+
+Table \ref{tab:mse} shows the average mean squared error of the reconstructions and the noisy images with respect to the clean training images. The error was computed as the average over all pixels and all training images of the squared error (of each pixel) between the clean and the reconstructed or noisy images.
+
 \begin{table}[htbp]
   \centering
-  \caption{\phcaption{Average MSE, with respect to the clean training images, of the noisy images and of their PCA reconstructions with $q$ components. The lowest value in each row is in bold.}}
+  \caption{Average MSE, with respect to the clean training images, of the noisy images and of their PCA reconstructions with $q$ components. The lowest value in each row is in bold.}
   \label{tab:mse}
-  \tableplaceholder{Rows: low, medium, high noise. Columns: noisy image, then $q_{25}$, 11, 44, 87 and 154 PCs (25, 50, 80, 90 and 95\,\% of explained variance). Source: \texttt{MSE\_table}, \texttt{.Rmd} \S3.3 (\texttt{kable} with 4 decimals).}
+  \begin{tabular}{lcccccc}
+    \toprule
+          &       & \multicolumn{5}{c}{Reconstruction with $q$ PCs} \\
+    \cmidrule(lr){3-7}
+    Noise level & Noisy & $q=4$ & $q=11$ & $q=44$ & $q=87$ & $q=154$ \\
+          &       & (25\,\%) & (50\,\%) & (80\,\%) & (90\,\%) & (95\,\%) \\
+    \midrule
+    Low    & 0.0736 & 0.0515 & 0.0390 & 0.0242 & \textbf{0.0225} & 0.0254 \\
+    Medium & 0.1996 & 0.0586 & 0.0516 & \textbf{0.0462} & 0.0527 & 0.0658 \\
+    High   & 0.3240 & 0.0677 & \textbf{0.0676} & 0.0729 & 0.0878 & 0.1099 \\
+    \bottomrule
+  \end{tabular}
 \end{table}
+
+In all cases the reconstructions have a smaller MSE than the noisy images, meaning the process has actually improved the images, at least on this metric. The clear trend is that \textbf{a higher noise level makes fewer PCs preferable} on the reconstruction. The reason behind this is what we explained on the previous point, more PCs mean more of the noise is kept on the image, so the more noise there is to begin with, the fewer PCs we want to keep.
 
 % -----------------------------------------------------------------------------
 \subsection{Effect of the number of principal components}\label{sec:pca-q}
@@ -421,6 +461,12 @@ Source: \texttt{Project.Rmd}, \S3.4. Suggested content:
   \item The validation and test images are reconstructed with the same $\bm{\mu}$ and $\mathbf{P}_{44}$, without refitting the PCA (last chunk of \S3.4).
 \end{itemize}
 \end{placeholder}
+
+The previous point shows that \textbf{more components are not always better for denoising}, instead a balance must be found between removing noise and keeping sufficient definition so that the digits remain readable.\\
+
+In the following sections we will use the \textbf{reconstruction computed using 44 PCs}. This value has been chosen as midpoint between the optimal $q$ for high and low noise images. Notice too that, in a real setting, we would not be able to calculate the MSE as we would lack the clean images. Therefore, choosing the optimal $q$ for each set of images would yield too optimistic predictions in the following sections.\\
+
+The reconstructions for the validation and test images are computed using the same $\mu$ and $\mathbf{P}_{44}$ computed using the training images.
 
 % =============================================================================
 \section{Classification of handwritten digits}\label{sec:classification}

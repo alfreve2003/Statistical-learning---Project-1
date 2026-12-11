@@ -355,39 +355,51 @@ eigenvalues <- pca_train$sdev^2
 explained_variance <- eigenvalues/sum(eigenvalues) 
 cumulative_variance <- cumsum(explained_variance)
 
-# Explained variance table (not displayed because of its size, used for the plot)
+# Explained variance table for the first 200 components (used for the plot)
+n_show <- 200
 variance_table <- tibble(
-  component = factor(
-    paste0("PC", seq_along(explained_variance)),
-    levels = paste0("PC", seq_along(explained_variance))
-  ),
-  explained_variance = explained_variance,
-  cumulative_variance = cumulative_variance
+  component = seq_len(n_show),
+  explained_variance = explained_variance[1:n_show],
+  cumulative_variance = cumulative_variance[1:n_show]
 )
 
-# Explained variance plot
+# Thresholds of 80%, 90% and 95% and the number of components that reach them
 thresholds <- c(0.80, 0.90, 0.95)
-thresholds <- c(0.80, 0.90, 0.95)
+q_thr <- sapply(thresholds, function(t) which(cumulative_variance >= t)[1])
+marks <- tibble(q = q_thr, thr = thresholds,
+                label = paste0("q = ", q_thr, " (", thresholds * 100, "%)"))
+
+# Explained variance plot. Both quantities are proportions, so they share one
+# axis; the bars are drawn on a secondary scale (x 10) so they are visible
+# next to the cumulative curve.
+bar_scale <- 10
 
 ggplot(variance_table, aes(x = component)) +
-  geom_col(aes(y = explained_variance, fill = "Per component")) +
-  geom_point(aes(y = cumulative_variance, color = "Cumulative", group = 1), size = 2) +
-  geom_line(aes(y = cumulative_variance, color = "Cumulative", group = 1)) +
-  geom_hline(aes(yintercept = thresholds, linetype = "80% / 90% / 95%"),
-             data = data.frame(thresholds), color = "grey40") +
+  geom_col(aes(y = explained_variance * bar_scale, fill = "Per component"),
+           width = 0.8) +
+  geom_hline(data = marks, aes(yintercept = thr),
+             linetype = "dashed", color = "grey40") +
+  geom_vline(data = marks, aes(xintercept = q),
+             linetype = "dotted", color = "grey30") +
+  geom_line(aes(y = cumulative_variance, color = "Cumulative"), linewidth = 0.9) +
+  geom_point(data = marks, aes(x = q, y = thr), color = "firebrick", size = 2) +
+  geom_text(data = marks, aes(x = q, y = 0.12, label = label),
+            angle = 90, hjust = 0, vjust = -0.5, size = 3.2, color = "grey20") +
   scale_fill_manual(name = NULL, values = c("Per component" = "steelblue")) +
   scale_color_manual(name = NULL, values = c("Cumulative" = "firebrick")) +
-  scale_linetype_manual(name = NULL, values = c("80% / 90% / 95%" = "dashed")) +
-  scale_x_discrete(
-    breaks = levels(variance_table$component)[c(1, seq(50, nrow(variance_table), by = 50))]
-  ) +
+  scale_x_continuous(breaks = c(1, seq(25, n_show, by = 25)),
+                     expand = expansion(mult = c(0.01, 0.01))) +
   scale_y_continuous(
-    name = "Variance explained by component",
-    sec.axis = sec_axis(~ ., name = "Cumulative variance explained")
+    name = "Cumulative proportion of variance",
+    limits = c(0, 1), breaks = seq(0, 1, by = 0.1),
+    sec.axis = sec_axis(~ . / bar_scale,
+                        name = "Proportion of variance per component",
+                        breaks = seq(0, 0.1, by = 0.02))
   ) +
-  labs(title = "PCA scree plot", x = "Principal component") +
-  theme_minimal() +
-  theme(legend.position = "bottom")
+  labs(x = "Principal component") +
+  theme_minimal(base_size = 12) +
+  theme(legend.position = "bottom",
+        panel.grid.minor = element_blank())
 
 # Number of components needed to explain 25% of the variance.
 q25 <- which(cumulative_variance >= 0.25)[1]
@@ -586,7 +598,7 @@ We find that:
 Furthermore, as expected, in all cases the MSE grows as the noise increases and the reconstructions always have a lower MSE than the noisy images.
 
 ## 3.4 
-The previous study give insight into the relationship between the number of principal components used in a reconstruction and the 
+The previous study gives insight into the relationship between the number of principal components used in a reconstruction and the 
 resulting error. We found that as the noise level increases the optimal number of principal components decreases. The explanation of this
 phenomenon is that, as the noise increases, the variance the PC are explaining increasingly includes more of the noise which we want to exclude 
 from the reconstruction. Therefore, when the noise levels are high we should aim to keep an smaller percentage of explained variance, or equivalently,
