@@ -36,7 +36,7 @@ library(tibble)
 library(knitr)
 library(dplyr)
 library(MASS) # LDA
-library(randomForest) # Random Forest
+library(ranger) # Random Forest
 ```
 
 The dataset consists of two elements. x_MNIST represents the images (one row per image), while y_MNIST contains the number each image corresponds to. Along the project we are going to print several times some of the images, so it is important to get a function which takes the matrix associated and displays the resulting image.
@@ -345,7 +345,7 @@ Therefore, in this section we will be using option 2. Note that the necessity of
 
 First we will apply PCA to the clean (training) dataset and examine the cumulative proportion of explained variance.
 
-```{r}
+```{r, cache = TRUE}
 # We apply PCA using the SVD method.
 # As many of the pixels have zero variance but all of them are in a [0,1] scale, we decide not to scale the data.  
 pca_train <- prcomp(X_train,center = TRUE,scale. = FALSE)
@@ -444,7 +444,7 @@ id_sample_vec <- as.vector(t(id_sample))   # The indices of the sample of images
 ```
 
 Low noise images:
-```{r}
+```{r, cache = TRUE}
 # Reconstruct a matrix of images with q PCs of the PCA fitted on the clean training images
 pca_reconstruct <- function(X, q) {
   V_k   <- pca_train$rotation[, 1:q, drop = FALSE]                  # First q loadings
@@ -476,7 +476,7 @@ for (i in 1:length(qs)) {
 ```
 
 Medium noise images:
-```{r}
+```{r, cache = TRUE}
 
 # 3d array to store the reconstructions,
 # X_medium_rec[ , ,i] is the reconstruction with qs[i] principal components.
@@ -498,7 +498,7 @@ for (i in 1:length(qs)) {
 ```
 
 High noise images:
-```{r}
+```{r, cache = TRUE}
 
 # 3d array to store the reconstructions,
 # X_high_rec[ , ,i] is the reconstruction with qs[i] principal components.
@@ -535,7 +535,7 @@ We will do this for the 3 noise levels and the 5 choices of q used in the previo
 The MSE is computed on the validation set: the noisy validation images are reconstructed using the mean and loadings of the PCA fitted on the clean training images, and compared with the clean validation images.
 For ease of visualization, we display the average of the MSE across all the validation sample, for each of the cases under study.
 
-```{r}
+```{r, cache = TRUE}
 MSE_low <-mean((X_val_low-X_val)^2)
 MSE_medium <-mean((X_val_medium-X_val)^2)
 MSE_high <-mean((X_val_high-X_val)^2)
@@ -706,7 +706,7 @@ lda_fit_predict <- function(X_tr, y_tr, X_te) {
 
 ### 4.1.3 Clean images
 
-```{r}
+```{r, cache = TRUE}
 pred <- lda_fit_predict(rbind(X_train, X_val), c(y_train, y_val), X_test)
 lda_clean <- evaluate(pred, y_test)
 
@@ -717,7 +717,7 @@ f1_lda[1]        <- lda_clean$macro_f1 # macro F1-score
 
 ### 4.1.4 Low noise images
 
-```{r}
+```{r, cache = TRUE}
 pred <- lda_fit_predict(rbind(X_low, X_val_low), c(y_train, y_val), X_test_low)
 lda_low <- evaluate(pred, y_test)
 
@@ -728,7 +728,7 @@ f1_lda[2]        <- lda_low$macro_f1
 
 ### 4.1.5 High noise images
 
-```{r}
+```{r, cache = TRUE}
 pred <- lda_fit_predict(rbind(X_high, X_val_high), c(y_train, y_val), X_test_high)
 lda_high <- evaluate(pred, y_test)
 
@@ -739,7 +739,7 @@ f1_lda[3]        <- lda_high$macro_f1
 
 ### 4.1.6 Low noise image reconstructed
 
-```{r}
+```{r, cache = TRUE}
 pred <- lda_fit_predict(rbind(X_low_rec, X_val_low_rec), c(y_train, y_val), X_test_low_rec)
 lda_low_r <- evaluate(pred, y_test)
 
@@ -750,7 +750,7 @@ f1_lda[4]        <- lda_low_r$macro_f1
 
 ### 4.1.7 High noise image reconstructed
 
-```{r}
+```{r, cache = TRUE}
 pred <- lda_fit_predict(rbind(X_high_rec, X_val_high_rec), c(y_train, y_val), X_test_high_rec)
 lda_high_r <- evaluate(pred, y_test)
 
@@ -791,28 +791,46 @@ As we did with LDA, we are going to fit a model for each situation, and save the
 
 ```{r}
 
+n_threads <- parallel::detectCores() # cores used by ranger (all)
+
+# ranger needs column names; the reconstructed images (built from arrays) have none
+add_names <- function(X) {
+  colnames(X) <- paste0("px", seq_len(ncol(X)))
+  X
+}
+
 # Validation error for each combination of mtry and ntree.
 
 # For each mtry, a single forest with the largest ntree is fitted, and the error for a smaller number of trees is computed using only its first trees.
 
-tune_rf <- function(X_tr, y_tr, X_va, y_va, mtry_grid = c(30, 60, 120), ntree_grid = c(50, 100, 150)) {
+tune_rf <- function(X_tr, y_tr, X_va, y_va,
+                    mtry_grid = c(30, 60, 120), ntree_grid = c(50, 100, 150)) {
+  errors <- matrix(NA, nrow = length(mtry_grid), ncol = length(ntree_grid),
+                   dimnames = list(mtry = mtry_grid, ntree = ntree_grid))
+  classes <- levels(y_tr)
+  X_tr <- add_names(X_tr)
+  X_va <- add_names(X_va)
 
-errors <- matrix(NA, nrow = length(mtry_grid), ncol = length(ntree_grid), dimnames = list(mtry = mtry_grid, ntree = ntree_grid))
+  for (i in seq_along(mtry_grid)) {
+    fit <- ranger(x = X_tr, y = y_tr, num.trees = max(ntree_grid),
+                  mtry = mtry_grid[i], num.threads = n_threads, seed = seed)
 
-for (i in 1:length(mtry_grid)) {
-    set.seed(seed)
-    fit <- randomForest(x = X_tr, y = y_tr, ntree = max(ntree_grid), mtry = mtry_grid[i])
+    # Prediction of each individual tree (one column per tree). For
+    # classification ranger returns the index of the class in levels(y_tr).
+    trees <- predict(fit, data = X_va, predict.all = TRUE,
+                     num.threads = n_threads)$predictions
 
-    # Prediction of each individual tree (one column       per tree)
-    
-    trees <- predict(fit, newdata = X_va, predict.all =     TRUE)$individual
-    for (j in 1:length(ntree_grid)) {
+    for (j in seq_along(ntree_grid)) {
       k <- ntree_grid[j]
-      votes <- apply(trees[, 1:k], 1, function(r)       names(which.max(table(r))))   # majority vote
+      # Votes of the first k trees for each class (one column per class)
+      counts <- sapply(seq_along(classes),
+                       function(cl) rowSums(trees[, 1:k, drop = FALSE] == cl))
+      # Majority vote; ties go to the first class, as which.max(table()) in the .Rmd
+      votes <- classes[max.col(counts, ties.method = "first")]
       errors[i, j] <- mean(votes != y_va)
     }
   }
-errors
+  errors
 }
 
 
@@ -828,10 +846,13 @@ combos[1, ]
 
 
 # Fits a random forest with the given hyperparameters and returns the predictions for the test set
+
 rf_fit_predict <- function(X_tr, y_tr, X_te, mtry, ntree) {
-  set.seed(seed)
-  fit <- randomForest(x = X_tr, y = y_tr, ntree = ntree, mtry = mtry)
-  predict(fit, newdata = X_te)
+  X_tr <- add_names(X_tr)
+  X_te <- add_names(X_te)
+  fit <- ranger(x = X_tr, y = y_tr, num.trees = ntree, mtry = mtry,
+                num.threads = n_threads, seed = seed)
+  predict(fit, data = X_te, num.threads = n_threads)$predictions
 }
 ```
 
@@ -1031,7 +1052,7 @@ Data Leakage occurs when information from the validation or test sets are used t
 In conclusion, keeping the test set completely separate until the final evaluation is essential because it is the only set that gives an unbiased estimate of the performance on new images.
 
 
-## 5.2 PCA denoising's effect on classificationç
+## 5.2 PCA denoising's effect on classification
 PCA denoising improves the classification in all cases, but the size of the improvement depends on the classifier.
 
 PCA helps most when the classifier is sensitive to noise in individual pixels, as with the random forest. After the reconstruction, each pixel is a combination of the whole image through the principal components, so the pixels become reliable again. It helps very little with LDA, because LDA already combines all the pixels linearly and the PCA reconstruction is also a linear transformation, so it adds little new information. PCA also fails to fully recover the images when the noise is very high: even after denoising, both methods only reach about 52–53% accuracy, far from the results with clean images.

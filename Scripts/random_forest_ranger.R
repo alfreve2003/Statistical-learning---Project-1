@@ -163,6 +163,7 @@ rf_fit_predict <- function(X_tr, y_tr, X_te, mtry, ntree) {
 
 # --- The five types of image -------------------------------------------------
 datasets <- list(
+  
   "Clean" = list(train = X_train, val = X_val, test = X_test),
   "Low noise" = list(train = noisy_train$low, val = noisy_val$low,
                      test = noisy_test$low),
