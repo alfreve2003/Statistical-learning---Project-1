@@ -206,16 +206,16 @@ We obtain similar results, so our division is appropriate for the following task
 ## 2.1
 In this section we will add random noise to our training dataset. We will generate three noise levels using a multivariate normal distribution. Given the vector $\mathbf{x}_i\in\mathbb{R}^{784}$ corresponding to image $i$, the noisy version will be:
 $$\mathbf{x}_i^* = \mathbf{x}_i + \epsilon_i,$$
-where $\epsilon_i$ is obtained from the distribuition $\mathcal{N}_{784}(\mathbf{0},\sigma^2\mathbf{I}_{784})$.
+where $\epsilon_i$ is obtained from the distribution $\mathcal{N}_{784}(\mathbf{0},\sigma^2\mathbf{I}_{784})$.
 
-As the noise has mean 0, adding the noise to the images will not make them any brighter or darker, on average
+As the noise has mean 0, adding the noise to the images will not make them any brighter or darker, on average (clipping will make them darker, however).
 
-The covariance matrix of the noise distribution, $\Sigma = \sigma^2\mathbf{I}_{784}$, is a scalar matrix. This implies the noise components for each pixel are uncorrelated and identically distributed. Furthermore, as the noise generated follows a multivariate normal distribuition, the components corresponding to each pixel will be independent from each other.
+The covariance matrix of the noise distribution, $\Sigma = \sigma^2\mathbf{I}_{784}$, is a scalar matrix. This implies the noise components for each pixel are uncorrelated and identically distributed. Furthermore, as the noise generated follows a multivariate normal distribution, the components corresponding to each pixel will be independent from each other.
 
 The marginal distribution of each noise component is therefore $\mathcal{N}(0,\sigma^2)$.
 
 
-To model three different noise levels, we will generate noisy versions using three different values of $\sigma$. To decide which values of $\sigma$ are apropiate, we will consider the Signal to Noise ratio, which is commonly defined as:
+To model three different noise levels, we will generate noisy versions using three different values of $\sigma$. To decide which values of $\sigma$ are appropriate, we will consider the Signal to Noise ratio, which is commonly defined as:
 $$SNR=\frac{\overline{\mathbf{X}^2}}{\sigma^2},$$
 where $\overline{\mathbf{X}^2}$ represents the mean value of the signal squared, in this case, of the pixels. 
 
@@ -236,9 +236,9 @@ sigmaHigh
 We obtain the following values for $\sigma$. Low noise, $\sigma = 0.3826616$, medium noise, $\sigma = 0.7653232$, and high noise, $\sigma = 1.530646$.
 
 ## 2.2 
-We will now generate the noisy datasets. To ensure repoducibility we set the seed once before generating the noise. This ensure the noise generated is the same on every execution while being different for every pixel in every image. 
+We will now generate the noisy datasets. To ensure reproducibility we set the seed once before generating the noise. This ensures the noise generated is the same on every execution while being different for every pixel in every image. 
 
-As the generated noise could make the pixel value fall out of the $[0,1]$ interval, we will clip the values after the noise has been added. Therefore if a certain pixel will end up with a value lower than 0, we set it to 0, and it its value will be greater than 1, we set it to 1.
+As the generated noise could make the pixel value fall out of the $[0,1]$ interval, we will clip the values after the noise has been added. Therefore, if a pixel ends up with a value lower than 0, we set it to 0, and if its value is greater than 1, we set it to 1.
 
 Furthermore, we also generate the noisy version of the validation and test set, because they are needed in Part 4 to train and evaluate the classifiers under the same noise conditions.
 ```{r}
@@ -319,11 +319,10 @@ for (d in 0:9) {
 
 High noise images, $\sigma = 1.530646$.
 ```{r}
-set.seed(seed)
 par(mfrow = c(5, 6), mar = c(0.1, 0.1, 0.1, 0.1))
 
 for (d in 0:9) {
-  for (i in id_sample[d + 1, ]) 
+  for (i in id_sample[d + 1, ])
     show_digit(X_high[i, ])
 }
 ```
@@ -334,14 +333,14 @@ In the images we can clearly see that increasing $\sigma$ makes the digits more 
 ## 3.1 
 In this section we will apply PCA to our training images and study whether this technique can be used to clean the noisy images. 
 
-Generally when aplying PCA one centers and scales the data beforehand. In our case, we will center the data but we cannot scale it as usual because some of the pixels have zero variance so scaling is not possible. In cases such as this, there are two alternatives:
+Generally when applying PCA one centers and scales the data beforehand. In our case, we will center the data but we cannot scale it as usual because some of the pixels have zero variance so scaling is not possible. In cases such as this, there are two alternatives:
 
-1. Applying PCA with scaling to the non constant pixels and ignoring the rest.
+1. Applying PCA with scaling to the non-constant pixels and ignoring the rest.
 
 2. Applying PCA without scaling to all pixels.
 
 We have tried both options and we found that the reconstruction process produced very bad results with option 1, while option 2 worked better. 
-Therefore, in this section we will be using option 2. Note that the necessity of scaling the data before applying PCA arises from different variables having different units or scales. This would lead to the variable with bigger nominal values to be overepresented in the principal components. In our case, all the pixels are in the same units and their values are in the $[0,1]$ interval, so we will not suffer these problems and omitting scaling is a sensible option. 
+Therefore, in this section we will be using option 2. Note that the necessity of scaling the data before applying PCA arises from different variables having different units or scales. This would cause the variables with larger nominal values to be overrepresented in the principal components. In our case, all the pixels are in the same units and their values are in the $[0,1]$ interval, so we will not suffer these problems and omitting scaling is a sensible option. 
 
 First we will apply PCA to the clean (training) dataset and examine the cumulative proportion of explained variance.
 
@@ -423,17 +422,17 @@ q95
 explained_variance[1]
 ```
 
-As we can see in the plot, each individual component contributes very little to the explained variance, the first principal component contributes only about 9.6%.  To explain 80% of the variance we would need 44 components out of the 784 we have in total. The count rises to 87 for 90% explained variance and 154 for 95% explained variance.
+As we can see in the plot, each individual component contributes very little to the explained variance, the first principal component contributes only about 9.7%.  To explain 80% of the variance we would need 44 components out of the 784 we have in total. The count rises to 87 for 90% explained variance and 154 for 95% explained variance.
 
 ## 3.2 
 In this section we will reconstruct the original images using the noisy images. 
-We will do this usign different numbers of principal components, namely, the 25%, 50%, 80%, 90% and 
-95% quatiles we have calculated in the previous section. For the reconstruction we will use the sample 
+We will do this using different numbers of principal components, namely, the numbers of components needed to explain 25%, 50%, 80%, 90% and
+95% of the variance, which we have calculated in the previous section. For the reconstruction we will use the sample 
 of images we showed in previous sections.
 
 Clean images:
 ```{r}
-# Low noise images
+# Plotting the sample of clean images
 par(mfrow = c(5, 6), mar = c(0.1, 0.1, 0.1, 0.1))
 
 for (d in 0:9) {
@@ -519,21 +518,20 @@ for (i in 1:length(qs)) {
 }
 ```
 
-We can extract a few conclusions for a visual inspection of the reconstructed images:
+We can extract a few conclusions from a visual inspection of the reconstructed images:
 
 1. The lower the noise, the better the reconstruction. Most of the low noise digits are recognizable. 
 For the medium noise ones this becomes harder and it's nearly impossible for the high noise ones.
 
 2. More principal components make the images less blurry but also bring back the noise. 
-It seems like 87 PCs, corresponding to 90% of the explained variance, might be the sweet spot where the images are 
-clear enough and the noise is low enough for the digits to be at their most recognizable. We will quantify this in 
-the next section by studying the mean squared error of the reconstructions.
+
+In the next section we will study the MSE of the reconstructed validation images, and use this data to decide upon a value of $q$ to use in the classification process.
 
 ## 3.3
 In this section we will calculate the mean squared error both for the noisy and the reconstructed images, with respect to the clean ones.
 We will do this for the 3 noise levels and the 5 choices of q used in the previous section, corresponding to 25%, 50%, 80%, 90% and 95% of the explained variance.
 The MSE is computed on the validation set: the noisy validation images are reconstructed using the mean and loadings of the PCA fitted on the clean training images, and compared with the clean validation images.
-For ease of visualization, we display the average of the MSE across all the validation sample, for each of the cases under study.
+For ease of visualization, we display the average of the MSE across all the validation images, for each of the cases under study.
 
 ```{r, cache = TRUE}
 MSE_low <-mean((X_val_low-X_val)^2)
@@ -582,15 +580,12 @@ Furthermore, as expected, in all cases the MSE grows as the noise increases and 
 ## 3.4 
 The previous study gives insight into the relationship between the number of principal components used in a reconstruction and the 
 resulting error. We found that as the noise level increases the optimal number of principal components decreases. The explanation of this
-phenomenon is that, as the noise increases, the variance the PC are explaining increasingly includes more of the noise which we want to exclude 
-from the reconstruction. Therefore, when the noise levels are high we should aim to keep an smaller percentage of explained variance, or equivalently,
+phenomenon is that, as the noise increases, more PCs bring back more of it. Therefore, when the noise levels are high we should aim to keep a smaller percentage of explained variance, or equivalently,
 fewer principal components.
 
-Given these findings, we decide to keep only the images reconstructed with 44 PCS (80% explained variance) for the following sections, which works
-best for the medium noise images in which the reconstruction methods would be most useful (too low noise and the image doesn't need recosntruction,
-too high and reconstruction becomes impossible). We must keep in mind that in real applications of these method it would be impossible to 
-calculate the MSE as we would not have access to the clean images. This means that the explained variance to keep in the recostructions
-must be chosen somewhat "blindly". Therefore, it would not be realistic for us to keep the reconstructions with the lowest MSE in each noise level.
+Given these findings, we decide to keep only the images reconstructed with 44 PCs (80% explained variance) for the following sections, which works
+best for the medium noise images in which the reconstruction methods would be most useful (too low noise and the image doesn't need reconstruction,
+too high and reconstruction becomes impossible). For a more in-depth study, we could have treated $q$ as a hyperparameter and conducted hyperparameter optimisation (HPO) with the validation set to find the optimal $q$. We could have also chosen an optimal $q$ for each noise level. We have decided to forgo these options for the sake of simplicity.  
 
 ```{r}
 # We keep only the 80% EV reconstructions and delete the others to free memory space.
@@ -604,7 +599,7 @@ X_val_medium_rec <- X_val_medium_rec[,,3]
 X_val_high_rec   <- X_val_high_rec[,,3]
 ```
 
-We also reconstruct the noisy test images, which will be needed in Part 4. They are reconstructed in exactly the same way as the training and validation images, using the mean and the loadings of the PCA fitted on the clean training images, with $q = 44$ components. The PCA is not recomputed for the test images.
+We also reconstruct the noisy test images, which will be needed in Part 4. They are reconstructed in exactly the same way as the training and validation images, using the mean and the loadings of the PCA fitted on the clean training images, with $q = 44$ components.
 
 ```{r}
 # 44 PCs (80% of the explained variance)
@@ -1033,8 +1028,7 @@ In both methods, the macro F1-score is almost identical to the accuracy, as expe
 
 - PCA-reconstructed images: PCA denoising has a very different effect on each method. For the random forest it is very beneficial: the accuracy goes from 87.3% to 94.8% with low noise, and from 22.7% to 52.0% with high noise. Each reconstructed pixel combines the information of the whole image through the principal components, so the pixels become reliable again for the splits of the trees. For LDA, on the other hand, the improvement is very small: from 84.5% to 85.6% with low noise, and from 52.0% to 53.4% with high noise. The PCA reconstruction is a linear transformation of the image, and LDA already combines the pixels linearly, so it was already filtering most of the noise by itself and the reconstruction adds little new information.
 
-
-These results could probably be improved. For example, a larger and finer grid of hyperparameters could be explored, the number of principal components used for the reconstruction could be selected for each noise level according to the validation accuracy, and other methods, such as support vector machines or neural networks, could achieve a higher accuracy. However, given the large volume of data (51,000 training images with 784 pixels each), each of these options would.
+These results could probably be improved. For example, a larger and finer grid of hyperparameters could be explored, the number of principal components used for the reconstruction could be selected for each noise level according to the validation accuracy, and other methods, such as support vector machines or neural networks, could achieve a higher accuracy. However, given the large volume of data (51,000 training images with 784 pixels each), each of these options would increase execution times significantly, so we have decided to keep this simpler approach.
 
 # Part 5. Interpretation and discussion
 
@@ -1079,13 +1073,13 @@ The PCA approach also has some limitations:
 
 1. It is a linear method, while the structure of handwritten digits is not: the same digit shifted by one pixel is a very different vector. This is why the reconstructions with few components look blurry.
 
-2. To choose the number of principal components we used the MSE with respect to the clean images, which are not available in real applications. We could have instead treated the number of principal components to keep as hyperparameter of the classification process and chosen it through HPO. This approach would have been more realistic but, as previously discussed, we do not have the computational resources necessary to conduct HPO with such a large dataset.
+2. To choose the number of principal components we used the MSE with respect to the clean images, which are not available in real applications. We could have instead treated the number of principal components to keep as a hyperparameter of the classification process and chosen it through HPO. This approach would have been more realistic but, as previously discussed, we do not have the computational resources necessary to conduct HPO with such a large dataset.
 
-3. PCA works well here partly because the noise is isotropic. In that case the covariance matrix of the noisy images is $\Sigma_x + \sigma^2\mathbf{I}_{784}$, which has the same eigenvectors as the covariance matrix of the clean images, so the noise does not change the principal components. With correlated noise this is no longer true, and the first components could capture part of the noise instead of removing it.
+3. PCA denoising works partly because the noise is isotropic: its variance is spread equally over all 784 directions, while the signal is concentrated in the first components, so keeping $q$ components removes most of the noise. Correlated noise, such as smudges or blur, would concentrate in directions similar to the first components and would be kept.
 
 4. PCA looks for the directions with maximum variance, which are not necessarily the ones that separate the digits best. Therefore, a better reconstruction does not always mean a better classification.
 
-Nevertheless, the results show that PCA denoising helps with the clasiffication process, especially when a Random Forest is used.
+Nevertheless, the results show that PCA denoising helps with the classification process, especially when a random forest is used.
 
 A possible extension would be to generate correlated noise, where the covariance between two pixels decreases with the distance between them. This noise would be a more realistic representation of some of the real noise sources discussed above, and would require a more complex approach than just PCA in order to obtain a reconstruction.
 
@@ -1097,7 +1091,7 @@ The main conclusions of our analysis are the following:
  
  - Noise affects the two methods very differently. LDA is quite robust: it loses 2.5 points with low noise and keeps 52.0% with high noise. The random forest is much more sensitive: it drops to 87.3% with low noise and to 22.7% with high noise, close to a random guess (10%).
 
- - PCA reduces the noise of the images. The reconstructions always have a lower MSE than the noisy images, and the optimal number of components decreases as the noise increases, because the last components mainly capture noise.
+ - PCA reduces the noise of the images. The reconstructions always have a lower MSE than the noisy images, and the optimal number of components decreases as the noise increases, because the last components mainly bring back noise.
  
  - PCA denoising helps classification, especially for the random forest. With the reconstructed images, the random forest recovers most of its accuracy with low noise (94.8%) and more than doubles it with high noise (52.0%), while LDA only improves by about 1 point.
  
