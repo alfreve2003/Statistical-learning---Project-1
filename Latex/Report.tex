@@ -1,4 +1,4 @@
-\documentclass[12pt,a4paper]{article}
+\documentclass[11pt,a4paper]{article}
 
 % =============================================================================
 % Packages
@@ -240,13 +240,13 @@ We can confirm the three sets are balanced, justifying our split and discarding 
 % \end{itemize}
 % \end{placeholder}
 
-Let $\mathbf{x}_i$ denote the vector of one of the training images. The corresponding noisy vector $\mathbf{x}_i^*$ was obtained as:
+Let $\mathbf{x}_i$ denote the vector of one of the images. The corresponding noisy vector $\mathbf{x}_i^*$ was obtained as:
 \begin{equation}
     \mathbf{x}_i^* = \mathbf{x}_i + \bm{\varepsilon}_i,\quad \bm{\varepsilon}_i \sim \mathcal{N}_{784}(\mathbf{0}, \sigma^2\mathbf{I}_{784}),
 \end{equation}
 with $\mathbf{x}_i^*$ clipped to the $[0,1]$ interval.\\
 
-In the previous equation, $\epsilon_i$ denotes the \textbf{Gaussian noise}, which was generated using a multinormal distribution of dimension 784, the number of pixels per image. This distribution had mean 0, which means the images do not get any darker or brighter, and covariance matrix $\bm{\Sigma} = \sigma^2\mathbf{I}_{784}$, which corresponds with isotropic noise (non diagonal entries are 0 and diagonal entries are all equal). This means each pixel experiences the same uncorrelated and idetically distributed noise. Note however that the clipping means the noise is not purely Gaussian, and pixels with values close to 0 or 1 are more likely to experience cliping of said noise.
+In the previous equation, $\bm{\varepsilon}_i$ denotes the \textbf{Gaussian noise}, which was generated using a multivariate normal distribution of dimension 784, the number of pixels per image. This distribution had mean 0, which means the images do not get any darker or brighter on average (before clipping), and covariance matrix $\bm{\Sigma} = \sigma^2\mathbf{I}_{784}$, which corresponds with isotropic noise (non diagonal entries are 0 and diagonal entries are all equal). This means each pixel experiences the same uncorrelated and identically distributed noise. Note however that the clipping means the noise is not purely Gaussian, and pixels with values close to 0 or 1 are more likely to experience clipping of said noise.
 
 % -----------------------------------------------------------------------------
 \subsection{Choice of the noise levels and generation of the noisy images}\label{sec:noise-gen}
@@ -267,9 +267,9 @@ In order to simulate different levels of noisiness which could affect the images
 \begin{equation}
     \mathrm{SNR} = \overline{x^2}/\sigma^2,
 \end{equation}
-where $\overline{x^2}$ is the mean of the square of the value of the relevant signal, and $\sigma^2$ the standard deviation of the (unbiased) noise. In our case, given that many of the background pixels take the constant value 0, we chose to not include these in the averege as they would drag its value down. The same values of $\sigma^2$, computed from the training set, are used for the validation and test sets. The noise level is a fixed property of the corruption process, so it must be identical across all splits, and estimating it from the validation or test images would leak information from those sets.\\
+where $\overline{x^2}$ is the mean of the square of the value of the relevant signal (the training images in this case), and $\sigma^2$ the variance of the (unbiased) noise. In our case, given that many of the background pixels take the constant value 0, we chose not to include these in the average as they would drag its value down. The same values of $\sigma^2$, computed from the training set, are used for the validation and test sets. The noise level is a fixed property of the corruption process, so it must be identical across all splits, and estimating it from the validation or test images would leak information from those sets.\\
 
-The SNR relates the intesity of the signal to the one of the noise. We chose to identify a low noise with an SNR of 4, a medium noise with 1 and a high noise with 0.25. The resulting values for $\sigma^2$ are detailed in Table \ref{tab:noise}.\\
+The SNR relates the intensity of the signal to the one of the noise. We chose to identify a low noise with an SNR of 4, a medium noise with 1 and a high noise with 0.25. The resulting values for $\sigma^2$ are detailed in Table \ref{tab:noise}.\\
 
 \begin{table}[htbp]
   \centering
@@ -286,7 +286,7 @@ The SNR relates the intesity of the signal to the one of the noise. We chose to 
   \end{tabular}
 \end{table}
 
-The procedure used to generate the images was: set the seed, generate the noise using rnorm, add the noise to the image vector, and clip the vector to $[0,1]$.
+The procedure used to generate the images was: set the seed, generate the noise using \texttt{rnorm}, add the noise to the image vector, and clip the vector to $[0,1]$.
 % -----------------------------------------------------------------------------
 \subsection{Visual effect of the noise}\label{sec:noise-visual}
 % -----------------------------------------------------------------------------
@@ -298,7 +298,7 @@ The procedure used to generate the images was: set the seed, generate the noise 
 %   \item Interpretation: as $\sigma$ grows the strokes lose contrast and the background turns grey (with clipping it can only become brighter), so the digit is lost in the noise. This range of levels shows where reconstruction and classification stop working.
 % \end{itemize}
 % \end{placeholder}
-In Figure \ref{fig:noisy} we can see the effect the noise has on a small sample of images. The low noise images are readable, the medium noise ones are more indistinguishable and the high noise ones make the digits completely unreadable. The effect of the $\sigma$ parameter is clear, as it grows the digits become more dificult to read, the backgroud fills with noise and the strokes loose definition. Overall, we expect reconstruction and classification to work well with low noise and badly with high noise. 
+In Figure \ref{fig:noisy} we can see the effect the noise has on a small sample of images. The low noise images are readable, the medium noise ones are harder to read and the high noise ones make the digits quite unreadable. The effect of the $\sigma$ parameter is clear, as it grows the digits become more difficult to read, the background fills with noise and the strokes lose definition. Overall, we expect reconstruction and classification to work well with low noise and badly with high noise. 
 
 \begin{figure}[htbp]
   \centering
@@ -324,7 +324,7 @@ In this section we will explain the PCA reconstruction process and show its resu
   \widehat{\mathbf{x}}^*_{(q)} = \bm{\mu} + \mathbf{P}_q\mathbf{P}_q^{\top}(\mathbf{x}^* - \bm{\mu}),\quad \text{clipped to }[0,1]
   \label{eq:reconstruction}
 \end{equation}
-where $\mu$ is the mean of the clean training images, $P_q$ are the first $q$ principal components of the clean training images, $x*$ is a noisy image and $x^*_q$ its reconstruction.
+where $\bm{\mu}$ is the mean of the clean training images, $\mathbf{P}_q$ is the $784 \times q$ matrix whose columns are the loading vectors of the first $q$ principal components of the clean training images, $\mathbf{x}^*$ is a noisy image and $\widehat{\mathbf{x}}^*_{(q)}$ its reconstruction.
 
 
 % -----------------------------------------------------------------------------
@@ -340,9 +340,9 @@ where $\mu$ is the mean of the clean training images, $P_q$ are the first $q$ pr
 % \end{itemize}
 % \end{placeholder}
 
-The first step in the reconstruction is computing the Principal Component Decomposition of the clean training set \texttt{X\_train}, which we do using the function \texttt{prcomp}. The images are centered before the PCA is computed, but we decided not to scale them. The reason is that some pixels of the images have 0 standard deviation, which means they can't be scaled. We tried to scale only the non constant pixels but the results were not satisfactory. Note that, as all the variables are in the same units and on the interval $[0,1]$, the explained variance ratios we will extract fron the PCA are still correct and not biased towards any variable.\\
+The first step in the reconstruction is computing the Principal Component Decomposition of the clean training set \texttt{X\_train}, which we do using the function \texttt{prcomp}. The images are centered before the PCA is computed, but we decided not to scale them. The reason is that some pixels of the images have 0 standard deviation, which means they cannot be scaled. We tried to scale only the non constant pixels but the results were not satisfactory. Note that, as all the variables are in the same units and on the interval $[0,1]$, the explained variance ratios we will extract from the PCA are still correct and not biased towards any variable.\\
 
-Figure \ref{fig:scree} and Table \ref{tab:pcs} show the results of the PCA. The first principal component explains 9.6\% of the variance. To explain 80\%, 90\% and 95\% of the variance we need 44, 87 and 154 principal components, respectively. The decomposition has 717 non null principal components, given that 67 of the pixels take constant values across all images.
+Figure \ref{fig:scree} and Table \ref{tab:pcs} show the results of the PCA. The first principal component explains 9.7\% of the variance. To explain 80\%, 90\% and 95\% of the variance we need 44, 87 and 154 principal components, respectively. The decomposition has 706 non null principal components, given that 76 of the pixels take constant values across all training images.
 
 \begin{figure}[htbp]
   \centering
@@ -378,7 +378,7 @@ Figure \ref{fig:scree} and Table \ref{tab:pcs} show the results of the PCA. The 
 % \end{itemize}
 % \end{placeholder}
 
-The reconstruction process is described by Equation \eqref{eq:reconstruction}. Figure \ref{fig:reconstruction} shows a sample of the results. The images are reconstructions computed using 11, 44, 87 and 154 principal components, corresponding to 50\%, 80\%, 90\% and 95\% of the explained variace.
+The reconstruction process is described by Equation \eqref{eq:reconstruction}. Figure \ref{fig:reconstruction} shows a sample of the results. The images are reconstructions computed using 4, 11, 44, 87 and 154 principal components, corresponding to 25\%, 50\%, 80\%, 90\% and 95\% of the explained variance.
 
 \begin{figure}[htbp]
   \centering
@@ -404,7 +404,7 @@ The reconstruction process is described by Equation \eqref{eq:reconstruction}. F
   \label{fig:reconstruction}
 \end{figure} 
 
-As expected, the lower the noise the better the reconstructions get. Increasing the number of principal components in the reconstruct implies a tradeoff, more components make the digit sharper but also brign back more of the noise.
+As expected, the lower the noise the better the reconstructions get. Increasing the number of principal components in the reconstruction implies a trade-off: more components make the digit sharper but also bring back more of the noise.
 
 % -----------------------------------------------------------------------------
 \subsection{Reconstruction error}\label{sec:pca-mse}
@@ -440,7 +440,7 @@ Table \ref{tab:mse} shows the average mean squared error of the reconstructions 
   \end{tabular}
 \end{table}
 
-In all cases the reconstructions have a smaller MSE than the noisy images, meaning the process has actually improved the images, at least on this metric. The clear trend is that \textbf{a higher noise level makes fewer PCs preferable} on the reconstruction. The reason behind this is what we explained on the previous point, more PCs mean more of the noise is kept on the image, so the more noise there is to begin with, the fewer PCs we want to keep.
+In all cases the reconstructions have a smaller MSE than the noisy images, meaning the process has actually improved the images, at least on this metric. The clear trend is that \textbf{a higher noise level makes fewer PCs preferable} on the reconstruction. The reason behind this is what we explained in the previous subsection: more PCs mean more of the noise is kept on the image, so the more noise there is to begin with, the fewer PCs we want to keep.
 
 % -----------------------------------------------------------------------------
 \subsection{Effect of the number of principal components}\label{sec:pca-q}
@@ -458,9 +458,9 @@ In all cases the reconstructions have a smaller MSE than the noisy images, meani
 
 The previous point shows that \textbf{more components are not always better for denoising}, instead a balance must be found between removing noise and keeping sufficient definition so that the digits remain readable.\\
 
-In the following sections we will use the \textbf{reconstruction computed using 44 PCs}. This value has been chosen as midpoint between the optimal $q$ for high and low noise images. For a more in depth study, we could have treated $q$ as an hyperparameter and optimized it through HPO, obtaining an optimal $q$ for each noise level.\\
+In the following sections we will use the \textbf{reconstruction computed using 44 PCs}. This value has been chosen because it is optimal for medium noise and lies between the other two optima. For a more in-depth study, we could have treated $q$ as a hyperparameter and optimized it through HPO, obtaining an optimal $q$ for each noise level.\\
 
-For use in the next sections, we also compute the reconstruction of the test images, using the $q=44$ PCs of the decomposition and the $\mu$ of the training images, to prevent data leakage.
+For use in the next sections, we also compute the reconstruction of the test images, using the $q=44$ PCs of the decomposition and the mean $\bm{\mu}$ of the training images, to prevent data leakage.
 
 % =============================================================================
 \section{Classification of handwritten digits}\label{sec:classification}
@@ -657,9 +657,9 @@ Source: \texttt{Project.Rmd}, Part 4 (function \texttt{evaluate}), \S4.1.8, \S4.
 % =============================================================================
 \section{Discussion}\label{sec:discussion}
 % =============================================================================
-\begin{placeholder}
-\phhead{Part 5, items 5.1--5.3 (1.5 pts)}{$\sim$1.5 pages in total}
-\end{placeholder}
+% \begin{placeholder}
+% \phhead{Part 5, items 5.1--5.3 (1.5 pts)}{$\sim$1.5 pages in total}
+% \end{placeholder}
 
 % -----------------------------------------------------------------------------
 \subsection{Data leakage}\label{sec:leakage}
@@ -697,51 +697,55 @@ components might give a better classification.
 \begin{figure}[htbp]
   \centering
   \includegraphics[width=0.7\linewidth]{img/Test_accuracy.png}
-  \caption{Test accuracy of LDA and random forest on clean, noisy and PCA-reconstructed images.}
+  \caption{Test accuracy of LDA and random forest on clean, noisy and PCA-reconstructed images. \phcaption{REFERENCIAR ESTA FIGURA EN EL TEXTO (en algún sitio vaya)}}
   \label{fig:accuracy}
 \end{figure}
 
 % -----------------------------------------------------------------------------
 \subsection{Limitations of the Gaussian noise model and of PCA}\label{sec:limitations}
 % -----------------------------------------------------------------------------
-\begin{placeholder}
-\phhead{item 5.3 (0.5 pts)}{$\sim$0.5 page}
-Source: \texttt{Project.Rmd}, \S5.3 (complete). Suggested content:
-\begin{itemize}
-  \item Answer the question directly: isotropic noise is not a realistic model for every type of corruption. It fits the electronic noise of a sensor, but not smudges, ink bleeding or blur (correlated noise, $\bm{\Sigma}$ not diagonal), signal-dependent noise (unequal variances), or rotations, shifts and occlusions (not additive).
-  \item PCA: it is linear (a shifted digit is a very different vector, hence the blur); $q$ was chosen with the clean images, which are unavailable in practice (alternative: choose $q$ by validation accuracy, not done for computational reasons); it relies on isotropic noise, so that the noisy covariance $\bm{\Sigma}_x+\sigma^2\mathbf{I}_{784}$ keeps the eigenvectors of the clean data; maximum variance is not maximum separation between classes.
-  \item Possible addition: the PCA was fitted on clean training images, which a real application might not have. With isotropic noise (and ignoring clipping), fitting it on the noisy training images would give the same eigenvectors in the population, so the method should still work.
-  \item Extension: spatially correlated noise whose covariance decreases with the distance between pixels, e.g.\ $\Sigma_{jk} = \sigma^2\exp(-d_{jk}/\ell)$, which more than plain PCA would be needed to remove.
-\end{itemize}
-\end{placeholder}
+% \begin{placeholder}
+% \phhead{item 5.3 (0.5 pts)}{$\sim$0.5 page}
+% Source: \texttt{Project.Rmd}, \S5.3 (complete). Suggested content:
+% \begin{itemize}
+%   \item Answer the question directly: isotropic noise is not a realistic model for every type of corruption. It fits the electronic noise of a sensor, but not smudges, ink bleeding or blur (correlated noise, $\bm{\Sigma}$ not diagonal), signal-dependent noise (unequal variances), or rotations, shifts and occlusions (not additive).
+%   \item PCA: it is linear (a shifted digit is a very different vector, hence the blur); $q$ was chosen with the clean images, which are unavailable in practice (alternative: choose $q$ by validation accuracy, not done for computational reasons); it relies on isotropic noise, so that the noisy covariance $\bm{\Sigma}_x+\sigma^2\mathbf{I}_{784}$ keeps the eigenvectors of the clean data; maximum variance is not maximum separation between classes.
+%   \item Possible addition: the PCA was fitted on clean training images, which a real application might not have. With isotropic noise (and ignoring clipping), fitting it on the noisy training images would give the same eigenvectors in the population, so the method should still work.
+%   \item Extension: spatially correlated noise whose covariance decreases with the distance between pixels, e.g.\ $\Sigma_{jk} = \sigma^2\exp(-d_{jk}/\ell)$, which more than plain PCA would be needed to remove.
+% \end{itemize}
+% \end{placeholder}
 
 The Gaussian noise model assumes that the noise is added to the image, that it has the same variance in every pixel and that it is independent between pixels. This is a reasonable model for the electronic noise of a camera sensor, for example, but not for all types of image corruption. Smudges on the paper, for instance, would produce a different kind of noise.\\
 
-Furthermore, the model does not hold exactly even in our own experiments. Since we clip the pixels to the $[0,1]$ interval and most of the pixels are white background, the negative noise in the background is removed and the images become greyer on average. 
+Furthermore, the model does not hold exactly even in our own experiments. Since we clip the pixels to the $[0,1]$ interval and most of the pixels are white background, the negative noise in the background is removed and the images become greyer on average. \\
 
-The PCA approach also has some limitations:
+The PCA approach we followed also has some other limitations:
 
 \begin{enumerate}
-  \item The 2D structure of the image is lost when they are transformed into vectors.
-  \item To choose the number of principal components we used the MSE with respect to the clean images, which are not available in real applications. We could have instead treated the number of principal components to keep as hyperparameter of the classification process and chosen it through HPO. This approach would have been more realistic but, as previously discussed, we do not have the computational resources necessary to conduct HPO with such a large dataset.
-  \item PCA works well here partly because the noise is isotropic. In that case the covariance matrix of the noisy images is $\Sigma_x + \sigma^2\mathbf{I}_{784}$, which has the same eigenvectors as the covariance matrix of the clean images, so the noise does not change the principal components. With correlated noise this is no longer true, and the first components could capture part of the noise instead of removing it.
+  \item The 2D structure of the images isn't used when they are transformed into vectors.
+  \item The number of PCs to keep was essentially chosen doing a ``grid search'' for the optimal $q$ for the medium noise images among a set of 5 possible values. We could have conducted HPO with a bigger search grid to obtain the optimal $q$ for each noise level, possibly resulting in better reconstructions and classification.
+  \item PCA denoising works partly because the noise is isotropic: its variance is spread equally over all 784 directions, while the signal is concentrated in the first components, so keeping $q$ components removes most of the noise. Correlated noise, such as smudges or blur, would concentrate in directions similar to the first components and would be kept.
   \item PCA looks for the directions with maximum variance, which are not necessarily the ones that separate the digits best. Therefore, a better reconstruction does not always mean a better classification.
 \end{enumerate}
 
+Nevertheless, the results show that PCA denoising helps with the classification process, especially when a random forest is used.
 %=============================================================================
 \section{Conclusions}\label{sec:conclusions}
 % =============================================================================
-\begin{placeholder}
-\phhead{item 5.4 (0.5 pts)}{$\sim$0.5 page}
-Source: empty in the \texttt{.Rmd} (\S5.4). Summarise the main findings, each one backed by a number and a reference to a figure or table:
+
+The main conclusions of our analysis are the following:
 \begin{itemize}
-  \item Noise: three levels set by the signal-to-noise ratio; high noise makes most digits unreadable (Figure~\ref{fig:noisy}).
-  \item PCA: 44, 87 and 154 components explain 80, 90 and 95\,\% of the variance (Table~\ref{tab:pcs}); the reconstructions always reduce the MSE, and the best $q$ decreases with the noise (Table~\ref{tab:mse}), so more components are not always better.
-  \item Classification: the random forest is best on clean images, LDA is more robust to strong noise (Table~\ref{tab:results}).
-  \item PCA denoising: large gains for the random forest, small ones for LDA (Figure~\ref{fig:accuracy}); a better reconstruction does not mean a better classification.
-  \item One sentence on the limitations and possible extensions.
+  \item \textbf{Clean images:} the random forest is the best method, with an accuracy of 96.8\% compared with 87.1\% for LDA (Table~\ref{tab:comparison}). The random forest can learn non-linear decision boundaries, while the assumptions of LDA do not hold for these data. With both methods, most errors occur between the digits that we identified as similar in Section~\ref{sec:representation} (4 and 9, 7 and 9, and 3, 5 and 8).
+
+  \item \textbf{Noisy images:} noise affects the two methods very differently. LDA is quite robust: it only loses 2.5 percentage points with low noise and keeps 52.0\% with high noise. The random forest is much more sensitive: it falls to 87.8\% with low noise and to 25.9\% with high noise, not far from the 10\% of a random guess.
+
+  \item \textbf{PCA denoising:} the reconstructions always have a lower MSE than the noisy images, and the optimal number of components decreases as the noise increases (Table~\ref{tab:mse}), because the last components mainly bring back noise. Therefore, \textbf{more components are not always better for denoising}.
+
+  \item \textbf{Classification after denoising:} PCA denoising helps most with the random forest, whose accuracy goes from 87.8\% to 95.1\% with low noise and from 25.9\% to 52.4\% with high noise, while LDA only improves by about 1 point (Figure~\ref{fig:accuracy}). This also shows that \textbf{a better reconstruction does not imply a better classification}.\\
 \end{itemize}
-\end{placeholder}
+
+Overall, the best approach depends on the noise level. With clean images or low noise, the random forest is the best option, combined with PCA denoising when the images are noisy. With high noise, none of the approaches is satisfactory (about 52--53\% accuracy), which shows the limits of PCA denoising when the noise is very large.
+\par
 
 % =============================================================================
 % References
@@ -750,24 +754,24 @@ Source: empty in the \texttt{.Rmd} (\S5.4). Summarise the main findings, each on
 \addcontentsline{toc}{section}{References}
 \begin{thebibliography}{9}
 
-\bibitem{lecun1998} \textcolor{phpink}{Y.~LeCun, L.~Bottou, Y.~Bengio and P.~Haffner. Gradient-based learning applied to document recognition. \emph{Proceedings of the IEEE}, 86(11):2278--2324, 1998.}
+% \bibitem{lecun1998} \textcolor{phpink}{Y.~LeCun, L.~Bottou, Y.~Bengio and P.~Haffner. Gradient-based learning applied to document recognition. \emph{Proceedings of the IEEE}, 86(11):2278--2324, 1998.}
 
-\bibitem{james2021} \textcolor{phpink}{G.~James, D.~Witten, T.~Hastie and R.~Tibshirani. \emph{An Introduction to Statistical Learning with Applications in R}, 2nd edition. Springer, 2021.}
+\bibitem{james2021} G.~James, D.~Witten, T.~Hastie and R.~Tibshirani. \emph{An Introduction to Statistical Learning with Applications in R}, 2nd edition. Springer, 2021.
 
-\bibitem{hastie2009} \textcolor{phpink}{T.~Hastie, R.~Tibshirani and J.~Friedman. \emph{The Elements of Statistical Learning}, 2nd edition. Springer, 2009.}
+\bibitem{hastie2009} T.~Hastie, R.~Tibshirani and J.~Friedman. \emph{The Elements of Statistical Learning}, 2nd edition. Springer, 2009.
 
-\bibitem{breiman2001} \textcolor{phpink}{L.~Breiman. Random forests. \emph{Machine Learning}, 45(1):5--32, 2001.}
+% \bibitem{breiman2001} \textcolor{phpink}{L.~Breiman. Random forests. \emph{Machine Learning}, 45(1):5--32, 2001.}
 
-\bibitem{venables2002} \textcolor{phpink}{W.~N.~Venables and B.~D.~Ripley. \emph{Modern Applied Statistics with S}, 4th edition. Springer, 2002. (R package \texttt{MASS}.)}
+% \bibitem{venables2002} \textcolor{phpink}{W.~N.~Venables and B.~D.~Ripley. \emph{Modern Applied Statistics with S}, 4th edition. Springer, 2002. (R package \texttt{MASS}.)}
 
-\bibitem{liaw2002} \textcolor{phpink}{A.~Liaw and M.~Wiener. Classification and regression by randomForest. \emph{R News}, 2(3):18--22, 2002.}
+% \bibitem{liaw2002} \textcolor{phpink}{A.~Liaw and M.~Wiener. Classification and regression by randomForest. \emph{R News}, 2(3):18--22, 2002.}
 
-\bibitem{rcore} \textcolor{phpink}{R Core Team. \emph{R: A Language and Environment for Statistical Computing}. R Foundation for Statistical Computing, Vienna, Austria. (Add the year of your R version, as given by \texttt{citation()} in R.)}
+\bibitem{rcore} R Core Team. \emph{R: A Language and Environment for Statistical Computing}. R Foundation for Statistical Computing, Vienna, Austria.
 
 \end{thebibliography}
 
-\begin{placeholder}
-Suggested references: keep only those you cite, and add the course material if you use it. The \verb|\cite| commands inside the placeholders show where each one could be cited.
-\end{placeholder}
+% \begin{placeholder}
+% Suggested references: keep only those you cite, and add the course material if you use it. The \verb|\cite| commands inside the placeholders show where each one could be cited.
+% \end{placeholder}
 
 \end{document}
