@@ -422,22 +422,19 @@ As expected, the lower the noise the better the reconstructions get. Increasing 
 
 Table \ref{tab:mse} shows the average mean squared error of the reconstructions and the noisy images with respect to the clean validation images. The validation images were reconstructed using the mean and loadings of the PCA fitted on the clean training images. The error was computed as the average over all pixels and all validation images of the squared error (of each pixel) between the clean and the reconstructed or noisy images, respectively.
 
-\begin{table}[htbp]
-  \centering
-  \caption{Average MSE, with respect to the clean validation images, of the noisy images and of their PCA reconstructions with $q$ components. The lowest value in each row is in bold. For high noise, $q=4$ and $q=11$ are nearly tied.}
-  \label{tab:mse}
-  \begin{tabular}{lcccccc}
-    \toprule
-          &       & \multicolumn{5}{c}{Reconstruction with $q$ PCs} \\
-    \cmidrule(lr){3-7}
-    Noise level & Noisy & $q=4$ & $q=11$ & $q=44$ & $q=87$ & $q=154$ \\
-          &       & (25\,\%) & (50\,\%) & (80\,\%) & (90\,\%) & (95\,\%) \\
-    \midrule
-    Low    & 0.0736 & 0.0513 & 0.0389 & 0.0242 & \textbf{0.0225} & 0.0255 \\
-    Medium & 0.1995 & 0.0585 & 0.0516 & \textbf{0.0462} & 0.0527 & 0.0658 \\
-    High   & 0.3240 & 0.0676 & \textbf{0.0676} & 0.0729 & 0.0879 & 0.1100 \\
-    \bottomrule
-  \end{tabular}
+\begin{table}[H]
+\centering
+\caption{Average MSE with respect to the clean validation images, for the noisy images and their PCA reconstructions with different numbers of components.}
+\label{tab:mse}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{l|c|ccccc}
+Noise & Noisy & 4 PCs (25\%) & 11 PCs (50\%) & 44 PCs (80\%) & 87 PCs (90\%) & 154 PCs (95\%) \\
+\hline
+Low    & 0.0736 & 0.0513 & 0.0389 & 0.0242 & \textbf{0.0225} & 0.0255 \\
+Medium & 0.1995 & 0.0585 & 0.0516 & \textbf{0.0462} & 0.0527 & 0.0658 \\
+High   & 0.3240 & \textbf{0.0676} & \textbf{0.0676} & 0.0729 & 0.0879 & 0.1100 \\
+\end{tabular}%
+}
 \end{table}
 
 In all cases the reconstructions have a smaller MSE than the noisy images, meaning the process has actually improved the images, at least on this metric. The clear trend is that \textbf{a higher noise level makes fewer PCs preferable} on the reconstruction. The reason behind this is what we explained in the previous subsection: more PCs mean more of the noise is kept on the image, so the more noise there is to begin with, the fewer PCs we want to keep.
@@ -557,44 +554,46 @@ The results obtained for every situation (validation error, accurracy and F1), a
 \begin{tabular}{l|ccc|cc}
 Type of image & \texttt{mtry} & \texttt{ntree} & Val. error & Test accuracy & Test macro F1 \\
 \hline
-Clean                & 60  & 100 & 0.0338 & 0.9681 & 0.9676 \\
-Low noise            & 60  & 150 & 0.1248 & 0.8780 & 0.8756 \\
-High noise           & 120 & 150 & 0.7351 & 0.2587 & 0.2385 \\
-Reconstructed (low)  & 60  & 150 & 0.0503 & 0.9507 & 0.9497 \\
-Reconstructed (high) & 120 & 150 & 0.4846 & 0.5243 & 0.5113 \\
+Clean                & 60  & 150 & 0.0332 & 0.9701 & 0.9697 \\
+Low noise            & 60  & 150 & 0.1247 & 0.8808 & 0.8786 \\
+High noise           & 120 & 150 & 0.7356 & 0.2644 & 0.2449 \\
+Reconstructed (low)  & 60  & 100 & 0.0530 & 0.9487 & 0.9478 \\
+Reconstructed (high) & 30  & 150 & 0.4844 & 0.5254 & 0.5110 \\
 \end{tabular}
 \end{table}
 
 The next table compares metrics values for the two classification methods.
 \begin{table}[H]
 \centering
-\caption{Test accuracy and macro F1-score of LDA and random forest for each type of image. The best method for each type of image is shown in bold.}
+\caption{Test accuracy and macro F1-score of LDA and random forest for each type of image (Rec.: PCA reconstruction with $q = 44$). The best method for each type of image is shown in bold.}
 \label{tab:comparison}
-\begin{tabular}{l|l|ccccc}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{ll|ccccc}
 Metric & Method & Clean & Low noise & High noise & Rec. (low) & Rec. (high) \\
 \hline
-Accuracy & LDA           & 0.8706          & 0.8454          & \textbf{0.5200} & 0.8562          & \textbf{0.5337} \\
-         & Random forest & \textbf{0.9681} & \textbf{0.8780} & 0.2587          & \textbf{0.9507} & 0.5243          \\
+\multirow{2}{*}{Accuracy} & LDA           & 0.8706          & 0.8454          & \textbf{0.5200} & 0.8562          & \textbf{0.5337} \\
+                          & Random forest & \textbf{0.9701} & \textbf{0.8808} & 0.2644          & \textbf{0.9487} & 0.5254          \\
 \hline
-Macro F1 & LDA           & 0.8691          & 0.8435          & \textbf{0.5112} & 0.8544          & \textbf{0.5249} \\
-         & Random forest & \textbf{0.9676} & \textbf{0.8756} & 0.2385          & \textbf{0.9497} & 0.5113          \\
-\end{tabular}
+\multirow{2}{*}{Macro F1} & LDA           & 0.8691          & 0.8435          & \textbf{0.5112} & 0.8544          & \textbf{0.5249} \\
+                          & Random forest & \textbf{0.9697} & \textbf{0.8786} & 0.2449          & \textbf{0.9478} & 0.5110          \\
+\end{tabular}%
+}
 \end{table}
 In both methods, the macro F1-score is almost identical to the accuracy, as expected with balanced classes, so we focus on the accuracy.
 
 \begin{itemize}
-  \item \textbf{Clean images:} the random forest clearly outperforms LDA (96.8\% versus 87.1\%). This was expected: LDA can only build linear decision boundaries 
+  \item \textbf{Clean images:} the random forest clearly outperforms LDA (97\% versus 87.1\%). This was expected: LDA can only build linear decision boundaries 
   and its assumptions do not hold for these data, while the random forest can learn much more flexible boundaries. In both cases, most errors occur between the 
   digits that we identified as similar in Section~\ref{sec:representation}, mainly 4 and 9, 7 and 9, and 3, 5 and 8.
 
   \item \textbf{Noisy images:} the two methods react very differently to noise. With low noise, LDA only loses 2.5 percentage points (84.5\%), while the random 
-  forest loses 9 (87.8\%), although it is still slightly better. With high noise the difference is much bigger: the random forest falls to 25.9\%, not far from 
+  forest loses 9 (88.1\%), although it is still slightly better. With high noise the difference is much bigger: the random forest falls to 26.4\%, not far from 
   the 10\% of a random guess, while LDA keeps 52.0\%. The reason is that each split of a tree depends on the value of a single pixel, which becomes unreliable when 
   the noise is large. In contrast, the LDA discriminant functions are linear combinations of all the pixels, so the independent noise of the different pixels 
   tends to cancel out.
 
   \item \textbf{PCA-reconstructed images:} PCA denoising has a very different effect on each method. For the random forest it is very beneficial: the accuracy goes 
-  from 87.8\% to 95.1\% with low noise, and from 25.9\% to 52.4\% with high noise. Each reconstructed pixel combines the information of the whole image through the 
+  from 88.1\% to 94.9\% with low noise, and from 26.4\% to 52.5\% with high noise. Each reconstructed pixel combines the information of the whole image through the 
   principal components, so the pixels become reliable again for the splits of the trees. For LDA, on the other hand, the improvement is very small: from 84.5\% to 
   85.6\% with low noise, and from 52.0\% to 53.4\% with high noise. The PCA reconstruction is a linear transformation of the image, and LDA already combines the 
   pixels linearly, so it was already filtering most of the noise by itself and the reconstruction adds little new information.\\
@@ -683,13 +682,13 @@ new images.
 \subsection{Effect of PCA denoising on classification}\label{sec:pca-effect}
 % -----------------------------------------------------------------------------
 PCA denoising improves the classification in all cases, but the size of the improvement depends on the classifier. It helps most when the classifier is sensitive 
-to noise in individual pixels, as with the random forest (from 87.8\% to 95.1\% with low noise, and from 25.9\% to 52.4\% with high noise). After the reconstruction, 
+to noise in individual pixels, as with the random forest (from 88.8\% to 94.9\% with low noise, and from 26.4\% to 52.5\% with high noise). After the reconstruction, 
 each pixel is a combination of the whole image through the principal components, so the pixels become reliable again. It helps very little with LDA (about 1 point), 
 because LDA already combines all the pixels linearly and the PCA reconstruction is also a linear transformation, so it adds little new information. PCA also fails to 
 fully recover the images when the noise is very high: even after denoising, both methods only reach about 52--53\% accuracy, far from the results with clean images.\\
 
 These results also show that a good reconstruction does not imply a good classification. Both classifiers use the same reconstructed images, which always have a 
-lower MSE than the noisy ones, but the accuracy improves by about 1 point with LDA and by up to 27 points with the random forest. Furthermore, the MSE is dominated by 
+lower MSE than the noisy ones, but the accuracy improves by about 1 point with LDA and by up to 26 points with the random forest. Furthermore, the MSE is dominated by 
 the background pixels, while the classification depends on the shape of the strokes, and the details that distinguish similar digits (such as whether the top of a 4 
 or a 9 is closed) can be lost in the reconstruction. Finally, $q = 44$ was chosen as a compromise based on the reconstruction error, so a different number of 
 components might give a better classification.
@@ -735,13 +734,13 @@ Nevertheless, the results show that PCA denoising helps with the classification 
 
 The main conclusions of our analysis are the following:
 \begin{itemize}
-  \item \textbf{Clean images:} the random forest is the best method, with an accuracy of 96.8\% compared with 87.1\% for LDA (Table~\ref{tab:comparison}). The random forest can learn non-linear decision boundaries, while the assumptions of LDA do not hold for these data. With both methods, most errors occur between the digits that we identified as similar in Section~\ref{sec:representation} (4 and 9, 7 and 9, and 3, 5 and 8).
+  \item \textbf{Clean images:} the random forest is the best method, with an accuracy of 97\% compared with 87.1\% for LDA (Table~\ref{tab:comparison}). The random forest can learn non-linear decision boundaries, while the assumptions of LDA do not hold for these data. With both methods, most errors occur between the digits that we identified as similar in Section~\ref{sec:representation} (4 and 9, 7 and 9, and 3, 5 and 8).
 
-  \item \textbf{Noisy images:} noise affects the two methods very differently. LDA is quite robust: it only loses 2.5 percentage points with low noise and keeps 52.0\% with high noise. The random forest is much more sensitive: it falls to 87.8\% with low noise and to 25.9\% with high noise, not far from the 10\% of a random guess.
+  \item \textbf{Noisy images:} noise affects the two methods very differently. LDA is quite robust: it only loses 2.5 percentage points with low noise and keeps 52.0\% with high noise. The random forest is much more sensitive: it falls to 88.1\% with low noise and to 26.4\% with high noise, not far from the 10\% of a random guess.
 
   \item \textbf{PCA denoising:} the reconstructions always have a lower MSE than the noisy images, and the optimal number of components decreases as the noise increases (Table~\ref{tab:mse}), because the last components mainly bring back noise. Therefore, \textbf{more components are not always better for denoising}.
 
-  \item \textbf{Classification after denoising:} PCA denoising helps most with the random forest, whose accuracy goes from 87.8\% to 95.1\% with low noise and from 25.9\% to 52.4\% with high noise, while LDA only improves by about 1 point (Figure~\ref{fig:accuracy}). This also shows that \textbf{a better reconstruction does not imply a better classification}.\\
+  \item \textbf{Classification after denoising:} PCA denoising helps most with the random forest, whose accuracy goes from 88.1\% to 94.9\% with low noise and from 26.4\% to 52.5\% with high noise, while LDA only improves by about 1 point (Figure~\ref{fig:accuracy}). This also shows that \textbf{a better reconstruction does not imply a better classification}.\\
 \end{itemize}
 
 Overall, the best approach depends on the noise level. With clean images or low noise, the random forest is the best option, combined with PCA denoising when the images are noisy. With high noise, none of the approaches is satisfactory (about 52--53\% accuracy), which shows the limits of PCA denoising when the noise is very large.
