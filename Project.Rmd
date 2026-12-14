@@ -781,13 +781,17 @@ Since the optimal hyperparameters may change when the images change, we select t
 
 As we did with LDA, we are going to fit a model for each situation, and save the accuracy and F1-score for further analysis and comparisons.
 
+To fit the forests we use the ranger package, a fast implementation of random forest that builds the trees in parallel on several processor cores. It implements the same algorithm as the classical random forest package, but it is considerably faster, which is important due to the large amount of data we have.
+
 
 ### 4.2.1 Experimental procedure
 
 ```{r}
+# n_threads <- parallel::detectCores() # cores used by ranger (all)
+n_threads <- 16
+```
 
-n_threads <- parallel::detectCores() # cores used by ranger (all)
-
+```{r}
 # ranger needs column names; the reconstructed images (built from arrays) have none
 add_names <- function(X) {
   colnames(X) <- paste0("px", seq_len(ncol(X)))
