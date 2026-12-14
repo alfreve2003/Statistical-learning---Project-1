@@ -789,7 +789,7 @@ To fit the forests we use the ranger package, a fast implementation of random fo
 ```{r}
 # n_threads <- parallel::detectCores() # cores used by ranger (all)
 # Min (max cores) between computers of both of us: 16
-n_threads <- 16
+n_threads <- min(16, parallel::detectCores())
 ```
 
 ```{r}
