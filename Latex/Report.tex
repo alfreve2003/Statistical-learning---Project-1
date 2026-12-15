@@ -123,9 +123,7 @@ The report is organised as follows. Section~\ref{sec:data} explains the explorat
 \subsection{Dataset description and data split}\label{sec:split}
 % -----------------------------------------------------------------------------
 The dataset consists of two elements. \texttt{x\_MNIST} represents the images (one row per image), while \texttt{y\_MNIST} contains 
-the number each image corresponds to. Along the project we are going to print several times some of the images, 
-so it is important to get a function which takes the matrix associated and displays the resulting image. We have 60000 
-images, each one of 784 pixels ($28 \times 28$) corresponding to a written number. The range of pixels goes from 0 to 255, 
+the number each image corresponds to. We have 60000 images, each one of 784 pixels ($28 \times 28$) corresponding to a written number. The range of pixels goes from 0 to 255, 
 and there are no missing values. Meanwhile, the frequency table of \texttt{y\_MNIST} (Table~\ref{tab:frequencies}) shows the distribution of the handwritten digits, 
 which looks quite uniform.
 \begin{table}[H]
@@ -194,10 +192,9 @@ singular (some pixels have zero variance). These distances are shown as a heat m
   \label{fig:variability}
 \end{figure}
 It is appreciated that the order of standard deviation is $10^{-1}$ for all the classes. Additionally, the majority of them are around $0.15$ 
-except of number 1, which is the least variable class with a standard deviation around $0.10$. Regarding to distances between classes, they 
-should be interpreted in relative terms, since they are only meaningful when compared with each other. The most similar 
-pair of digits is 4 and 9 (distance 2.48), which differ mainly in whether the top of the digit is closed. Other close pairs are 7 and 9 (2.99) 
-and the digits 3, 5 and 8 (distances between 3.10 and 3.63). On the other hand, the most different pair is 0 and 1 (7.55). Digits whose 
+except of number 1, which is the least variable class with a standard deviation around $0.10$. Regarding to distances between classes, they are only 
+meaningful when compared with each other. The most similar pair of digits is 4 and 9 (distance 2.48), which differ mainly in whether the top of the 
+digit is closed. Other close pairs are 7 and 9 (2.99) and the digits 3, 5 and 8 (distances between 3.10 and 3.63). On the other hand, the most different pair is 0 and 1 (7.55). Digits whose 
 mean images are close are expected to be harder to distinguish, so we expect these would be the most difficult cases for our classification models.
 
 % -----------------------------------------------------------------------------
@@ -594,7 +591,7 @@ In both methods, the macro F1-score is almost identical to the accuracy, as expe
 \begin{itemize}
   \item \textbf{Clean images:} the random forest clearly outperforms LDA (97.0\% versus 87.1\%). This was expected: LDA can only build linear decision boundaries 
   and its assumptions do not hold for these data, while the random forest can learn much more flexible boundaries. In both cases, most errors occur between the 
-  digits that we identified as similar in Section~\ref{sec:representation}, mainly 4 and 9, 7 and 9, and 3, 5 and 8.
+  digits that we identified as similar in Section~\ref{sec:representation}, mainly 4 and 9, 7 and 9, and 3, 5 and 8 (see Appendix~\ref{app:confusion}).
 
   \item \textbf{Noisy images:} the two methods react very differently to noise. With low noise, LDA only loses 2.5 percentage points (84.5\%), while the random 
   forest loses 9 (88.1\%), although it is still slightly better. With high noise the difference is much bigger: the random forest falls to 26.4\%, not far from 
@@ -644,7 +641,7 @@ new images.
 \subsection{Effect of PCA denoising on classification}\label{sec:pca-effect}
 % -----------------------------------------------------------------------------
 PCA denoising improves the classification in all cases, but the size of the improvement depends on the classifier. It helps most when the classifier is sensitive 
-to noise in individual pixels, as with the random forest (from 88.1\% to 94.9\% with low noise, and from 26.4\% to 52.5\% with high noise)(Figure~\ref{fig:accuracy}). After the reconstruction, 
+to noise in individual pixels, as with the random forest (from 88.1\% to 94.9\% with low noise, and from 26.4\% to 52.5\% with high noise, Figure~\ref{fig:accuracy}). After the reconstruction, 
 each pixel is a combination of the whole image through the principal components, so the pixels become reliable again. It helps very little with LDA (about 1 point), 
 because LDA already combines all the pixels linearly and the PCA reconstruction is also a linear transformation, so it adds little new information. PCA also fails to 
 fully recover the images when the noise is very high: even after denoising, both methods only reach about 52--53\% accuracy, far from the results with clean images.\\
@@ -718,9 +715,9 @@ Overall, the best approach depends on the noise level. With clean images or low 
 
 \bibitem{lecun1998} Y.~LeCun, L.~Bottou, Y.~Bengio and P.~Haffner. Gradient-based learning applied to document recognition. \emph{Proceedings of the IEEE}, 86(11):2278--2324, 1998.
 
-\bibitem{james2021} G.~James, D.~Witten, T.~Hastie and R.~Tibshirani. \emph{An Introduction to Statistical Learning with Applications in R}, 2nd edition. Springer, 2021.
+% \bibitem{james2021} G.~James, D.~Witten, T.~Hastie and R.~Tibshirani. \emph{An Introduction to Statistical Learning with Applications in R}, 2nd edition. Springer, 2021.
 
-\bibitem{hastie2009} T.~Hastie, R.~Tibshirani and J.~Friedman. \emph{The Elements of Statistical Learning}, 2nd edition. Springer, 2009.
+% \bibitem{hastie2009} T.~Hastie, R.~Tibshirani and J.~Friedman. \emph{The Elements of Statistical Learning}, 2nd edition. Springer, 2009.
 
 % \bibitem{breiman2001} \textcolor{phpink}{L.~Breiman. Random forests. \emph{Machine Learning}, 45(1):5--32, 2001.}
 
@@ -728,7 +725,7 @@ Overall, the best approach depends on the noise level. With clean images or low 
 
 % \bibitem{liaw2002} \textcolor{phpink}{A.~Liaw and M.~Wiener. Classification and regression by randomForest. \emph{R News}, 2(3):18--22, 2002.}
 
-\bibitem{rcore} R Core Team. \emph{R: A Language and Environment for Statistical Computing}. R Foundation for Statistical Computing, Vienna, Austria.
+% \bibitem{rcore} R Core Team. \emph{R: A Language and Environment for Statistical Computing}. R Foundation for Statistical Computing, Vienna, Austria.
 
 \end{thebibliography}
 
