@@ -32,6 +32,7 @@ First, we are going to load the dataset and analyze its main properties. We will
 ```{r }
 load("MNIST.RData")
 library(ggplot2)
+library(corrplot)
 library(tibble)
 library(knitr)
 library(dplyr)
@@ -1103,3 +1104,31 @@ The main conclusions of our analysis are the following:
  - Reconstruction quality and classification accuracy are different things. The same reconstructed images give very different gains for each classifier, and a lower MSE does not guarantee that the details needed to distinguish similar digits are preserved.
 
 Overall, the best approach depends on the noise level. With clean images or low noise, a random forest is the best option, combined with PCA denoising when the images are noisy. With high noise, none of the approaches is satisfactory (about 52–53% accuracy), which shows the limits of PCA denoising when the noise is very large.
+
+
+## Appendix: confusion matrices
+
+```{r}
+# Confusion matrices of each method for the five types of image
+lda_cm <- list("Clean" = lda_clean$conf_mat, "Low noise" = lda_low$conf_mat,
+               "High noise" = lda_high$conf_mat, "Reconstructed (low)" = lda_low_r$conf_mat,
+               "Reconstructed (high)" = lda_high_r$conf_mat)
+rf_cm  <- list("Clean" = rf_clean$conf_mat, "Low noise" = rf_low$conf_mat,
+               "High noise" = rf_high$conf_mat, "Reconstructed (low)" = rf_low_r$conf_mat,
+               "Reconstructed (high)" = rf_high_r$conf_mat)
+
+# Plots the five confusion matrices of one method 
+plot_conf <- function(cm_list, method) {
+  par(mfrow = c(2, 3))
+  for (nm in names(cm_list)) {
+    corrplot(unclass(cm_list[[nm]]), is.corr = FALSE, method = "color",
+             col = colorRampPalette(c("white", "blue"))(100),
+             addCoef.col = "black", number.digits = 0, number.cex = 0.5,
+             cl.pos = "n", title = paste(method, "-", nm), mar = c(0, 0, 2, 0))
+  }
+  par(mfrow = c(1, 1))
+}
+
+plot_conf(lda_cm, "LDA")
+plot_conf(rf_cm, "Random forest")
+```

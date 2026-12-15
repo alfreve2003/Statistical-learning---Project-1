@@ -8,7 +8,7 @@
 \usepackage[utf8]{inputenc}
 \usepackage{float}
 \usepackage{multirow}
-
+\usepackage{comment}
 % Mathematics
 \usepackage{amsmath}
 \usepackage{amssymb}
@@ -112,9 +112,9 @@
 % \end{placeholder}
 The goal of this assignment is to analyse techniques for classification of noisy data. We will be using the MNIST dataset \cite{lecun1998}, consisting of grayscale images of handwritten digits, from 0 to 9. The data is split into train/validation/test sets using a 70/15/15 split. For reproducibility, the random seed is set to 42 before every random step is conducted.\\
 
-The ``clean'' images will then be made noisy by adding Gaussian noise. We will try to reconstruct the images using \textbf{Principal Component Analysis} (\textbf{PCA}). Then, we will apply two classification methods \textbf{Linear Discrimant Analysis} (\textbf{LDA}) and \textbf{Random Forests} both to the clean, the noisy and the reconstructed images. The objective is to understand which method perfoms better, what effect does the noise have on them, whether PCA reconstruction helps with classification and how well or badly does PCA pair with each method.\\ 
+The ``clean'' images will then be made noisy by adding Gaussian noise. We will try to reconstruct the images using \textbf{Principal Component Analysis} (\textbf{PCA}). Then, we will apply two classification methods \textbf{Linear Discriminant Analysis} (\textbf{LDA}) and \textbf{Random Forests} both to the clean, the noisy and the reconstructed images. The objective is to understand which method performs better, what effect the noise has on them, whether PCA reconstruction helps with classification and how well PCA pairs with each method.\\ 
 
-The report is organised as follows. Section 2 explains the EDA we conducted. Section 3 details how the noisy images were obtained. On Section 4 we describe the PCA reconstruction process and the result. Section 5 deals with the classification process. Finally in Section 6 we interpret and analyze the results.
+The report is organised as follows. Section~\ref{sec:data} explains the exploratory analysis. Section~\ref{sec:noise} details how the noisy images were obtained. In Section~\ref{sec:pca} we describe the PCA reconstruction process and its results. Section~\ref{sec:classification} deals with the classification process. Finally, in Section~\ref{sec:discussion} we interpret and analyse the results.
 % =============================================================================
 \section{Data exploration and preparation}\label{sec:data}
 % =============================================================================
@@ -138,11 +138,11 @@ Digit & 0 & 1 & 2 & 3 & 4 & 5 & 6 & 7 & 8 & 9 \\
 Frequency & 5923 & 6742 & 5958 & 6131 & 5842 & 5421 & 5918 & 6265 & 5851 & 5949 \\
 \end{tabular}
 \end{table}
-Talking about pixels distribution, we have obtained that approximately 80 % of pixels have value 0, which means the distribution 
+Talking about pixels distribution, we have obtained that approximately 80 \% of pixels have value 0, which means the distribution 
 is considerably concentrated at 0 (the white background). Studying variability of pixels across images, represented by the standard 
-deviation, we found there are 67 pixels with null value 0. This means they have the same value across all images or, equivalently, 
+deviation, we found there are 67 pixels with zero standard deviation. This means they have the same value across all images or, equivalently, 
 they do not give any information. This will have several implications while doing dimensionality reduction with PCA. Furthermore, 
-notice that the values lie in the interval having values in $[0,255]$. We scale it to get them into $[0,1]$, which will allow us 
+notice that the values lie in the interval $[0,255]$. We scale it to get them into $[0,1]$, which will allow us 
 to have a better interpretation of the results without losing information.\\
 
 Now we can go with the data split. We divide 70\% train, 15\% validation and 15\% test. We have considerably great amount of images
@@ -154,7 +154,7 @@ sets are large enough to estimate hyperparameters and model performance respecti
 % -----------------------------------------------------------------------------
 Now we are going to display several examples of the images present in our dataset. For doing so, we created a function
 that took the pixels of the image and plot it. However, this function needs a matrix representation of the image instead
-of the vector one obtained by default in our dataset. Matrix representation models the image as a 28 x 28 matrix. On the other hand, 
+of the vector one obtained by default in our dataset. Matrix representation models the image as a $28 \times 28$ matrix. On the other hand, 
 vector representation just takes all the pixels and puts them in a vector living in $\mathbb{R}^{28^2} = \mathbb{R}^{784}$ 
 by placing the rows of the matrix one after another. Both are equivalent, since they contain exactly the same information. 
 The only difference is that the vector representation does not explicitly take into account the spatial structure of 
@@ -170,11 +170,11 @@ Now we plot 30 images, 3 from each digit, so we can get a first idea of what our
   \label{fig:examples}
 \end{figure}
 Talking about within-class variety, for each number, we compute the standard deviation for each pixel of every image in the class, 
-and later the average of all those deviations. The results are displayed using a barplot in \hyperref[fig:within-sd]{Figure 2 (a)}. On the other
+and later the average of all those deviations. The results are displayed using a barplot in Figure~\ref{fig:within-sd}. On the other
 hand, to study the similarity between classes, we compute the euclidean distance between the mean images of the different digits, that is, 
 between their sample mean vectors $\underline{\bar{x}}_0, \ldots, \underline{\bar{x}}_9 \in \mathbb{R}^{784}$. We use the Euclidean distance 
 because all pixels are measured on the same scale, and the Mahalanobis distance cannot be computed since the sample covariance matrix is 
-singular (some pixels have zero variance). A heat map shows for those results is shown in \hyperref[fig:within-sd]{Figure 2 (b)}.
+singular (some pixels have zero variance). These distances are shown as a heat map in Figure~\ref{fig:mean-dist}.
 
 \begin{figure}[htbp]
   \centering
@@ -203,10 +203,10 @@ mean images are close are expected to be harder to distinguish, so we expect the
 % -----------------------------------------------------------------------------
 \subsection{Class balance}\label{sec:balance}
 % -----------------------------------------------------------------------------
-In the last part of this section we are going to study the distribution of observations among the different classes. As we saw in 1.1), frequency 
+In the last part of this section we are going to study the distribution of observations among the different classes. As we saw in Section~\ref{sec:split}, frequency 
 table showed the classes were pretty balanced. However, we have checked balancing in the total dataset. In order to guarantee that the train, 
-validation and test sets are representative of the whole dataset., each split must have a similar behaviour, which means they need to be also balanced. 
-We show know the relative frequencies. If the problem is balanced, they all should be around $10\%$.
+validation and test sets are representative of the whole dataset, each split must have a similar behaviour, which means they need to be also balanced. 
+We now show the relative frequencies. If the problem is balanced, they all should be around $10\%$.
 \begin{table}[H]
 \centering
 \caption{Percentage (\%) of images of each digit in the training, validation and test sets.}
@@ -320,7 +320,7 @@ In Figure \ref{fig:noisy} we can see the effect the noise has on a small sample 
 % \end{itemize}
 % \end{placeholder}
 
-In this section we will explain the PCA reconstruction process and show its results. The images are reconstructed using the formula,
+In this section we will explain the PCA reconstruction process and show its results. The images are reconstructed using the formula:
 \begin{equation}
   \widehat{\mathbf{x}}^*_{(q)} = \bm{\mu} + \mathbf{P}_q\mathbf{P}_q^{\top}(\mathbf{x}^* - \bm{\mu}),\quad \text{clipped to }[0,1]
   \label{eq:reconstruction}
@@ -438,7 +438,8 @@ High   & 0.3240 & \textbf{0.0676} & \textbf{0.0676} & 0.0729 & 0.0879 & 0.1100 \
 }
 \end{table}
 
-In all cases the reconstructions have a smaller MSE than the noisy images, meaning the process has actually improved the images, at least on this metric. The clear trend is that \textbf{a higher noise level makes fewer PCs preferable} on the reconstruction. The reason behind this is what we explained in the previous subsection: more PCs mean more of the noise is kept on the image, so the more noise there is to begin with, the fewer PCs we want to keep.
+In all cases the reconstructions have a smaller MSE than the noisy images, meaning the process has actually improved the images, at least on this metric. For high noise images, the lowest MSE is obtained with very few components: 4 and 11 PCs give practically the same error. 
+The clear trend is that \textbf{a higher noise level makes fewer PCs preferable} on the reconstruction. The reason behind this is what we explained in the previous subsection: more PCs mean more of the noise is kept on the image, so the more noise there is to begin with, the fewer PCs we want to keep.
 
 % -----------------------------------------------------------------------------
 \subsection{Effect of the number of principal components}\label{sec:pca-q}
@@ -503,9 +504,9 @@ The main modelling choices are the following:
 \end{itemize}
 
 LDA assumes that each class is multivariate normal with a common covariance matrix. We check both assumptions informally, since formal tests would 
-reject them for very small deviations with this amount of data. Both are clearly violated: the pixel values are bounded in $[0,1]$ and concentrated at 0 and 1 (\hyperref[fig:not_normal]{Figure 6}), 
+reject them for very small deviations with this amount of data. Both are clearly violated: the pixel values are bounded in $[0,1]$ and concentrated at 0 and 1 (Figure~\ref{fig:not_normal}), 
 so they cannot be normal, and the total variance $\operatorname{tr}(\mathbf{S}_k)$ differs between classes, with digit 1 much less variable than the others 
-(\hyperref[fig:within-sd]{Figure 2 (a)}). Even so, LDA remains a sensible choice. Under these assumptions it is the Bayes classifier, but the same rule can 
+(Figure~\ref{fig:within-sd}). Even so, LDA remains a sensible choice. Under these assumptions it is the Bayes classifier, but the same rule can 
 be obtained from Fisher's approach, which does not assume any distribution: it finds the directions that best separate the class means relative to the within-class 
 variability. With equal priors, which is approximately our case, both approaches give the same classification. Therefore, LDA is still a reasonable linear classifier, 
 although no longer guaranteed to be optimal.
@@ -516,9 +517,8 @@ although no longer guaranteed to be optimal.
   \caption{Histogram of pixel 407 and its values of grey scale normalized, within digit 3.}
   \label{fig:not_normal}
 \end{figure}
-With all of these things, we can train the model. The only preprocessing step needed is removing those pixels with null variability (by setting a minimum value of 0.01).
-After training (using both train and validation sets), we estimate the performance using the two metrics described before and the test set.
-The results for the five situations are displayed right now: 
+The model is trained on the training and validation sets together, after removing the pixels with standard deviation below 0.01, and evaluated once on the test set. 
+The results for the five types of image are shown in Table~\ref{tab:lda-results}.
 \begin{table}[H]
 \centering
 \caption{Test accuracy and macro F1-score of LDA for each type of image.}
@@ -547,7 +547,11 @@ $\texttt{ntree} \in \{50, 100, 150\}$. As the trees are built independently, the
 \texttt{mtry} we fit a single forest of 150 trees and compute the validation error with its first 50, 100 and 150 trees. We choose the combination with the lowest 
 validation error (the cheapest one in case of a tie). The final model is then trained on the training and validation sets together and evaluated once on the test set.\\
 
-The results obtained for every situation (validation error, accurracy and F1), and the optimal hyperparameters in each case, are the next ones:
+To fit the forests we use the \texttt{ranger} package \cite{wright2017}, a fast implementation of random forest that builds the trees in parallel on several processor cores. 
+It implements the same algorithm as the classical \texttt{randomForest} package, but it is considerably faster, which is important given the amount of data. Since the trees 
+are built in parallel, the results depend on the number of threads, so we fix it to 16 and pass the seed through the argument \texttt{seed} of \texttt{ranger}.\\
+
+The results obtained for every situation (validation error, accuracy and F1), and the optimal hyperparameters in each case, are the next ones:
 \begin{table}[H]
 \centering
 \caption{Random forest results for each type of image: selected hyperparameters, validation error and test metrics.}
@@ -562,6 +566,11 @@ Reconstructed (low)  & 60  & 100 & 0.0530 & 0.9487 & 0.9478 \\
 Reconstructed (high) & 30  & 150 & 0.4844 & 0.5254 & 0.5110 \\
 \end{tabular}
 \end{table}
+
+
+The selected hyperparameters change with the type of image. With clean and low noise images the best combination is \texttt{mtry} $= 60$ with 150 trees, while with high noise a 
+larger \texttt{mtry} (120) is preferred, since more pixels must be compared at each split to find one that is not dominated by the noise. Conversely, the reconstructed high-noise 
+images prefer the smallest value (\texttt{mtry} $= 30$). In most cases the largest number of trees is selected, although the differences between 100 and 150 trees are very small.
 
 The next table compares metrics values for the two classification methods.
 \begin{table}[H]
@@ -583,7 +592,7 @@ Metric & Method & Clean & Low noise & High noise & Rec. (low) & Rec. (high) \\
 In both methods, the macro F1-score is almost identical to the accuracy, as expected with balanced classes, so we focus on the accuracy.
 
 \begin{itemize}
-  \item \textbf{Clean images:} the random forest clearly outperforms LDA (97\% versus 87.1\%). This was expected: LDA can only build linear decision boundaries 
+  \item \textbf{Clean images:} the random forest clearly outperforms LDA (97.0\% versus 87.1\%). This was expected: LDA can only build linear decision boundaries 
   and its assumptions do not hold for these data, while the random forest can learn much more flexible boundaries. In both cases, most errors occur between the 
   digits that we identified as similar in Section~\ref{sec:representation}, mainly 4 and 9, 7 and 9, and 3, 5 and 8.
 
@@ -597,7 +606,7 @@ In both methods, the macro F1-score is almost identical to the accuracy, as expe
   from 88.1\% to 94.9\% with low noise, and from 26.4\% to 52.5\% with high noise. Each reconstructed pixel combines the information of the whole image through the 
   principal components, so the pixels become reliable again for the splits of the trees. For LDA, on the other hand, the improvement is very small: from 84.5\% to 
   85.6\% with low noise, and from 52.0\% to 53.4\% with high noise. The PCA reconstruction is a linear transformation of the image, and LDA already combines the 
-  pixels linearly, so it was already filtering most of the noise by itself and the reconstruction adds little new information.\\
+  pixels linearly, so it was already filtering most of the noise by itself and the reconstruction adds little new information.
 \end{itemize}
 
 These results could probably be improved. For example, a larger and finer grid of hyperparameters could be explored, the number of principal components used for 
@@ -605,54 +614,6 @@ the reconstruction could be selected for each noise level according to the valid
 networks, could achieve a higher accuracy. However, given the large volume of data (51,000 training images with 784 pixels each), each of these options would 
 require much more time and computational resources than we had available.
 
-
-% -----------------------------------------------------------------------------
-\subsection{Experimental setup}\label{sec:setup}
-% -----------------------------------------------------------------------------
-\begin{placeholder}
-\phhead{item 4.2 (1.0 pt)}{$\sim$0.5 page including the table}
-Source: \texttt{Project.Rmd}, \S4.1.2, \S4.2.2 and the experiment subsections (\S4.1.3--4.1.7 and \S4.2.3--4.2.7). Suggested content:
-\begin{itemize}
-  \item The five conditions: clean, low noise, high noise, PCA-reconstructed low noise and PCA-reconstructed high noise ($q=44$). Say that the medium level is not used here (the assignment requires at least low and high).
-  \item How the data are processed in each experiment: the classifier is trained on the training and validation images of the condition (51\,000 images) and evaluated once on the 9\,000 test images of the same condition, so the training and test noise always match. The validation set was only used to choose \texttt{mtry} on clean images, before being merged with the training set. Reconstructed validation and test images use the PCA fitted on the clean training images, without refitting.
-  \item Within each fit: the LDA pixel filter is recomputed on that training set (\texttt{lda\_fit\_predict}) and the random forest seed is reset (\texttt{rf\_fit\_predict}).
-  \item Point to Table~\ref{tab:setup} for all parameter values.
-\end{itemize}
-\end{placeholder}
-
-\begin{table}[htbp]
-  \centering
-  \caption{\phcaption{Summary of the experimental setup and of all parameter values.}}
-  \label{tab:setup}
-  \tableplaceholder[4cm]{Two columns: step and setting. Rows: random seed (42); split (random 70/15/15: 42\,000/9\,000/9\,000); pixel scaling ($x/255$); noise ($\sigma$ = 0.383, 0.765, 1.531, independent realisations, clipping to $[0,1]$); PCA (centred, not scaled, fitted on the clean training images); $q$ for reconstruction (44, 80\,\% of the variance); LDA (pixels with standard deviation below 0.01 removed, priors = class proportions); random forest (\texttt{ntree} = 100, \texttt{mtry} = 30, chosen on the validation set); final training set (training + validation, 51\,000 images); evaluation (test set, used once).}
-\end{table}
-
-% -----------------------------------------------------------------------------
-\subsection{Results}\label{sec:class-results}
-% -----------------------------------------------------------------------------
-\begin{placeholder}
-\phhead{item 4.3 (0.5 pts)}{$\sim$0.75 page including table and figure}
-Source: \texttt{Project.Rmd}, Part 4 (function \texttt{evaluate}), \S4.1.8, \S4.2.8 and \S4.3. Suggested content:
-\begin{itemize}
-  \item Metrics: test accuracy and macro F1-score (precision, recall and F1 of each digit from the confusion matrix, then averaged). Why macro F1: every digit has the same weight and both types of error count; with balanced classes it is close to the accuracy.
-  \item Results only; the interpretation goes in Section~\ref{sec:pca-effect}. Table~\ref{tab:results}: the random forest is better on clean images (96.7\,\% vs.\ 87.1\,\%) and with low noise (87.3\,\% vs.\ 84.5\,\%); with high noise LDA keeps 52.0\,\% while the random forest falls to 22.7\,\%; after reconstruction the random forest reaches 94.8\,\% (low) and 52.0\,\% (high), and LDA 85.6\,\% and 53.4\,\%.
-  \item Confusion matrices (Figure~\ref{fig:confusion}): the most frequent errors are between the pairs found to be similar in Section~\ref{sec:representation} (4--9, 7--9 and 3--5--8).
-\end{itemize}
-\end{placeholder}
-
-\begin{table}[htbp]
-  \centering
-  \caption{\phcaption{Test accuracy and macro F1-score of LDA and random forest for each type of image.}}
-  \label{tab:results}
-  \tableplaceholder{Rows: LDA accuracy, LDA macro F1, random forest accuracy, random forest macro F1. Columns: clean, low noise, high noise, reconstructed (low), reconstructed (high). Source: \texttt{results}, \texttt{.Rmd} \S4.3 (\texttt{kable}). Percentages with one decimal read better than proportions with four. Bold the best method in each column.}
-\end{table}
-
-\begin{figure}[htbp]
-  \centering
-  \figureplaceholder[8cm]{Test confusion matrices as heat maps in a $2\times5$ grid: rows LDA and random forest, columns the five conditions. Colour by row-normalised proportions (recall), with counts in the cells if they stay readable. Built from the \texttt{\$conf\_mat} element of \texttt{lda\_clean}, \ldots, \texttt{rf\_high\_r} (\texttt{.Rmd} \S4.1.3--4.1.7 and \S4.2.3--4.2.7, where they are only printed). This needs new code, e.g.\ \texttt{ggplot2} with \texttt{geom\_tile} and \texttt{facet\_grid}. If the cells become too small, show the two clean-image matrices with counts and describe the others in the text.}
-  \caption{\phcaption{Test confusion matrices (rows: actual digit; columns: predicted digit) of LDA and random forest for each type of image.}}
-  \label{fig:confusion}
-\end{figure}
 
 % =============================================================================
 \section{Discussion}\label{sec:discussion}
@@ -683,7 +644,7 @@ new images.
 \subsection{Effect of PCA denoising on classification}\label{sec:pca-effect}
 % -----------------------------------------------------------------------------
 PCA denoising improves the classification in all cases, but the size of the improvement depends on the classifier. It helps most when the classifier is sensitive 
-to noise in individual pixels, as with the random forest (from 88.8\% to 94.9\% with low noise, and from 26.4\% to 52.5\% with high noise). After the reconstruction, 
+to noise in individual pixels, as with the random forest (from 88.1\% to 94.9\% with low noise, and from 26.4\% to 52.5\% with high noise)(Figure~\ref{fig:accuracy}). After the reconstruction, 
 each pixel is a combination of the whole image through the principal components, so the pixels become reliable again. It helps very little with LDA (about 1 point), 
 because LDA already combines all the pixels linearly and the PCA reconstruction is also a linear transformation, so it adds little new information. PCA also fails to 
 fully recover the images when the noise is very high: even after denoising, both methods only reach about 52--53\% accuracy, far from the results with clean images.\\
@@ -697,7 +658,7 @@ components might give a better classification.
 \begin{figure}[htbp]
   \centering
   \includegraphics[width=0.7\linewidth]{img/Test_accuracy.png}
-  \caption{Test accuracy of LDA and random forest on clean, noisy and PCA-reconstructed images. \phcaption{REFERENCIAR ESTA FIGURA EN EL TEXTO (en algún sitio vaya)}}
+  \caption{Test accuracy of LDA and random forest on clean, noisy and PCA-reconstructed images.}
   \label{fig:accuracy}
 \end{figure}
 
@@ -735,13 +696,13 @@ Nevertheless, the results show that PCA denoising helps with the classification 
 
 The main conclusions of our analysis are the following:
 \begin{itemize}
-  \item \textbf{Clean images:} the random forest is the best method, with an accuracy of 97\% compared with 87.1\% for LDA (Table~\ref{tab:comparison}). The random forest can learn non-linear decision boundaries, while the assumptions of LDA do not hold for these data. With both methods, most errors occur between the digits that we identified as similar in Section~\ref{sec:representation} (4 and 9, 7 and 9, and 3, 5 and 8).
+  \item \textbf{Clean images:} the random forest is the best method, with an accuracy of 97.0\% compared with 87.1\% for LDA (Table~\ref{tab:comparison}). The random forest can learn non-linear decision boundaries, while the assumptions of LDA do not hold for these data. With both methods, most errors occur between the digits that we identified as similar in Section~\ref{sec:representation} (4 and 9, 7 and 9, and 3, 5 and 8).
 
   \item \textbf{Noisy images:} noise affects the two methods very differently. LDA is quite robust: it only loses 2.5 percentage points with low noise and keeps 52.0\% with high noise. The random forest is much more sensitive: it falls to 88.1\% with low noise and to 26.4\% with high noise, not far from the 10\% of a random guess.
 
   \item \textbf{PCA denoising:} the reconstructions always have a lower MSE than the noisy images, and the optimal number of components decreases as the noise increases (Table~\ref{tab:mse}), because the last components mainly bring back noise. Therefore, \textbf{more components are not always better for denoising}.
 
-  \item \textbf{Classification after denoising:} PCA denoising helps most with the random forest, whose accuracy goes from 88.1\% to 94.9\% with low noise and from 26.4\% to 52.5\% with high noise, while LDA only improves by about 1 point (Figure~\ref{fig:accuracy}). This also shows that \textbf{a better reconstruction does not imply a better classification}.\\
+  \item \textbf{Classification after denoising:} PCA denoising helps most with the random forest, whose accuracy goes from 88.1\% to 94.9\% with low noise and from 26.4\% to 52.5\% with high noise, while LDA only improves by about 1 point (Figure~\ref{fig:accuracy}). This also shows that \textbf{a better reconstruction does not imply a better classification}.
 \end{itemize}
 
 Overall, the best approach depends on the noise level. With clean images or low noise, the random forest is the best option, combined with PCA denoising when the images are noisy. With high noise, none of the approaches is satisfactory (about 52--53\% accuracy), which shows the limits of PCA denoising when the noise is very large.
@@ -750,6 +711,7 @@ Overall, the best approach depends on the noise level. With clean images or low 
 % =============================================================================
 % References
 % =============================================================================
+\begin{comment}
 \phantomsection
 \addcontentsline{toc}{section}{References}
 \begin{thebibliography}{9}
@@ -769,9 +731,33 @@ Overall, the best approach depends on the noise level. With clean images or low 
 \bibitem{rcore} R Core Team. \emph{R: A Language and Environment for Statistical Computing}. R Foundation for Statistical Computing, Vienna, Austria.
 
 \end{thebibliography}
-
+\end{comment}
 % \begin{placeholder}
 % Suggested references: keep only those you cite, and add the course material if you use it. The \verb|\cite| commands inside the placeholders show where each one could be cited.
 % \end{placeholder}
+% =============================================================================
+\clearpage
+\appendix
+\section{Confusion matrices}\label{app:confusion}
+% =============================================================================
+Figures~\ref{fig:conf-lda} and~\ref{fig:conf-rf} show the test confusion matrices of LDA and random forest for the five types of image. Each row corresponds to the actual digit and each 
+column to the predicted one, and each cell shows the number of test images. The diagonal contains the correctly classified images.\\
 
+With clean images, the most frequent errors of LDA are between the digits identified as similar in Section~\ref{sec:representation}, such as 7 classified as 9, 4 as 9 and 3 as 5, 
+while the random forest makes far fewer errors. With high noise, the predictions of the random forest are spread over all the digits,
+whereas LDA keeps a visible diagonal. After the PCA reconstruction, the diagonal of the random forest becomes clear again.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\linewidth]{img/cm_lda.png}
+  \caption{Test confusion matrices of LDA for each type of image (rows: actual digit; columns: predicted digit).}
+  \label{fig:conf-lda}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\linewidth]{img/cm_rf.png}
+  \caption{Test confusion matrices of the random forest for each type of image (rows: actual digit; columns: predicted digit).}
+  \label{fig:conf-rf}
+\end{figure}
 \end{document}
