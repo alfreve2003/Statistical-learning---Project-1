@@ -502,8 +502,7 @@ The main modelling choices are the following:
 
 LDA assumes that each class is multivariate normal with a common covariance matrix. We check both assumptions graphically, since formal tests would 
 reject them for very small deviations with this amount of data. Both are clearly violated: the pixel values are bounded in $[0,1]$ and concentrated at 0 and 1 (Figure~\ref{fig:not_normal}), 
-so they cannot be normal, and the total variance $\operatorname{tr}(\mathbf{S}_k)$ differs between classes, with digit 1 much less variable than the others 
-(Figure~\ref{fig:within-sd}). Even so, LDA remains a sensible choice. Under these assumptions it is the Bayes classifier, but the same rule can 
+so they cannot be normal, and thethe variability of the pixels differs between classes, with digit 1 much less variable than the others (Figure~\ref{fig:within-sd}). Even so, LDA remains a sensible choice. Under these assumptions it is the Bayes classifier, but the same rule can 
 be obtained from Fisher's approach, which does not assume any distribution: it finds the directions that best separate the class means relative to the within-class 
 variability. With equal priors, which is approximately our case, both approaches give the same classification. Therefore, LDA is still a reasonable linear classifier, 
 although no longer guaranteed to be optimal.

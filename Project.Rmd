@@ -1,6 +1,6 @@
 ---
 title: "Assignment 1: Image denoising and classification"
-author: "Nombre 1, Nombre 2"
+author: "Juan Guillermo Amón Álvarez, Alfredo Vázquez Estrada"
 output:
   html_document:
     toc: false
@@ -70,7 +70,7 @@ sum(is.na(y_MNIST))
 
 We see, as expected, that we have 60000 images, each one of 784 pixels (28 x 28), each one corresponding to a written number. Frequency table of y_MNIST tells us the distribution of those numbers (it looks like quite uniform), while the range of pixels goes from 0 to 255. We also see there are no missing values.
 
-Let's study more deeply the pixels distribution. First, we are going to see the proportion of pixels corresponding to 0 or 255
+Let's study more deeply the pixels distribution. First, we are going to see the proportion of pixels corresponding to 0 or 255.
 
 ```{r}
 mean(x_MNIST == 0)
@@ -116,7 +116,7 @@ c(train = nrow(X_train), validation = nrow(X_val), test = nrow(X_test))
 ```
 We have considerably great amount of images (60000), so 42000 in train allows PCA and classification models to get a good global idea about the data.
 
-## 1.2)
+## 1.2
 Now we are going to plot some example images, in particular 3 per digit, using function defined in the initial part.
 ```{r}
 set.seed(seed)
@@ -177,9 +177,9 @@ corrplot(D,
 
 ```
 
-The distances should be interpreted in relative terms, since their absolute value depends on the pixel scale and on the number of pixels. The most similar pair of digits is 4 and 9 (distance 2.48), which differ mainly in whether the top of the digit is closed. Other close pairs are 7 and 9 (2.99) and the digits 3, 5 and 8 (distances between 3.10 and 3.63). On the other hand, the most different pair is 0 and 1 (7.55): a ring and a vertical stroke have almost no ink pixels in common. Digits whose mean images are close are expected to be harder to distinguish, so we expect these would be the most difficult cases for our classification models.
+Regarding to distances between classes, they should be interpreted in relative terms, since they are only meaningful when compared with each other The most similar pair of digits is 4 and 9 (distance 2.48), which differ mainly in whether the top of the digit is closed. Other close pairs are 7 and 9 (2.99) and the digits 3, 5 and 8 (distances between 3.10 and 3.63). On the other hand, the most different pair is 0 and 1 (7.55): a ring and a vertical stroke have almost no ink pixels in common. Digits whose mean images are close are expected to be harder to distinguish, so we expect these would be the most difficult cases for our classification models.
 
-## 1.3) 
+## 1.3
 Now we are going to study the distribution of observations among the different classes. As we saw in 1.1), frequency table showed the classes were pretty balanced. This is also supported with the relative frequencies:
 ```{r}
 prop.table(table(y_MNIST))
@@ -194,7 +194,7 @@ legend("topright", legend = "Perfect balance (10% per digit)",
 
 The barplot shows clearly that there is no significant imbalance, as all the classes percentage are considerably close to the perfect balance line. This fact has several implications, such as making accuracy a reliable metric.
 
-However, we have checked balancing in the total dataset. In order to guarantee that the train, validation and test sets are representative of the whole dataset., each split must have a similar behaviour, which means they need to be also balanced. We check it now:
+However, we have checked balancing in the total dataset. In order to guarantee that the train, validation and test sets are representative of the whole dataset, each split must have a similar behaviour, which means they need to be also balanced. We check it now:
 
 ```{r}
 round(100 * rbind(train      = prop.table(table(y_train)),
@@ -453,7 +453,7 @@ pca_reconstruct <- function(X, q) {
   pmin(pmax(X_hat, 0), 1)                                           # Clip to [0,1]
 }
 
-# Numbers of principal componets to use in the reconstructions.
+# Numbers of principal components to use in the reconstructions.
 qs = c(q25,q50,q80,q90,q95)
 
 # 3d array to store the reconstructions,
@@ -615,7 +615,7 @@ X_test_high_rec   <- pca_reconstruct(X_test_high, q)
 
 
 # Part 4. Classification of handwritten digits
-The next step of this project consists of using two classification methods in order to classiffy which number some images are representing. The two methods employed are LDA and Random Forest.
+The next step of this project consists of using two classification methods in order to classify which number some images are representing. The two methods employed are LDA and Random Forest.
 
 To evaluate the classifiers, we use the test accuracy and the macro F1-score. Since the classes are approximately balanced, the accuracy is 
 a meaningful measure of the overall performance. The F1-score of each digit combines its precision (the proportion of images predicted as that 
@@ -676,7 +676,7 @@ hist(X_train[y_train == 3, 407], breaks = 30, col = "blue",
      xlab = "Pixel value", ylab = "Frequency")
 ```
 
-Second, we compare the total variance of each class, that is, the trace of its sample covariance matrix $\operatorname{tr}(\mathbf{S}_k) = \sum_j s_{jj}^{(k)}$. If all classes shared the same covariance matrix, these values should be similar. This was already done in 1.2.
+Second, we compare the variability of each class. If all classes shared the same covariance matrix, the variability of the pixels should be similar in all of them. In section 1.2 we computed the average pixel standard deviation of each class, and digit 1 was clearly less variable than the others.
 
 Both assumptions are clearly violated. The pixel values are bounded in $[0, 1]$ and concentrated at 0, so they cannot follow a normal distribution, and the total variance differs between classes: digit 1 is much less variable than the others, so a common covariance matrix is not realistic.
 
@@ -826,7 +826,7 @@ tune_rf <- function(X_tr, y_tr, X_va, y_va,
       # Votes of the first k trees for each class (one column per class)
       counts <- sapply(seq_along(classes),
                        function(cl) rowSums(trees[, 1:k, drop = FALSE] == cl))
-      # Majority vote; ties go to the first class, as which.max(table()) in the .Rmd
+      # Majority vote (ties go to the first class)
       votes <- classes[max.col(counts, ties.method = "first")]
       errors[i, j] <- mean(votes != y_va)
     }
@@ -946,7 +946,7 @@ accurracy_rf[4] <- rf_low_r$accuracy  # test accuracy
 f1_rf[4] <- rf_low_r$macro_f1  # macro F1-score
 ```
 
-### 4.2.7 Reconstructed images (high noise)
+### 4.2.6 Reconstructed images (high noise)
 
 ```{r, cache = TRUE}
 val_err_high_r <- tune_rf(X_high_rec, y_train, X_val_high_rec, y_val)
@@ -967,7 +967,7 @@ accurracy_rf[5] <- rf_high_r$accuracy  # test accuracy
 f1_rf[5] <- rf_high_r$macro_f1  # macro F1-score
 ```
 
-### 4.2.8 Summary of the random forest results
+### 4.2.7 Summary of the random forest results
 
 ```{r}
 # Hyperparameters selected for each type of image
@@ -1030,7 +1030,7 @@ In both methods, the macro F1-score is almost identical to the accuracy, as expe
 
 - Clean images: The random forest clearly outperforms LDA (97% versus 87.1%). This was expected: LDA can only build linear decision boundaries and its assumptions do not hold for these data, while the random forest can learn much more flexible boundaries. In both cases, most errors occur between the digits that we identified as similar in section 1.2, mainly 4 and 9, 7 and 9, and 3, 5 and 8.
 
-- Noisy images: The two methods react very differently to noise. With low noise, LDA only loses 2.5 percentage points (84.5%), while the random forest loses more than 9 (88.1%), although it is still slightly better. With high noise the difference is much bigger: the random forest falls to 26.4%, not far from the 10% of a random guess, while LDA keeps 52.0%. The reason is that each split of a tree depends on the value of a single pixel, which becomes unreliable when the noise is large. In contrast, the LDA discriminant functions are linear combinations of all the pixels, so the independent noise of the different pixels tends to cancel out.
+- Noisy images: The two methods react very differently to noise. With low noise, LDA only loses 2.5 percentage points (84.5%), while the random forest loses 9 (88.1%), although it is still slightly better. With high noise the difference is much bigger: the random forest falls to 26.4%, not far from the 10% of a random guess, while LDA keeps 52.0%. The reason is that each split of a tree depends on the value of a single pixel, which becomes unreliable when the noise is large. In contrast, the LDA discriminant functions are linear combinations of all the pixels, so the independent noise of the different pixels tends to cancel out.
 
 - PCA-reconstructed images: PCA denoising has a very different effect on each method. For the random forest it is very beneficial: the accuracy goes from 88.1% to 94.9% with low noise, and from 26.4% to 52.5% with high noise. Each reconstructed pixel combines the information of the whole image through the principal components, so the pixels become reliable again for the splits of the trees. For LDA, on the other hand, the improvement is very small: from 84.5% to 85.6% with low noise, and from 52.0% to 53.4% with high noise. The PCA reconstruction is a linear transformation of the image, and LDA already combines the pixels linearly, so it was already filtering most of the noise by itself and the reconstruction adds little new information.
 
@@ -1039,7 +1039,7 @@ These results could probably be improved. For example, a larger and finer grid o
 # Part 5. Interpretation and discussion
 
 ## 5.1 Data leakage
-Data Leakage occurs when information from the validation or test sets are used to build and train the model, leading to over - optimistic estimations of its perforane. Now we explain where this could happen, and how we have prevented.
+Data Leakage occurs when information from the validation or test sets are used to build and train the model, leading to over - optimistic estimations of its performance. Now we explain where this could happen, and how we have prevented.
 
  - Data splitting: all the EDA (exploratory data analysis) was done on the training set only and with the seed fixed, so the same split is used for all methods and noise levels.
  
@@ -1099,7 +1099,7 @@ The main conclusions of our analysis are the following:
 
  - PCA reduces the noise of the images. The reconstructions always have a lower MSE than the noisy images, and the optimal number of components decreases as the noise increases, because the last components mainly bring back noise.
  
- - PCA denoising helps classification, especially for the random forest. With the reconstructed images, the random forest recovers most of its accuracy with low noise (94.9%) and more than doubles it with high noise (52.5%), while LDA only improves by about 1 point.
+ - PCA denoising helps classification, especially for the random forest. With the reconstructed images, the random forest recovers most of its accuracy with low noise (94.9%) and doubles it with high noise (52.5%), while LDA only improves by about 1 point.
  
  - Reconstruction quality and classification accuracy are different things. The same reconstructed images give very different gains for each classifier, and a lower MSE does not guarantee that the details needed to distinguish similar digits are preserved.
 
@@ -1122,8 +1122,8 @@ plot_conf <- function(cm_list, method) {
   par(mfrow = c(2, 3))
   for (nm in names(cm_list)) {
     corrplot(unclass(cm_list[[nm]]), is.corr = FALSE, method = "color",
-             col = colorRampPalette(c("white", "blue"))(100),
-             addCoef.col = "black", number.digits = 0, number.cex = 0.5,
+             col = colorRampPalette(c("white", "skyblue"))(100),
+             addCoef.col = "black", number.digits = 0, number.cex = 0.8, tl.col = "black", 
              cl.pos = "n", title = paste(method, "-", nm), mar = c(0, 0, 2, 0))
   }
   par(mfrow = c(1, 1))
