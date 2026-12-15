@@ -112,7 +112,7 @@
 % \end{placeholder}
 The goal of this assignment is to analyse techniques for classification of noisy data. We will be using the MNIST dataset \cite{lecun1998}, consisting of grayscale images of handwritten digits, from 0 to 9. The data is split into train/validation/test sets using a 70/15/15 split. For reproducibility, the random seed is set to 42 before every random step is conducted.\\
 
-The ``clean'' images will then be made noisy by adding Gaussian noise. We will try to reconstruct the images using \textbf{Principal Component Analysis} (\textbf{PCA}). Then, we will apply two classification methods \textbf{Linear Discriminant Analysis} (\textbf{LDA}) and \textbf{Random Forests} both to the clean, the noisy and the reconstructed images. The objective is to understand which method performs better, what effect the noise has on them, whether PCA reconstruction helps with classification and how well PCA pairs with each method.\\ 
+The ``clean'' images will then be made noisy by adding Gaussian noise. We will try to reconstruct the images using \textbf{Principal Component Analysis} (\textbf{PCA}). Then, we will apply two classification methods: \textbf{Linear Discriminant Analysis} (\textbf{LDA}) and \textbf{Random Forests}, both to the clean, the noisy and the reconstructed images. The objective is to understand which method performs better, what effect the noise has on them, whether PCA reconstruction helps with classification and how well PCA pairs with each method.\\ 
 
 The report is organised as follows. Section~\ref{sec:data} explains the exploratory analysis. Section~\ref{sec:noise} details how the noisy images were obtained. In Section~\ref{sec:pca} we describe the PCA reconstruction process and its results. Section~\ref{sec:classification} deals with the classification process. Finally, in Section~\ref{sec:discussion} we interpret and analyse the results.
 % =============================================================================
@@ -195,7 +195,7 @@ singular (some pixels have zero variance). These distances are shown as a heat m
 \end{figure}
 It is appreciated that the order of standard deviation is $10^{-1}$ for all the classes. Additionally, the majority of them are around $0.15$ 
 except of number 1, which is the least variable class with a standard deviation around $0.10$. Regarding to distances between classes, they 
-should be interpreted in relative terms, since their absolute value depends on the pixel scale and on the number of pixels. The most similar 
+should be interpreted in relative terms, since they are only meaningful when compared with each other. The most similar 
 pair of digits is 4 and 9 (distance 2.48), which differ mainly in whether the top of the digit is closed. Other close pairs are 7 and 9 (2.99) 
 and the digits 3, 5 and 8 (distances between 3.10 and 3.63). On the other hand, the most different pair is 0 and 1 (7.55). Digits whose 
 mean images are close are expected to be harder to distinguish, so we expect these would be the most difficult cases for our classification models.
@@ -492,7 +492,7 @@ $$
 $$
 where $\pi_k$ is the prior probability of class $k$. Since $\delta_k$ is linear in $\mathbf{x}$, the decision boundaries between classes are hyperplanes. 
 In practice, the means $\boldsymbol{\mu}_k$ are estimated by the class sample means, the common covariance matrix $\boldsymbol{\Sigma}$ by the pooled sample 
-covariance matrix, and the priors $\pi_k$ by the class proportions in the training set.
+covariance matrix, and the priors $\pi_k$ by the class proportions in the training set.\\
 
 The main modelling choices are the following:
 \begin{itemize}
@@ -503,7 +503,7 @@ The main modelling choices are the following:
   \item \textbf{Priors:} we use the class proportions of the training set (the default). Since the classes are balanced, all priors are close to 0.1.
 \end{itemize}
 
-LDA assumes that each class is multivariate normal with a common covariance matrix. We check both assumptions informally, since formal tests would 
+LDA assumes that each class is multivariate normal with a common covariance matrix. We check both assumptions graphically, since formal tests would 
 reject them for very small deviations with this amount of data. Both are clearly violated: the pixel values are bounded in $[0,1]$ and concentrated at 0 and 1 (Figure~\ref{fig:not_normal}), 
 so they cannot be normal, and the total variance $\operatorname{tr}(\mathbf{S}_k)$ differs between classes, with digit 1 much less variable than the others 
 (Figure~\ref{fig:within-sd}). Even so, LDA remains a sensible choice. Under these assumptions it is the Bayes classifier, but the same rule can 
@@ -547,9 +547,9 @@ $\texttt{ntree} \in \{50, 100, 150\}$. As the trees are built independently, the
 \texttt{mtry} we fit a single forest of 150 trees and compute the validation error with its first 50, 100 and 150 trees. We choose the combination with the lowest 
 validation error (the cheapest one in case of a tie). The final model is then trained on the training and validation sets together and evaluated once on the test set.\\
 
-To fit the forests we use the \texttt{ranger} package \cite{wright2017}, a fast implementation of random forest that builds the trees in parallel on several processor cores. 
+To fit the forests we use the \texttt{ranger} package, a fast implementation of random forest that builds the trees in parallel on several processor cores. 
 It implements the same algorithm as the classical \texttt{randomForest} package, but it is considerably faster, which is important given the amount of data. Since the trees 
-are built in parallel, the results depend on the number of threads, so we fix it to 16 and pass the seed through the argument \texttt{seed} of \texttt{ranger}.\\
+are built in parallel, the results depend on the number of threads, so we fix it to 16 (in case the computer had less threads, the maximum number would be chosen).\\
 
 The results obtained for every situation (validation error, accuracy and F1), and the optimal hyperparameters in each case, are the next ones:
 \begin{table}[H]
@@ -569,9 +569,9 @@ Reconstructed (high) & 30  & 150 & 0.4844 & 0.5254 & 0.5110 \\
 
 
 The selected hyperparameters change with the type of image. With clean and low noise images the best combination is \texttt{mtry} $= 60$ with 150 trees, while with high noise a 
-larger \texttt{mtry} (120) is preferred, since more pixels must be compared at each split to find one that is not dominated by the noise. Conversely, the reconstructed high-noise 
-images prefer the smallest value (\texttt{mtry} $= 30$). In most cases the largest number of trees is selected, although the differences between 100 and 150 trees are very small.
-
+larger \texttt{mtry} (120) is preferred, since more pixels must be compared at each split to find one that is not dominated by the noise. On the other hand, the reconstructed high-noise 
+images prefer the smallest value (\texttt{mtry} $= 30$). In most cases the largest number of trees is selected, although the differences between 100 and 150 trees are very small.\\
+\\
 The next table compares metrics values for the two classification methods.
 \begin{table}[H]
 \centering
@@ -625,7 +625,7 @@ require much more time and computational resources than we had available.
 % -----------------------------------------------------------------------------
 \subsection{Data leakage}\label{sec:leakage}
 % -----------------------------------------------------------------------------
-Data leakage occurs when information from the validation or test sets is used to build or train the model, which leads to over-optimistic estimates of its 
+Data leakage occurs when information from the validation or test sets is used to build or train the model, which leads to over-optimistic estimations of its 
 performance. We now explain where this could happen in our analysis and how we have prevented it:
 \begin{itemize}
   \item \textbf{Data splitting:} the data were split at the beginning, all the exploratory analysis was done on the training set only, and the seed was fixed, so 
@@ -638,7 +638,7 @@ performance. We now explain where this could happen in our analysis and how we h
   \item \textbf{Tuning of the classifiers:} the hyperparameters of the random forest were selected using only the validation set. Once they were fixed, the final 
   models were trained on the training and validation sets together and evaluated once on the test set.
 \end{itemize}
-Keeping the test set completely separate until the final evaluation is essential, because it is the only set that gives an unbiased estimate of the performance on 
+Keeping the test set completely separate until the final evaluation is essential, because it is the only one that gives an unbiased estimation of the performance on 
 new images.
 % -----------------------------------------------------------------------------
 \subsection{Effect of PCA denoising on classification}\label{sec:pca-effect}
@@ -651,8 +651,8 @@ fully recover the images when the noise is very high: even after denoising, both
 
 These results also show that a good reconstruction does not imply a good classification. Both classifiers use the same reconstructed images, which always have a 
 lower MSE than the noisy ones, but the accuracy improves by about 1 point with LDA and by up to 26 points with the random forest. Furthermore, the MSE is dominated by 
-the background pixels, while the classification depends on the shape of the strokes, and the details that distinguish similar digits (such as whether the top of a 4 
-or a 9 is closed) can be lost in the reconstruction. Finally, $q = 44$ was chosen as a compromise based on the reconstruction error, so a different number of 
+the background pixels, while the classification depends on the shape of the strokes, and the details that distinguish similar digits (such as if the top of a 4 
+or a 9 is closed) can be lost in the reconstruction. Finally, $q = 44$ was chosen based on the reconstruction error, so a different number of 
 components might give a better classification.
 
 \begin{figure}[htbp]
@@ -711,7 +711,7 @@ Overall, the best approach depends on the noise level. With clean images or low 
 % =============================================================================
 % References
 % =============================================================================
-\begin{comment}
+
 \phantomsection
 \addcontentsline{toc}{section}{References}
 \begin{thebibliography}{9}
@@ -731,7 +731,7 @@ Overall, the best approach depends on the noise level. With clean images or low 
 \bibitem{rcore} R Core Team. \emph{R: A Language and Environment for Statistical Computing}. R Foundation for Statistical Computing, Vienna, Austria.
 
 \end{thebibliography}
-\end{comment}
+
 % \begin{placeholder}
 % Suggested references: keep only those you cite, and add the course material if you use it. The \verb|\cite| commands inside the placeholders show where each one could be cited.
 % \end{placeholder}
