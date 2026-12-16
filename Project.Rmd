@@ -70,14 +70,14 @@ sum(is.na(y_MNIST))
 
 We see, as expected, that we have 60000 images, each one of 784 pixels (28 x 28), each one corresponding to a written number. Frequency table of y_MNIST tells us the distribution of those numbers (it looks like quite uniform), while the range of pixels goes from 0 to 255. We also see there are no missing values.
 
-Let's study more deeply the pixels distribution. First, we are going to see the proportion of pixels corresponding to 0 or 255.
+Let's study more deeply the pixels distribution. First, we are going to see the proportion of pixels corresponding to 0.
 
 ```{r}
 mean(x_MNIST == 0)
 ```
 We have obtained that approximately 80 % of pixels have value 0, which means the distribution is considerably concentrated at 0 (the white background). In the future, this will be important when generating noisy version of images.
 
-Now we study the variability of pixels across images. Each pixel corresponds to a column of X_MNIST, so this quantity is measured with the vector standard deviation.
+Now we study the variability of pixels across images. Each pixel corresponds to a column of x_MNIST, so this quantity is measured with the vector standard deviation.
 
 ```{r}
 pixel_sd <- apply(x_MNIST, 2, sd)  
@@ -177,10 +177,10 @@ corrplot(D,
 
 ```
 
-Regarding to distances between classes, they should be interpreted in relative terms, since they are only meaningful when compared with each other The most similar pair of digits is 4 and 9 (distance 2.48), which differ mainly in whether the top of the digit is closed. Other close pairs are 7 and 9 (2.99) and the digits 3, 5 and 8 (distances between 3.10 and 3.63). On the other hand, the most different pair is 0 and 1 (7.55): a ring and a vertical stroke have almost no ink pixels in common. Digits whose mean images are close are expected to be harder to distinguish, so we expect these would be the most difficult cases for our classification models.
+Regarding to distances between classes, they should be interpreted in relative terms, since they are only meaningful when compared with each other. The most similar pair of digits is 4 and 9 (distance 2.48), which differ mainly in whether the top of the digit is closed. Other close pairs are 7 and 9 (2.99) and the digits 3, 5 and 8 (distances between 3.10 and 3.63). On the other hand, the most different pair is 0 and 1 (7.55): a ring and a vertical stroke have almost no ink pixels in common. Digits whose mean images are close are expected to be harder to distinguish, so we expect these would be the most difficult cases for our classification models.
 
 ## 1.3
-Now we are going to study the distribution of observations among the different classes. As we saw in 1.1), frequency table showed the classes were pretty balanced. This is also supported with the relative frequencies:
+Now we are going to study the distribution of observations among the different classes. As we saw in 1.1, frequency table showed the classes were pretty balanced. This is also supported with the relative frequencies:
 ```{r}
 prop.table(table(y_MNIST))
 percentage <- round(prop.table(table(y_MNIST))*100, 2)
@@ -678,7 +678,7 @@ hist(X_train[y_train == 3, 407], breaks = 30, col = "blue",
 
 Second, we compare the variability of each class. If all classes shared the same covariance matrix, the variability of the pixels should be similar in all of them. In section 1.2 we computed the average pixel standard deviation of each class, and digit 1 was clearly less variable than the others.
 
-Both assumptions are clearly violated. The pixel values are bounded in $[0, 1]$ and concentrated at 0, so they cannot follow a normal distribution, and the total variance differs between classes: digit 1 is much less variable than the others, so a common covariance matrix is not realistic.
+Both assumptions are clearly violated. The pixel values are bounded in $[0, 1]$ and concentrated at 0, so they cannot follow a normal distribution, and the variability of the pixels differs between classes: digit 1 is much less variable than the others, so a common covariance matrix is not realistic.
 
 Although these assumptions do not hold, we can still use LDA. The discriminant function $\delta_k(\mathbf{x})$ is derived from Bayes' theorem assuming normal classes with a common covariance matrix, and under these assumptions LDA is the Bayes classifier, that is, the rule with the lowest possible error. However, the same rule can be obtained from Fisher's approach, which does not assume any distribution: it looks for the directions in which the projected class means are as far apart as possible relative to the within-class variability, and assigns each image to the class with the closest projected mean. Both approaches use the same directions, and when the classes have equal prior probabilities they give exactly the same classification. Since our classes are approximately balanced, this is practically our case. Therefore, LDA is still a sensible linear classifier for our data, although it is no longer guaranteed to be optimal, and its performance is assessed on the test set.
 
@@ -1039,15 +1039,15 @@ These results could probably be improved. For example, a larger and finer grid o
 # Part 5. Interpretation and discussion
 
 ## 5.1 Data leakage
-Data Leakage occurs when information from the validation or test sets are used to build and train the model, leading to over - optimistic estimations of its performance. Now we explain where this could happen, and how we have prevented.
+Data Leakage occurs when information from the validation or test sets is used to build and train the model, leading to over - optimistic estimations of its performance. Now we explain where this could happen, and how we have prevented it.
 
  - Data splitting: all the EDA (exploratory data analysis) was done on the training set only and with the seed fixed, so the same split is used for all methods and noise levels.
  
  - Preprocessing: for scaling, we divided by 255, a fixed constant, and not using any information from the data. The noise was generated independently for each image and each set, so the noise of the test images is unrelated to the training images. For LDA, the pixels with almost no variability were selected using the training data only, and the same pixels were removed from the test set.
  
- - PCA denoising: the PCA was fitted only on the clean training images, and the validation and test images were reconstructed using the training mean and loadings. The number of components ($q = 44$) was chosen using the MSE on the validation images, so the test set was not used neither here.
+ - PCA denoising: the PCA was fitted only on the clean training images, and the validation and test images were reconstructed using the training mean and loadings. The number of components ($q = 44$) was chosen using the MSE on the validation images, so the test set was not used either here.
  
- - Tunning the classifiers: hyperparameters of the random forest were selected using only the validation set, and once they were fixed, the final models were trained using training and validation sets together and evaluated on the test set.
+ - Tuning the classifiers: hyperparameters of the random forest were selected using only the validation set, and once they were fixed, the final models were trained using training and validation sets together and evaluated on the test set.
  
 In conclusion, keeping the test set completely separate until the final evaluation is essential because it is the only set that gives an unbiased estimate of the performance on new images.
 
