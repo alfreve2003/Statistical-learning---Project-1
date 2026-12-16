@@ -47,8 +47,8 @@ The dataset consists of two elements. x_MNIST represents the images (one row per
 show_digit <- function(v, title = "") {
   img <- matrix(v, nrow = 28, ncol = 28, byrow = TRUE) # we convert a vector into a 28x28 matrix
   image(t(img[28:1, ]), # we plot the image rotated in order to see the number properly
-        col = gray.colors(256, start = 1, end = 0), # colors parameters
-        axes = FALSE, main = title)
+  col = gray.colors(256, start = 1, end = 0), # colors parameters
+  axes = FALSE, main = title)
 }
 ```
 
@@ -447,8 +447,8 @@ Low noise images:
 ```{r, cache = TRUE}
 # Reconstruct a matrix of images with q PCs of the PCA fitted on the clean training images
 pca_reconstruct <- function(X, q) {
-  V_k   <- pca_train$rotation[, 1:q, drop = FALSE]                  # First q loadings
-  Z     <- sweep(X, 2, pca_train$center, `-`) %*% V_k               # Scores
+  V_k <- pca_train$rotation[, 1:q, drop = FALSE]                  # First q loadings
+  Z <- sweep(X, 2, pca_train$center, `-`) %*% V_k               # Scores
   X_hat <- sweep(Z %*% t(V_k), 2, pca_train$center, `+`)            # Reconstructed uncentered images
   pmin(pmax(X_hat, 0), 1)                                           # Clip to [0,1]
 }
@@ -466,7 +466,7 @@ for (i in 1:length(qs)) {
   X_low_rec[ , , i] <- pca_reconstruct(X_low, q)
 
   # Reconstruction of our sample of images
-  X_sel  <- X_low_rec[id_sample_vec, , i, drop = FALSE]
+  X_sel <- X_low_rec[id_sample_vec, , i, drop = FALSE]
 
   # Plotting the reconstructed images
   par(mfrow = c(5, 6), mar = c(0.1, 0.1, 0.1, 0.1), oma = c(0, 0, 2, 0))
@@ -488,7 +488,7 @@ for (i in 1:length(qs)) {
   X_medium_rec[ , , i] <- pca_reconstruct(X_medium, q)
 
   # Reconstruction of our sample of images
-  X_sel  <- X_medium_rec[id_sample_vec, , i, drop = FALSE]
+  X_sel <- X_medium_rec[id_sample_vec, , i, drop = FALSE]
 
   # Plotting the reconstructed images
   par(mfrow = c(5, 6), mar = c(0.1, 0.1, 0.1, 0.1), oma = c(0, 0, 2, 0))
@@ -510,7 +510,7 @@ for (i in 1:length(qs)) {
   X_high_rec[ , , i] <- pca_reconstruct(X_high, q)
 
   # Reconstruction of our sample of images
-  X_sel  <- X_high_rec[id_sample_vec, , i, drop = FALSE]
+  X_sel <- X_high_rec[id_sample_vec, , i, drop = FALSE]
 
   # Plotting the reconstructed images
   par(mfrow = c(5, 6), mar = c(0.1, 0.1, 0.1, 0.1), oma = c(0, 0, 2, 0))
@@ -542,14 +542,14 @@ MSE_rec <- array(0,dim=c(3,length(qs))) # Array to store the MSE of the reconstr
 
 # 3d arrays to store the validation reconstructions (kept for later use),
 # X_val_low_rec[ , ,i] is the reconstruction with qs[i] principal components.
-X_val_low_rec    <- array(0, dim = c(nrow(X_val), ncol(X_val), length(qs)))
+X_val_low_rec <- array(0, dim = c(nrow(X_val), ncol(X_val), length(qs)))
 X_val_medium_rec <- array(0, dim = c(nrow(X_val), ncol(X_val), length(qs)))
-X_val_high_rec   <- array(0, dim = c(nrow(X_val), ncol(X_val), length(qs)))
+X_val_high_rec <- array(0, dim = c(nrow(X_val), ncol(X_val), length(qs)))
 
 for (i in 1:length(qs)){
-  X_val_low_rec[ , , i]    <- pca_reconstruct(X_val_low, qs[i])
+  X_val_low_rec[ , , i] <- pca_reconstruct(X_val_low, qs[i])
   X_val_medium_rec[ , , i] <- pca_reconstruct(X_val_medium, qs[i])
-  X_val_high_rec[ , , i]   <- pca_reconstruct(X_val_high, qs[i])
+  X_val_high_rec[ , , i] <- pca_reconstruct(X_val_high, qs[i])
 
   MSE_rec[1,i] <- mean((X_val_low_rec[ , , i]-X_val)^2)
   MSE_rec[2,i] <- mean((X_val_medium_rec[ , , i]-X_val)^2)
@@ -595,9 +595,9 @@ X_medium_rec <- X_medium_rec[,,3]
 X_high_rec <- X_high_rec[,,3]
 
 # Same for the validation reconstructions
-X_val_low_rec    <- X_val_low_rec[,,3]
+X_val_low_rec <- X_val_low_rec[,,3]
 X_val_medium_rec <- X_val_medium_rec[,,3]
-X_val_high_rec   <- X_val_high_rec[,,3]
+X_val_high_rec <- X_val_high_rec[,,3]
 ```
 
 We also reconstruct the noisy test images, which will be needed in Part 4. They are reconstructed in exactly the same way as the training and validation images, using the mean and the loadings of the PCA fitted on the clean training images, with $q = 44$ components.
@@ -607,9 +607,9 @@ We also reconstruct the noisy test images, which will be needed in Part 4. They 
 q <- q80
 
 # Test set
-X_test_low_rec    <- pca_reconstruct(X_test_low, q)
+X_test_low_rec <- pca_reconstruct(X_test_low, q)
 X_test_medium_rec <- pca_reconstruct(X_test_medium, q)
-X_test_high_rec   <- pca_reconstruct(X_test_high, q)
+X_test_high_rec <- pca_reconstruct(X_test_high, q)
 ```
 
 
@@ -625,21 +625,21 @@ We write a function that computes these metrics from the predictions, which is u
 
 ```{r}
 evaluate <- function(pred, y_true) {
-  conf_mat  <- table(Actual = y_true, Predicted = pred)
+  conf_mat <- table(Actual = y_true, Predicted = pred)
   precision <- diag(conf_mat) / colSums(conf_mat)   # precision per class
-  recall    <- diag(conf_mat) / rowSums(conf_mat)   # recall per class
-  f1        <- 2 * precision * recall / (precision + recall)   # F1-score per class
+  recall <- diag(conf_mat) / rowSums(conf_mat)   # recall per class
+  f1 <- 2 * precision * recall / (precision + recall)   # F1-score per class
 
   list(conf_mat = conf_mat,
        accuracy = mean(pred == y_true),
-       f1       = f1,
+       f1 = f1,
        macro_f1 = mean(f1))
 }
 
 # Vectors to store the results of each type of image
 # (1 = clean, 2 = low noise, 3 = high noise, 4 = reconstructed low, 5 = reconstructed high)
 accurracy_lda <- rep(1, 5);  f1_lda <- rep(1, 5)
-accurracy_rf  <- rep(1, 5);  f1_rf  <- rep(1, 5)
+accurracy_rf <- rep(1, 5);  f1_rf  <- rep(1, 5)
 ```
 
 
@@ -708,7 +708,7 @@ lda_clean <- evaluate(pred, y_test)
 
 lda_clean$conf_mat                     # test confusion matrix
 accurracy_lda[1] <- lda_clean$accuracy # test accuracy
-f1_lda[1]        <- lda_clean$macro_f1 # macro F1-score
+f1_lda[1] <- lda_clean$macro_f1 # macro F1-score
 ```
 
 ### 4.1.4 Low noise images
@@ -719,7 +719,7 @@ lda_low <- evaluate(pred, y_test)
 
 lda_low$conf_mat
 accurracy_lda[2] <- lda_low$accuracy
-f1_lda[2]        <- lda_low$macro_f1
+f1_lda[2] <- lda_low$macro_f1
 ```
 
 ### 4.1.5 High noise images
@@ -730,7 +730,7 @@ lda_high <- evaluate(pred, y_test)
 
 lda_high$conf_mat
 accurracy_lda[3] <- lda_high$accuracy
-f1_lda[3]        <- lda_high$macro_f1
+f1_lda[3] <- lda_high$macro_f1
 ```
 
 ### 4.1.6 Low noise image reconstructed
@@ -741,7 +741,7 @@ lda_low_r <- evaluate(pred, y_test)
 
 lda_low_r$conf_mat
 accurracy_lda[4] <- lda_low_r$accuracy
-f1_lda[4]        <- lda_low_r$macro_f1
+f1_lda[4] <- lda_low_r$macro_f1
 ```
 
 ### 4.1.7 High noise image reconstructed
@@ -752,7 +752,7 @@ lda_high_r <- evaluate(pred, y_test)
 
 lda_high_r$conf_mat
 accurracy_lda[5] <- lda_high_r$accuracy
-f1_lda[5]        <- lda_high_r$macro_f1
+f1_lda[5] <- lda_high_r$macro_f1
 ```
 
 ### 4.1.8 Results
