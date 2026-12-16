@@ -502,7 +502,7 @@ The main modelling choices are the following:
 
 LDA assumes that each class is multivariate normal with a common covariance matrix. We check both assumptions graphically, since formal tests would 
 reject them for very small deviations with this amount of data. Both are clearly violated: the pixel values are bounded in $[0,1]$ and concentrated at 0 and 1 (Figure~\ref{fig:not_normal}), 
-so they cannot be normal, and thethe variability of the pixels differs between classes, with digit 1 much less variable than the others (Figure~\ref{fig:within-sd}). Even so, LDA remains a sensible choice. Under these assumptions it is the Bayes classifier, but the same rule can 
+so they cannot be normal, and the variability of the pixels differs between classes, with digit 1 much less variable than the others (Figure~\ref{fig:within-sd}). Even so, LDA remains a sensible choice. Under these assumptions it is the Bayes classifier, but the same rule can 
 be obtained from Fisher's approach, which does not assume any distribution: it finds the directions that best separate the class means relative to the within-class 
 variability. With equal priors, which is approximately our case, both approaches give the same classification. Therefore, LDA is still a reasonable linear classifier, 
 although no longer guaranteed to be optimal.
@@ -545,7 +545,7 @@ validation error (the cheapest one in case of a tie). The final model is then tr
 
 To fit the forests we use the \texttt{ranger} package, a fast implementation of random forest that builds the trees in parallel on several processor cores. 
 It implements the same algorithm as the classical \texttt{randomForest} package, but it is considerably faster, which is important given the amount of data. Since the trees 
-are built in parallel, the results depend on the number of threads, so we fix it to 16 (in case the computer had less threads, the maximum number would be chosen).\\
+are built in parallel, the results depend on the number of threads, so we fix it to 16 (or all the available threads, if the computer has fewer).\\
 
 The results obtained for every situation (validation error, accuracy and F1), and the optimal hyperparameters in each case, are the next ones:
 \begin{table}[H]
@@ -567,7 +567,7 @@ Reconstructed (high) & 30  & 150 & 0.4844 & 0.5254 & 0.5110 \\
 The selected hyperparameters change with the type of image. With clean and low noise images the best combination is \texttt{mtry} $= 60$ with 150 trees, while with high noise a 
 larger \texttt{mtry} (120) is preferred, since more pixels must be compared at each split to find one that is not dominated by the noise. On the other hand, the reconstructed high-noise 
 images prefer the smallest value (\texttt{mtry} $= 30$). In most cases the largest number of trees is selected, although the differences between 100 and 150 trees are very small.\\
-\\
+
 The next table compares metrics values for the two classification methods.
 \begin{table}[H]
 \centering
